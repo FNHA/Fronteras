@@ -130,8 +130,8 @@ function tryMap(seed,nT){const R=mulb(seed),gw=344,gh=187,n=gw*gh,nR=Math.max(4,
   return finishMap(M);}
 function shuf(a,R){for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 const WM=new Map();
-function worldMap(w){w=w||WORLD;if(WM.has(w))return WM.get(w);const arcs=w.arcs.map(a=>{let x=0,y=0;const p=[];for(let i=2;i<a.length;i+=2){x+=a[i];y+=a[i+1];p.push([x/10,y/10]);}return {a:a[0],b:a[1],p};});
-  const m=finishMap({arcs,rings:w.rings,cen:w.cen,adj:w.adj,sea:w.sea,names:w.names,reg:w.reg,regs:w.regs.map(r=>({...r})),ridge:w.ridge,lb:w.lb,tr:w.tr,inner:w.inner||'',prov:w.prov||'',cn:w.cn||[],seed:0});WM.set(w,m);return m;}
-/* 'mundo2' es el mapa actual; 'mundo', el de la primera versión (partidas guardadas) */
-const MAPS={},WID='mundo2';
-function getMap(id){id=String(id);if(MAPS[id])return MAPS[id];const m=id===WID?worldMap():id==='mundo'?worldMap(WORLD1):randomMap(+id.split('-')[0],+id.split('-')[1]);return MAPS[id]=m;}
+function worldMap(w,old){w=w||WORLD;const k=old?'v2':w;if(WM.has(k))return WM.get(k);const arcs=w.arcs.map(a=>{let x=0,y=0;const p=[];for(let i=2;i<a.length;i+=2){x+=a[i];y+=a[i+1];p.push([x/10,y/10]);}return {a:a[0],b:a[1],p};});
+  const m=finishMap({arcs,rings:w.rings,cen:w.cen,adj:w.adj,sea:w.sea,names:w.names,reg:old?w.reg2:w.reg,regs:(old?w.regs2:w.regs).map(r=>({...r})),ridge:w.ridge,lb:w.lb,tr:w.tr,inner:w.inner||'',prov:w.prov||'',cn:w.cn||[],seed:0});WM.set(k,m);return m;}
+/* 'mundo3' es el mapa actual (continentes); 'mundo2' y 'mundo', los anteriores (partidas guardadas) */
+const MAPS={},WID='mundo3';
+function getMap(id){id=String(id);if(MAPS[id])return MAPS[id];const m=id===WID?worldMap():id==='mundo2'?worldMap(WORLD,true):id==='mundo'?worldMap(WORLD1):randomMap(+id.split('-')[0],+id.split('-')[1]);return MAPS[id]=m;}

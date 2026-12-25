@@ -3,7 +3,7 @@
 Juego de conquista de territorios para la tele, con cada móvil como mando privado (2 a 8 jugadores, con bots).
 Hecho sobre la plantilla `FNHA/plantilla-juegos`. Web: https://fnha.github.io/Fronteras/
 
-- **Mapas:** el mundo real con países y provincias (60 territorios, 10 regiones) o un archipiélago nuevo en cada partida.
+- **Mapas:** el mundo real con países y provincias (60 territorios, 6 continentes) o un archipiélago nuevo en cada partida.
 - **Objetivos:** misión secreta, dominar el 60% o conquista total. Rondas máximas opcionales.
 - **Móvil:** mapa propio con zoom, refuerzos, ataques con probabilidad exacta (con dados o bombardeo directo), misión y cartas en privado.
 
