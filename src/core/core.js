@@ -26,7 +26,7 @@ function menuHTML(){const m=UI.menu;const taken=takenSeats();
   const nb=[];for(let n=GAME.minP;n<=GAME.maxP;n++)nb.push(`<button class="chip${n===m.n?' on':''}" data-act="mn" data-n="${n}">${n}</button>`);
   return `<div class="menu"><div class="mcol"><div class="mtitle">${esc(GAME.title)}</div><div class="msub">${esc(GAME.sub)}</div><div id="offl" class="offl">${offHTML()}</div>
     <div class="mrow"><span>Jugadores:</span>${nb.join('')}</div><div class="prows">${rows}</div>
-    <div class="msec"><h3>🎮 Partida</h3><div class="mgrid">${ops}</div></div>
+    <div class="msec"><h3>🎮 Partida</h3><div class="mgrid">${ops}</div>${GAME.menuExtra?GAME.menuExtra(m):''}</div>
     <div class="row"><button class="btn pri" data-act="start">▶ Empezar</button>${hasSave()?'<button class="btn" data-act="continue">↩ Continuar</button>':''}<button class="btn" data-act="rules">❓ Reglas</button></div></div>
     <div class="mqr"><h3>📱 Uníos con el móvil</h3><div class="qrbox">${STANDALONE?qrOf(joinURL()):'<p style="color:#333;padding:14px 8px">En esta versión se juega solo en la tele. Para usar los móviles hace falta la web publicada.</p>'}</div>${STANDALONE?`<p>Escanead y elegid jugador.<br>Lo privado, solo en vuestro móvil.</p><p id="qrst">${qrStatus()}</p>`:''}</div></div>`;}
 function qrOf(text){try{const q=qrcode(0,'L');q.addData(text);q.make();const n=q.getModuleCount();let d='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+=`M${c+4},${r+4}h1v1h-1z`;
@@ -42,7 +42,7 @@ function newGame(){const m=UI.menu;
   GAME.setup(G);log('¡Nueva partida! Primero se sortea quién empieza.');rollOff();}
 function startTurn(){G.tKey=null;if(GAME.onTurnStart)GAME.onTurnStart(G,G.current);UI.acts=0;UI.actAt=Date.now();if(!isAI(G.current))sfx('turn');}
 function endTurn(){if(checkOver())return;const o=ORD();let k=o.indexOf(G.current);do{k=(k+1)%o.length;}while(GAME.dead&&GAME.dead(G,o[k])&&o[k]!==G.current);G.current=o[k];G.turnN++;startTurn();changed();}
-function checkOver(){const w=GAME.winner(G);if(w>=0){G.phase='over';G.winner=w;log(`🏆 ¡${G.players[w].name} gana la partida!`);sfx('win');UI.modal='over';changed();return true;}return false;}
+function checkOver(){const w=GAME.winner(G);if(w>=0){G.phase='over';G.winner=w;if(GAME.onOver)GAME.onOver(G);log(`🏆 ¡${G.players[w].name} gana la partida!`);sfx('win');UI.modal='over';changed();return true;}return false;}
 function doAct(pi,id){
   if(!G||G.phase!=='play'||G.current!==pi||UI.busy)return;
   if(GAME.can){if(!GAME.can(G,pi,id))return;}else{const acts=GAME.actions(G,pi)||[];if(!acts.some(a=>a.id===id&&!a.off))return;}
@@ -114,7 +114,7 @@ function render(){
   if(PAD.on){padRender();return;}
   fit();turnClock();
   const M=$('#modal');
-  if(UI.modal==='menu'||!G){M.innerHTML=menuHTML();M.className='on';$('#stage').classList.add('dim');return;}
+  if(UI.modal==='menu'||!G){M.innerHTML=GAME.modals&&GAME.modals[UI.modal]?GAME.modals[UI.modal]():UI.modal==='rules'?rulesHTML():menuHTML();M.className='on';$('#stage').classList.add('dim');return;}
   $('#stage').classList.remove('dim');
   const p=cur(),ph=G.phase==='order'?(G.ro&&G.ro.order?(roPicker()>=0?'🎨 elige color':'🎉 Orden decidido'):'🎲 Sorteo del turno'):G.phase==='over'?'🏆 Fin de la partida':(isAI(G.current)?'🤖 pensando…':'su turno');
   $('#hdr').innerHTML=`<div class="htitle">${esc(GAME.title)}</div><div id="turn"><i class="dot" style="--pc:${p.color}"></i><b>${esc(p.name)}</b><span>${ph}</span><span id="ttime" class="ttime"></span></div><div class="hbtns"><button class="ib" data-act="rules" title="Reglas">❓</button><button class="ib" data-act="snd" title="Sonido">${SND.on?'🔊':'🔇'}</button>${STANDALONE?'<button class="ib" data-act="qr" title="Unir móviles">📱</button>':''}<button class="ib" data-act="full" title="Pantalla completa">⛶</button><button class="ib" data-act="menu" title="Menú">☰</button></div>`;
@@ -132,7 +132,7 @@ function render(){
   if(UI.modal==='rules'){M.innerHTML=rulesHTML();M.className='on';}else if(UI.modal==='over'){M.innerHTML=overHTML();M.className='on';}else if(UI.modal==='qr'){M.innerHTML=`<div class="panel"><h2>📱 Uníos con el móvil</h2><div class="qrbox big">${qrOf(joinURL())}</div><p id="qrst">${qrStatus()}</p><div class="row"><button class="btn" data-act="close">Cerrar</button></div></div>`;M.className='on';}else{M.innerHTML='';M.className='';}
 }
 function phoneOf(i){return takenSeats().includes(i);}
-function rulesHTML(){return `<div class="panel rules"><h2>❓ Cómo se juega</h2><ul>${(GAME.rules||[]).map(l=>`<li>${l}</li>`).join('')}<li><b>Quién empieza:</b> antes de la partida cada jugador tira dos dados; quien saque más empieza y los demás siguen de mayor a menor. Los empatados vuelven a tirar.</li><li><b>Tiempo:</b> arriba se ve cuánto lleva el turno (amarillo a los 2 minutos, rojo a los 4). Si en el menú hay límite de turno, se cuenta hacia atrás.</li><li><b>Móviles:</b> escanead el QR y elegid jugador. Lo privado de cada uno solo se ve en su móvil.</li></ul>${GAME.credits?`<p class="credits">${GAME.credits}</p>`:''}<div class="row"><button class="btn" data-act="close">Cerrar</button></div></div>`;}
+function rulesHTML(){return `<div class="panel rules"><h2>❓ Cómo se juega</h2><ul>${(GAME.rules||[]).map(l=>`<li>${l}</li>`).join('')}<li><b>Quién empieza:</b> antes de la partida cada jugador tira dos dados; quien saque más empieza y los demás siguen de mayor a menor. Los empatados vuelven a tirar.</li><li><b>Tiempo:</b> arriba se ve cuánto lleva el turno (amarillo a los 2 minutos, rojo a los 4). Si en el menú hay límite de turno, se cuenta hacia atrás.</li><li><b>Móviles:</b> escanead el QR y elegid jugador. Lo privado de cada uno solo se ve en su móvil.</li></ul>${GAME.rulesX?`<h3>🧩 Expansiones</h3><ul>${GAME.rulesX.map(l=>`<li>${l}</li>`).join('')}</ul>`:''}${GAME.credits?`<p class="credits">${GAME.credits}</p>`:''}<div class="row"><button class="btn" data-act="close">Cerrar</button></div></div>`;}
 function overHTML(){const w=G.players[G.winner];const rank=G.players.map((p,i)=>i).sort((a,b)=>(GAME.rankValue?GAME.rankValue(G,b)-GAME.rankValue(G,a):0));
   return `<div class="panel"><h2>🏆 ¡Gana <span style="color:${w.color}">${esc(w.name)}</span>!</h2><div class="olist">${rank.map((i,k)=>`<div class="orow" style="--pc:${G.players[i].color}"><span>${['🥇','🥈','🥉'][k]||(k+1)+'º'}</span><i class="dot"></i><b>${esc(G.players[i].name)}</b><span>${GAME.score?GAME.score(G,i,true):''}</span></div>`).join('')}</div><div class="row"><button class="btn pri" data-act="again">🔁 Revancha</button><button class="btn" data-act="menu">☰ Menú</button></div></div>`;}
 function fit(){const s=$('#stage');if(!s)return;const k=Math.min(innerWidth/1280,innerHeight/720);s.style.transform=`translate(-50%,-50%) scale(${k})`;const md=$('#modal');if(md)md.style.setProperty('--k',k);}
@@ -169,7 +169,7 @@ document.addEventListener('change',e=>{if(!PAD.on&&UI.modal==='menu'&&e.target.c
 let pushT=null;
 function snapshot(seat){
   const S={id:G.id,title:GAME.title,names:G.players.map(p=>p.name),colors:G.players.map(p=>p.color),ai:G.players.map(p=>p.ai),cur:G.current,phase:G.phase,order:ORD(),
-    scores:G.players.map((p,i)=>GAME.score?GAME.score(G,i):''),pub:GAME.publicOf?GAME.publicOf(G):null,me:seat>=0&&GAME.privateOf?GAME.privateOf(G,seat):null,
+    scores:G.players.map((p,i)=>GAME.score?GAME.score(G,i):''),pub:GAME.publicOf?GAME.publicOf(G,seat):null,me:seat>=0&&GAME.privateOf?GAME.privateOf(G,seat):null,
     acts:G.phase==='play'&&G.current===seat&&!isAI(seat)&&!UI.busy?(GAME.actions(G,seat)||[]):[],busy:UI.busy,tel:G.phase==='play'&&G.tT0?Math.round(turnSecs()):null,tlim:G.tlim,
     log:(G.log||[]).slice(-3),winner:G.winner,rules:GAME.rules,
     ro:G.phase==='order'&&G.ro?{who:roWho(),busy:UI.busy,res:G.ro.rounds.map(r=>r.e.map(x=>[x.p,x.d?x.d[0]+x.d[1]:0])),ord:G.ro.order,pick:roPicker(),free:roPicker()>=0?roFree():[]}:null};
@@ -185,7 +185,7 @@ function hostInit(){if(!STANDALONE)return;const r=netRoom();
     else if(data.a==='roll'&&G.phase==='order')roRoll(seat);
     else if(data.a==='pick'&&G.phase==='order')roPick(seat,+data.c);
     else if(data.a==='go'&&G.phase==='order')roDone();
-    else if(data.a==='sel'&&GAME.onCmd)GAME.onCmd(seat,data);
+    else if((data.a==='sel'||data.a==='reply')&&GAME.onCmd)GAME.onCmd(seat,data);
     else if(data.a==='emo')showEmo(seat,data.e);});
 }
 function readMenuSafe(){try{if(document.getElementById('nm0'))readMenu();}catch(e){}}

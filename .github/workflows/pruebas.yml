@@ -14,3 +14,4 @@ jobs:
       - run: cd tests && node sim.js
       - run: cd tests && node moviles.mjs
       - run: cd tests && node sinred.mjs
+      - run: cd tests && EXP=cap,cit,fort,gen,tac,eco,mi,port,ali,ev,car node moviles.mjs

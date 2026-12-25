@@ -76,6 +76,7 @@ function seaLink(M,a,b){const A=coastPts(M.arcs,a),B=coastPts(M.arcs,b);let m=1e
 function finishMap(M){const N=M.names.length;M.N=N;M.nb=Array.from({length:N},()=>[]);
   const add=(a,b)=>{if(!M.nb[a].includes(b))M.nb[a].push(b);if(!M.nb[b].includes(a))M.nb[b].push(a);};M.adj.forEach(([a,b])=>add(a,b));M.sea.forEach(l=>add(l.a,l.b));
   M.regs.forEach((r,ri)=>{r.t=[];M.reg.forEach((x,t)=>{if(x===ri)r.t.push(t);});const bo=r.t.filter(t=>M.nb[t].some(u=>M.reg[u]!==ri)).length;if(r.bonus==null)r.bonus=Math.max(2,Math.round((r.t.length+bo)/2.6));});
+  M.sk=new Set(M.sea.map(l=>Math.min(l.a,l.b)*1000+Math.max(l.a,l.b)));M.coast=M.names.map(()=>false);M.arcs.forEach(a=>{if(a.a<0)M.coast[a.b]=true;});if(M.moon)M.reg.forEach((g,t)=>{if(M.regs[g].name==='Luna')M.coast[t]=false;});
   const f=v=>Math.round(v*10)/10;
   /* rótulos: los largos en dos líneas; el mapa puede traer posición y tamaño a mano */
   M.lab=M.names.map((nm,i)=>{const o=M.lb&&M.lb[i],z=o?o[3]:M.tr?8.4:9.5,c=M.cen[i];let L=[nm];if(nm.length>11&&nm.includes(' ')&&!(o&&o[4])){let b=null,bd=99;for(let k=0;k<nm.length;k++)if(nm[k]===' '){const d=Math.abs(k-nm.length/2)-(/^(de|y|del)$/.test(nm.slice(0,k).split(' ').pop())?-3:0);if(d<bd){bd=d;b=k;}}L=[nm.slice(0,b),nm.slice(b+1)];}
@@ -85,7 +86,7 @@ function finishMap(M){const N=M.names.length;M.N=N;M.nb=Array.from({length:N},()
   M.arcs.forEach(a=>{const k=a.a<0?'coast':M.reg[a.a]!==M.reg[a.b]?'reg':'in';M.lines[k]+=ad(a);});
   // contorno completo de cada región (costa incluida): se dibuja en dorado cuando alguien la controla entera
   M.regs.forEach((r,ri)=>{r.out=M.arcs.filter(a=>(a.a>=0&&M.reg[a.a]===ri)!==(a.b>=0&&M.reg[a.b]===ri)).map(ad).join('');});
-  M.seaD=M.sea.map(l=>{const [x1,y1,x2,y2]=l.p;if(l.wrap)return `M${x1} ${y1}L0 ${l.wy}M${x2} ${y2}L${MW} ${l.wy}`;const mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-x1,dy=y2-y1;return `M${x1} ${y1}Q${f(mx-dy*.14)} ${f(my+dx*.14)} ${x2} ${y2}`;}).join('');
+  M.seaD=M.sea.map(l=>{const [x1,y1,x2,y2]=l.p;if(l.hid)return '';if(l.wrap)return `M${x1} ${y1}L0 ${l.wy}M${x2} ${y2}L${MW} ${l.wy}`;const mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-x1,dy=y2-y1;return `M${x1} ${y1}Q${f(mx-dy*.14)} ${f(my+dx*.14)} ${x2} ${y2}`;}).join('');
   return M;}
 /* ---------- archipiélago aleatorio ---------- */
 const RCOL=['#e8b04a','#59b36b','#d9694f','#5a9bd8','#a77bd1','#4fb8ae','#d88ab0','#a8a24a','#8c93a8'];
@@ -128,7 +129,19 @@ function tryMap(seed,nT){const R=mulb(seed),gw=344,gh=187,n=gw*gh,nR=Math.max(4,
 function shuf(a,R){for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 const WM=new Map();
 function worldMap(w,old){w=w||WORLD;const k=old?'v2':w;if(WM.has(k))return WM.get(k);const arcs=w.arcs.map(a=>{let x=0,y=0;const p=[];for(let i=2;i<a.length;i+=2){x+=a[i];y+=a[i+1];p.push([x/10,y/10]);}return {a:a[0],b:a[1],p};});
-  const m=finishMap({arcs,rings:w.rings,cen:w.cen,adj:w.adj,sea:w.sea,names:w.names,reg:old?w.reg2:w.reg,regs:(old?w.regs2:w.regs).map(r=>({...r})),ridge:w.ridge,lb:w.lb,tr:w.tr,inner:w.inner||'',prov:w.prov||'',cn:w.cn||[],seed:0});WM.set(k,m);return m;}
+  const m=finishMap({arcs,rings:w.rings,cen:w.cen,adj:w.adj,sea:w.sea,names:w.names,reg:old?w.reg2:w.reg,regs:(old?w.regs2:w.regs).map(r=>({...r})),ridge:w.ridge,lb:w.lb,tr:w.tr,inner:w.inner||'',prov:w.prov||'',cn:w.cn||[],back:w.back||'',box:w.box||null,seed:0});WM.set(k,m);return m;}
 /* 'mundo3' es el mapa actual (continentes); 'mundo2' y 'mundo', los anteriores (partidas guardadas) */
-const MAPS={},WID='mundo3';
-function getMap(id){id=String(id);if(MAPS[id])return MAPS[id];const m=id===WID?worldMap():id==='mundo2'?worldMap(WORLD,true):id==='mundo'?worldMap(WORLD1):randomMap(+id.split('-')[0],+id.split('-')[1]);return MAPS[id]=m;}
+/* ---------- ampliaciones de mapa: Luna (L) y colonias submarinas (M) ----------
+   Se añaden como territorios nuevos al mundo o a España: id 'mundo3+LM', 'esp1+L'… */
+const XMAP={mundo3:{luna:[118,452,62],pads:['Este de EE. UU.','Asia Central','Colombia y Venezuela'],mar:[['Colonia del Atlántico Norte',398,262,['Este de EE. UU.','Islas Británicas','España y Portugal','Caribe']],['Colonia del Atlántico Sur',428,432,['Brasil','África Occidental','Sudáfrica']],['Colonia del Índico',704,398,['India','Madagascar','Oeste de Australia']],['Colonia del Pacífico',66,322,['México','Oeste de EE. UU.']]]},
+  esp1:{luna:[962,470,52],pads:['Huelva','Madrid','Las Palmas'],mar:[['Colonia del Atlántico',132,214,['La Coruña','Pontevedra','Tenerife']],['Colonia del Golfo de Cádiz',318,520,['Huelva','Cádiz','Las Palmas']],['Colonia del Mar Balear',806,214,['Barcelona','Tarragona','Baleares']]]}};
+function extraMap(id){const [base,ex]=id.split('+'),w=base===EID?SPAIN:WORLD,X=XMAP[base],B=getMap(base),M={...B,names:B.names.slice(),reg:B.reg.slice(),regs:B.regs.map(r=>({name:r.name,color:r.color,bonus:r.bonus})),cen:B.cen.slice(),adj:B.adj.slice(),sea:B.sea.map(l=>({...l})),arcs:B.arcs.slice(),rings:B.rings.slice(),lb:(w.lb||w.names.map(()=>0)).slice(),pad:[]};
+  const circ=(cx,cy,R,a,b)=>{const p=[];for(let i=0;i<=16;i++){const t=(a+(b-a)*i/16)*Math.PI/180;p.push([Math.round((cx+R*Math.cos(t))*10)/10,Math.round((cy+R*Math.sin(t))*10)/10]);}return p;};
+  if(ex.includes('L')){const [cx,cy,R]=X.luna,t0=M.names.length,r=M.regs.length;M.regs.push({name:'Luna',color:'#c9ccd6',bonus:3});['Luna: Lluvias','Luna: Serenidad','Luna: Tranquilidad','Luna: Tycho'].forEach((k,i)=>{M.names.push(k);M.reg.push(r);const m=(180+i*90+45)*Math.PI/180;M.cen.push([Math.round(cx+R*.56*Math.cos(m)),Math.round(cy+R*.5*Math.sin(m)-4),10]);M.lb.push([0,16.5,'m',6.6]);});
+    const o0=M.arcs.length;for(let i=0;i<4;i++)M.arcs.push({a:-1,b:t0+i,p:circ(cx,cy,R,180+i*90,270+i*90)});const r0=M.arcs.length;for(let i=0;i<4;i++){const e=circ(cx,cy,R,180+i*90,180+i*90)[0];M.arcs.push({a:Math.min(t0+i,t0+(i+3)%4),b:Math.max(t0+i,t0+(i+3)%4),p:[[cx,cy],e]});M.adj.push([t0+i,t0+(i+1)%4]);}
+    for(let i=0;i<4;i++)M.rings.push([[r0+i,o0+i,-(r0+(i+1)%4)-1]]);
+    X.pads.forEach((k,i)=>{const p=M.names.indexOf(k),l=t0+[0,1,3][i];M.sea.push({a:p,b:l,hid:1,p:[0,0,0,0]});M.pad.push(p,l);});M.moon=[cx,cy,R];}
+  if(ex.includes('M')){const r=M.regs.length;M.regs.push({name:'Colonias submarinas',color:'#3fc1c9',bonus:X.mar.length});X.mar.forEach(([k,x,y,L])=>{const t=M.names.length;M.names.push(k);M.reg.push(r);M.cen.push([x,y,10]);M.lb.push([0,24,'m',7.2]);const a=M.arcs.length;const p=[];for(let i=0;i<=6;i++){const q=(i*60+30)*Math.PI/180;p.push([Math.round((x+16*Math.cos(q))*10)/10,Math.round((y+16*Math.sin(q))*10)/10]);}M.arcs.push({a:-1,b:t,p});M.rings.push([[a]]);L.forEach(z=>{const b=M.names.indexOf(z);M.sea.push({a:t,b,p:seaLink(M,t,b).p});});});}
+  return finishMap(M);}
+const MAPS={},WID='mundo3',EID='esp1';
+function getMap(id){id=String(id);if(MAPS[id])return MAPS[id];const m=id===WID?worldMap():id===EID?worldMap(SPAIN):/^(mundo3|esp1)\+/.test(id)?extraMap(id):id==='mundo2'?worldMap(WORLD,true):id==='mundo'?worldMap(WORLD1):randomMap(+id.split('-')[0],+id.split('-')[1]);return MAPS[id]=m;}
