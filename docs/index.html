@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
-<head><script>window.__BUILD="57ebc6c9"</script><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b1424"><link rel="apple-touch-icon" href="icon-192.png">
+<head><script>window.__BUILD="d14a78c7"</script><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b1424"><link rel="apple-touch-icon" href="icon-192.png"><script>window.__SND={"bad": "a/bad.91801169.ogg", "boom1": "a/boom1.03b23f7c.ogg", "boom2": "a/boom2.a260efa5.ogg", "clash": "a/clash.d2f524a9.ogg", "dice1": "a/dice1.ddd3c273.ogg", "dice2": "a/dice2.3b6fce72.ogg", "dice3": "a/dice3.bb2e4bf5.ogg", "good": "a/good.f007f55c.ogg", "ko": "a/ko.0cbeca52.ogg", "land": "a/land.7c4883ab.ogg", "m1": "a/m1.deefb3fc.ogg", "m2": "a/m2.95172267.ogg", "m3": "a/m3.c09b4fb3.ogg", "roll": "a/roll.57443b54.ogg", "turn": "a/turn.efc3d290.ogg", "win": "a/win.03945007.ogg"}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Fronteras</title>
@@ -112,6 +112,19 @@ body.padmode #pad{display:block;padding:12px 12px 40px;max-width:560px;margin:0 
 .bk{fill:#39444c;fill-opacity:.72}.bx0{fill:none;stroke:rgba(255,255,255,.55);stroke-width:1.2}.tk text.mk{font:12.5px system-ui,sans-serif;stroke:none}.tk.blk>*:not(.mk){display:none}.tk.blk .mk{font-size:16px;transform:translateY(16px)}
 .expb{width:100%;margin-top:9px;text-align:left;line-height:1.5}.expb b{float:right;color:#ffe27a}.exps{width:1060px}.exps h2 small{font-size:15px;color:var(--mut)}.egrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;max-height:58vh;overflow:auto;padding:3px}.ecard{text-align:left;background:var(--panel2);border:2px solid transparent;border-radius:12px;padding:8px 11px;display:flex;flex-direction:column;gap:3px;opacity:.72}.ecard span{font-size:12.5px;color:#cfdaf2;line-height:1.3}.ecard.on{border-color:#ffd36b;opacity:1;background:#2b3f63}
 .xbox{border:1px solid rgba(255,211,107,.35);border-radius:12px;padding:6px 8px;margin:8px 0;background:rgba(255,211,107,.06)}.xbox summary,.xinfo summary{font-weight:800;cursor:pointer}.xbox .two{margin:3px 0}.btn.xb,#right .btn.xb{padding:6px 5px;margin:0;font-size:13px;line-height:1.2}.btn.xb small,.xpas small{font-size:10.5px;font-weight:500;line-height:1.2;margin-top:2px;display:block}.xpas{border:1px dashed var(--line);border-radius:12px;padding:6px 5px;font-size:13px;font-weight:700;opacity:.75}.xinfo{font-size:12.5px;line-height:1.4;text-align:left;margin:5px 0;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.05)}.xinfo .done{opacity:.75}.xprop{border:2px solid #ffd36b;border-radius:12px;padding:8px;margin:6px 0;font-size:14px}.padmode .btn.xb{padding:11px 8px;font-size:15px}.padmode .btn.xb small,.padmode .xpas small{font-size:12px}.padmode .xinfo{font-size:14.5px}.rdn{font-size:21px;line-height:1.35;text-align:left;white-space:normal;max-width:760px}.rdn small{display:block;font-size:14px;color:#ffe27a}.bm{min-height:17px;font-size:12px;font-weight:700;color:#ffe27a}
+/* ===== experiencia ===== */
+.offi{opacity:.4}.mx{margin-top:8px;display:grid;gap:5px}.mx .btn{padding:6px 11px;text-align:left}.prows{grid-template-columns:repeat(2,minmax(0,1fr))}.menu .prow select{max-width:146px}.mcol{width:690px}.mgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.menu{padding:14px 22px}.bnote{position:absolute;right:12px;top:12px;z-index:24;max-width:380px;background:rgba(9,15,28,.94);border:1px solid #ffd36b;border-radius:12px;padding:8px 13px;font-weight:700;font-size:16px;animation:bnr0 5.2s both;pointer-events:none}@keyframes bnr0{0%{opacity:0;transform:translateX(30px)}6%,92%{opacity:1;transform:none}100%{opacity:0}}
+.bpre{position:absolute;left:0;right:0;top:calc(100% + 6px);background:rgba(9,15,28,.95);border-radius:12px;padding:7px 14px 10px;text-align:center;font-size:17px;font-weight:700;overflow:hidden}.bot .bpre{top:auto;bottom:calc(100% + 6px)}.bpre i{position:absolute;left:0;bottom:0;height:4px;width:100%;background:#ffd36b;transform-origin:0 0;animation:cnt linear both}@keyframes cnt{to{transform:scaleX(0)}}
+#board .banner{max-width:94%;width:max-content;white-space:normal;text-align:center}
+#board::before,#board::after{content:"";position:absolute;left:0;right:0;height:0;background:#050912;z-index:7;transition:height .45s;pointer-events:none}#board::before{top:0}#board::after{bottom:0}#board.cin::before,#board.cin::after{height:16px}
+.alarm{border-color:#ff5a4a!important;background:rgba(255,60,50,.14);animation:alm 1s infinite}@keyframes alm{50%{box-shadow:0 0 0 5px rgba(255,90,74,.35)}}.plan .tchip{width:100%;margin:4px 0}
+.tipc{border:1px solid #7fb2ff;background:rgba(80,140,255,.16);border-radius:12px;padding:8px 10px;margin:4px 0 8px;font-size:14px;line-height:1.35}.tipc p{margin:4px 0}.padmode .tipc{font-size:16px}
+.ovr{width:1120px}.ovr h2 small{font-size:15px;color:var(--mut);font-weight:600;margin-left:8px}.ov2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px}.ov2 h3{margin:4px 0;font-size:16px}.ovr .olist{min-width:0}.ovr .orow{padding:6px 11px;font-size:15px}.ovr .orow b{flex:0 0 auto}.ovr .orow>span:last-child{flex:1;text-align:right;font-size:13.5px;line-height:1.25}
+.hch{position:relative}.hch svg{width:100%;display:block}.hch polyline{fill:none;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}.hg line{stroke:rgba(255,255,255,.1)}.hch text{font:12px system-ui,sans-serif;fill:#dbe5fb}.hg text{fill:var(--mut);font-size:11px}.hl2{stroke:rgba(255,255,255,.3)}.hx{stroke:rgba(255,255,255,.5)}.htip{display:none;position:absolute;top:8px;background:#0b1424;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px;pointer-events:none;width:160px}.htip .dot{width:9px;height:9px}
+.htab{font-size:12.5px;color:var(--mut)}.htab table{border-collapse:collapse}.htab td,.htab th{padding:1px 6px;text-align:right}.imp{margin:8px 0;padding:8px 12px;border-radius:12px;background:rgba(255,211,107,.12);font-size:14.5px;line-height:1.4}.awd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}.ovb{position:sticky;bottom:-20px;background:var(--panel);padding:9px 0;margin-top:4px}.awd>div{display:flex;gap:9px;align-items:center;background:var(--panel2);border-radius:12px;padding:6px 10px}.awd span{font-size:26px}.awd p{margin:0;font-size:14px;line-height:1.3}.awd small{display:block;color:var(--mut);font-size:12px}.awd .dot{width:10px;height:10px}
+.lgo{background:rgba(255,255,255,.05);border-radius:12px;padding:8px 12px;margin-top:8px;font-size:14px;line-height:1.55}.lgo .dot{width:10px;height:10px;margin-right:5px}.ctab div{display:flex;gap:9px;align-items:center;padding:2px 0}.ctab b{flex:1}.ctab small{color:#8ff0b0}
+.lgp table{border-collapse:collapse;width:100%}.lgp td,.lgp th{padding:6px 12px;text-align:center;border-bottom:1px solid var(--line)}.lgp td:nth-child(2),.lgp th:nth-child(2){text-align:left}.cmp{width:820px}.cmp ol{display:grid;gap:5px;padding-left:26px;margin:8px 0}.cmp li{background:var(--panel2);border-radius:11px;padding:6px 11px;opacity:.75}.cmp li small{display:block;color:#cfdaf2}.cmp li.now{outline:2px solid #ffd36b;opacity:1}.cmp li.done{opacity:1}
+#tut{position:fixed;inset:0;z-index:80;background:rgba(3,8,18,.82);display:flex;align-items:center;justify-content:center;padding:10px}.tbox{position:relative;width:min(560px,100%);max-height:96vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px 18px;text-align:center;font-size:17px}.tbox svg{width:100%;background:#164a70;border-radius:14px;margin-top:10px}.tbox path{stroke:#0b0806;stroke-width:2.5;cursor:pointer}.tbox .sea{stroke:#fff;stroke-dasharray:1 5;stroke-linecap:round;fill:none}.tbox .hot{stroke:#ffe27a;stroke-width:4;animation:hot 1s infinite}@keyframes hot{50%{stroke:#fff}}.tbox svg g{pointer-events:none}.tbox svg text{font:700 12px system-ui,sans-serif;fill:#fff;text-anchor:middle;stroke:rgba(0,0,0,.6);stroke-width:2.5;paint-order:stroke}.tbox svg .n{font-size:17px;font-weight:900}.tbox circle{stroke:#fff;stroke-width:1.8}.tbox h2{margin:10px 0 4px}.tp{line-height:1.45}.tpr{display:flex;gap:4px;margin-right:46px}.tpr i{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.15)}.tpr i.on{background:#ffd36b}.tx{position:absolute;right:12px;top:6px}.tds{margin-top:10px}.tds .red .die{background:linear-gradient(145deg,#e0394a,#a81d2e)}.tds .red .die i.on{background:#fff}.tcs{display:flex;gap:8px;justify-content:center;margin:8px 0}.tbox .stp{justify-content:center}.tbox .stp .btn{flex:0 0 64px;font-size:22px}.tbox .stp b{flex:0 0 60px}
 /* batalla */
 #bat,.out{pointer-events:none}#bat{position:absolute;left:50%;transform:translateX(-50%);z-index:20;display:flex;align-items:stretch;gap:8px;padding:10px 14px;border-radius:18px;background:rgba(9,15,28,.93);box-shadow:0 14px 34px rgba(0,0,0,.55);transition:opacity .3s}.top{top:12px}.bot{bottom:12px}#board>.out{opacity:0;position:absolute}
 .bs{width:206px;text-align:center;border-radius:12px;padding:7px;background:color-mix(in srgb,var(--pc) 26%,transparent);border:2px solid var(--pc);position:relative}.bn{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bt{font-size:13px;color:#dbe5fb}.bnum{font-size:40px;font-weight:900;line-height:1.05}.bl{position:absolute;right:16px;top:50px;font-size:28px;font-weight:900;color:#ff7b6b;text-shadow:0 2px 4px #000}.bx{align-self:center;font-size:30px}
@@ -125,8 +138,8 @@ body.padmode #pad{display:block;padding:12px 12px 40px;max-width:560px;margin:0 
 @media (max-width:700px) and (orientation:portrait){body:not(.padmode){overflow:auto}body:not(.padmode) #wrap{position:static}body:not(.padmode) #stage{position:static;transform:none!important;width:100%;height:auto;display:flex;flex-direction:column;gap:8px;padding-bottom:20px}#hdr{position:sticky;top:0;z-index:25;flex-wrap:wrap;height:auto;padding:6px 10px;gap:4px 10px}.htitle{font-size:15px}#turn{order:3;flex-basis:100%;font-size:15px}.hbtns{margin-left:auto}
 #board,#right,#left,#log{position:relative;left:0;right:0;top:0;bottom:0;width:auto;margin:0 8px}#board{height:420px}#right{overflow:visible}#log{height:auto;order:5}#left{height:auto;order:4}#left .regs{display:grid;grid-template-columns:1fr 1fr}.pcard{flex:1 1 44%}
 #right .tchips{display:grid;grid-template-columns:1fr 1fr}#right .tchip,#right .btn{padding:11px 9px}#bat{position:fixed;transform:translateX(-50%) scale(.82);top:auto;bottom:8px}#bat.top{transform-origin:50% 100%}.banner{position:fixed;font-size:19px;padding:12px 18px}#cdice{position:fixed}
-.exps{width:auto}.menu{flex-direction:column;align-items:stretch;padding:14px;gap:12px}.mcol{min-width:0}.mtitle{font-size:32px}.mrow{flex-wrap:wrap;gap:6px}.chip{padding:8px 12px}.prows,.mgrid{grid-template-columns:minmax(0,1fr)}.mopt select{width:100%;min-width:0}.prow select{width:42%}.prow input{width:40%}.mqr{width:auto}.olist{min-width:0}.rules ul{padding-left:18px}}
-@media (prefers-reduced-motion:reduce){.arrow,.tk.pop,.banner,.boom i{animation:none}}
+.exps,.ovr,.cmp{width:auto}.ov2,.awd{grid-template-columns:minmax(0,1fr)}.lgp{overflow:auto}.menu{flex-direction:column;align-items:stretch;padding:14px;gap:12px}.mcol{min-width:0;width:auto}.mtitle{font-size:32px}.mrow{flex-wrap:wrap;gap:6px}.chip{padding:8px 12px}.prows,.mgrid{grid-template-columns:minmax(0,1fr)}.mopt select{width:100%;min-width:0}.prow select{width:42%}.prow input{width:40%}.mqr{width:auto}.olist{min-width:0}.rules ul{padding-left:18px}}
+@media (prefers-reduced-motion:reduce){.alarm,.tbox .hot{animation:none}.arrow,.tk.pop,.banner,.boom i{animation:none}}
 </style>
 </head>
 <body>
@@ -2541,13 +2554,23 @@ function relayRoom(isHost,roomId,keyStr,hooks){
    Sonidos cortos sintetizados para la interfaz (clics, dados, avisos, fanfarria).
    Lección aprendida: para ambientes largos (lluvia, mar…) usar grabaciones reales con licencia libre, no ruido sintético. */
 const SND={ctx:null,on:true,vol:.5};
-function sndUnlock(){if(SND.ctx){if(SND.ctx.state==='suspended')SND.ctx.resume();return;}try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;SND.ctx=new C();SND.g=SND.ctx.createGain();SND.g.gain.value=SND.vol;SND.g.connect(SND.ctx.destination);}catch(e){}}
+function sndUnlock(){if(SND.ctx){if(SND.ctx.state==='suspended')SND.ctx.resume();return;}try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;SND.ctx=new C();SND.g=SND.ctx.createGain();SND.g.gain.value=SND.vol;SND.g.connect(SND.ctx.destination);sndLoad();}catch(e){}}
+/* grabaciones: build.py deja en window.__SND la dirección de cada una (o el propio archivo, en la versión de un solo archivo) */
+const SMP={},SMPN={dice:3,boom:2},MUS={on:true,g:[],lv:-1};try{MUS.on=localStorage.getItem('juegos-mus')!=='0';}catch(e){}
+function sndLoad(){const F=window.__SND;if(!F||PAD.on||typeof fetch==='undefined')return;const get=u=>u.startsWith('data:')?Promise.resolve(Uint8Array.from(atob(u.slice(u.indexOf(',')+1)),c=>c.charCodeAt(0)).buffer):fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();});
+  Object.keys(F).sort((a,b)=>/^m\d/.test(a)-/^m\d/.test(b)).forEach(k=>get(F[k]).then(b=>SND.ctx.decodeAudioData(b)).then(b=>{SMP[k]=b;}).catch(()=>{}));}
+function smp(k,v){const n=SMPN[k],b=SMP[n?k+(1+rnd(n)):k],C=SND.ctx;if(!b||!C)return false;if(!SND.on)return true;const s=C.createBufferSource(),g=C.createGain();s.buffer=b;g.gain.value=v||1;s.connect(g);g.connect(SND.g);s.start();return true;}
+/* música en tres capas sincronizadas: suenan siempre las tres y solo cambia el volumen de cada una según la tensión */
+function musTick(){const C=SND.ctx;if(!C||PAD.on||!(SMP.m1&&SMP.m2&&SMP.m3))return;const want=MUS.on&&SND.on&&G&&(G.phase==='play'||G.phase==='order')&&UI.modal!=='menu'&&!document.hidden;
+  if(!MUS.g.length){if(!want)return;const t=C.currentTime+.1;MUS.g=[1,2,3].map(i=>{const s=C.createBufferSource(),g=C.createGain();s.buffer=SMP['m'+i];s.loop=true;g.gain.value=0;s.connect(g);g.connect(SND.g);s.start(t);return g;});}
+  const lv=want?(GAME.tension?GAME.tension(G):0):-1;if(lv===MUS.lv)return;MUS.lv=lv;const V=lv<0?[0,0,0]:[[.5,0,0],[.42,.4,0],[.36,.4,.42]][lv];MUS.g.forEach((g,i)=>g.gain.setTargetAtTime(V[i],C.currentTime,lv<0?.4:1.4));}
+setInterval(musTick,500);
 try{SND.on=localStorage.getItem('juegos-snd')!=='0';}catch(e){}
 function tone(f,t,d,type,v,slide){const C=SND.ctx;if(!C||!SND.on)return;const o=C.createOscillator(),g=C.createGain(),t0=C.currentTime+(t||0);o.type=type||'sine';o.frequency.setValueAtTime(f,t0);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t0+d);
   g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v||.2,t0+.01);g.gain.exponentialRampToValueAtTime(.0008,t0+d);o.connect(g);g.connect(SND.g);o.start(t0);o.stop(t0+d+.05);}
 function knock(t,v){const C=SND.ctx;if(!C||!SND.on)return;const n=Math.floor(C.sampleRate*.05),b=C.createBuffer(1,n,C.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(C.sampleRate*.006));
   const s=C.createBufferSource();s.buffer=b;const f=C.createBiquadFilter();f.type='bandpass';f.frequency.value=1800+Math.random()*900;f.Q.value=1.4;const g=C.createGain();g.gain.value=v||.5;s.connect(f);f.connect(g);g.connect(SND.g);s.start(C.currentTime+(t||0));}
-function sfx(k){try{
+function sfx(k){try{if(PAD.on&&k!=='dice'&&k!=='land')return;if(smp(k,{land:.7,turn:.6,clash:.7,roll:.6,boom:1.1}[k]))return;if(k==='ko')k='bad';
   if(k==='dice'){for(let i=0;i<7;i++)knock(i*.06+Math.random()*.03,.35+Math.random()*.3);}
   else if(k==='boom'){tone(150,0,.5,'sine',.5,38);knock(0,.9);knock(.05,.6);knock(.12,.35);}
   else if(k==='land')knock(0,.5);
@@ -2787,7 +2810,7 @@ function newState(P,o){const X={};(o.exp||[]).forEach(k=>{if(k in XI)X[k]=true;}
   if(o.mapa==='esp')id=EID;if(o.mapa!=='azar'){const e=(X.luna?'L':'')+(X.mar?'M':'');if(e)id+='+'+e;}else{delete X.luna;delete X.mar;}
   if(o.mapa==='azar'){const m=randomMap(1+rnd(2000000000),nT);id=m.seed?m.seed+'-'+nT:WID;if(m.seed)MAPS[id]=m;}
   const M=getMap(id),N=M.N,s={map:id,P,own:new Array(N).fill(-1),n:new Array(N).fill(1),sub:'ref',res:0,occ:null,cards:Array.from({length:P},()=>[]),deck:shuffle(Array.from({length:N+2},(_,i)=>i)),disc:[],tradeN:0,
-    fix:o.cartas==='fijas',goal:(o.obj==='ases'&&P<3)?'total':o.obj,x:X,lim:+o.rondas||0,won:false,ended:false,killer:{},out:[],tc:new Array(P).fill(0),undo:[],st:Array.from({length:P},()=>({con:0,ba:0,ko:0})),ini:new Array(P).fill(0)};
+    fix:o.cartas==='fijas',goal:(o.obj==='ases'&&P<3)?'total':o.obj,x:X,camp:o.camp||0,lim:+o.rondas||0,won:false,ended:false,killer:{},out:[],tc:new Array(P).fill(0),undo:[],st:Array.from({length:P},()=>({con:0,ba:0,ko:0})),ini:new Array(P).fill(0)};
   const bk=xBlock(s,M);bk.forEach(t=>s.own[t]=-2);let sh=shuffle(Array.from({length:N},(_,i)=>i).filter(t=>!bk.includes(t)));const zs=X.zom&&P>2?sh.splice(0,Math.round(N/9)):[];const K=P===2?3:P;sh.forEach((t,i)=>{const p=i%K;s.own[t]=p<P?p:-1;});
   const each=Math.round(sh.length/K*1.45)+(P<=3?3:2);
   for(let p=0;p<P;p++){if(o.reparto==='manual'){s.ini[p]=each+Math.floor(sh.length/K)-terrs(s,p).length;continue;}
@@ -2809,6 +2832,7 @@ const INIMAX=6,room=(s,t)=>s.sub==='ini'?Math.max(0,INIMAX-s.n[t]):1e9;
 /* ---------- validación: ¿se puede hacer esta acción? ---------- */
 function canDo(s,pi,id){const a=String(id).split(':'),n=a.slice(1).map(Number),mine=t=>s.own[t]===pi;if(n.some(x=>!Number.isInteger(x)||x<0))return false;const H=s.cards?s.cards[pi]:[];const xc=xCan(s,pi,a[0],n,H);if(xc!==null)return xc;
   switch(a[0]){
+    case 'plan':{const u=[];let k=0;for(let i=0;i<n.length;i+=2){if(!mine(n[i])||!(n[i+1]>=1)||u.includes(n[i]))return false;u.push(n[i]);k+=n[i+1];}return s.sub==='ref'&&n.length>1&&n.length%2===0&&k<=s.res;}
     case 'put':return (s.sub==='ref'||s.sub==='ini')&&mine(n[0])&&n[1]>=1&&n[1]<=Math.min(s.res,room(s,n[0]));
     case 'undo':return (s.sub==='ref'||s.sub==='ini')&&s.undo.length>0;
     case 'cards':return s.sub==='ref'&&!!bestSet(s,H,pi);
@@ -2899,7 +2923,7 @@ function xSetup(s,P){const M=mapOf(s),N=M.N,free=()=>shuffle(s.own.map((o,t)=>t)
   if(x.cap||x.cast||s.goal==='cap'){x.cap=true;s.cap=[];for(let p=0;p<P;p++){const T=terrs(s,p).sort((a,b)=>enemyNb(s,a).length-enemyNb(s,b).length);const t=T[rnd(Math.max(1,Math.ceil(T.length/3)))];s.cap.push(t);s.n[t]+=x.cast?6:3;}}
   if(x.cit||x.fort||x.eco||x.leg)s.fo=new Array(N).fill(0);if(x.cit||x.leg)s.cit=new Array(N).fill(0);
   if(x.cit)free().slice(0,Math.round(N/6)).forEach(t=>s.cit[t]=1);if(x.fort)free().slice(0,Math.round(N/8)).forEach(t=>s.fo[t]=1);
-  if(x.leg&&/^(mundo|esp)/.test(s.map)){const L=legAll()[s.map.split('+')[0]]||{};Object.entries(L).forEach(([k,v])=>{const t=M.names.indexOf(k);if(t<0||s.own[t]===-2)return;if(v.c)s.cit[t]=1;if(v.f)s.fo[t]=v.f;});}
+  if(x.leg&&/^(mundo|esp)/.test(s.map)){const L=(s.camp?(CAMP()||{}).leg:legAll()[s.map.split('+')[0]])||{};Object.entries(L).forEach(([k,v])=>{const t=M.names.indexOf(k);if(t<0||s.own[t]===-2)return;if(v.c)s.cit[t]=1;if(v.f)s.fo[t]=v.f;});}
   if(x.gen)s.gen=Array.from({length:P},(_,p)=>s.cap?s.cap[p]:terrs(s,p).sort((a,b)=>s.n[b]-s.n[a])[0]);
   if(x.tac)s.tac=Array.from({length:P},()=>[rnd(7)]);if(x.mi)s.mi=new Array(P).fill(2);if(x.eco)s.oro=new Array(P).fill(2);
   if(x.fac)s.fac=shuffle([0,1,2,3,4,5,6,7]).slice(0,P);if(x.dio){s.dio=new Array(P).fill(-1);s.dp=new Array(P).fill(-1);}
@@ -2960,9 +2984,9 @@ function marksOf(s){if(!s.x)return null;const M=mapOf(s),K=s.own.map(()=>'');if(
 function seen(s,p){const v=new Set();if(p<0)return v;s.own.forEach((o,t)=>{if(o>=0&&mates(s,o,p)){v.add(t);nbs(s,t).forEach(u=>v.add(u));}});return v;}
 const maskN=(s,p)=>{if(!xon(s,'nieb')||p==='all')return s.n;const v=seen(s,p);return s.n.map((n,t)=>v.has(t)?n:-1);};
 /* ---------- legado ---------- */
-function xLegacy(G){const s=G.s;if(!xon(s,'leg')||!/^(mundo|esp)/.test(s.map))return;const A=legAll(),k=s.map.split('+')[0],L=A[k]=A[k]||{},M=mapOf(s),out=[];const T=terrs(s,G.winner).filter(t=>t<(k===EID?SPAIN:WORLD).names.length&&!(L[M.names[t]]||{}).c);if(T.length){const t=T[rnd(T.length)];(L[M.names[t]]=L[M.names[t]]||{}).c=1;out.push(`🏙️ ${G.players[G.winner].name} funda una ciudad en ${M.names[t]}`);}
+function xLegacy(G){const s=G.s;if(!xon(s,'leg')||!/^(mundo|esp)/.test(s.map))return;const A=legAll(),k=s.map.split('+')[0],L=s.camp?((CAMP()||{}).leg||{}):A[k]=A[k]||{},M=mapOf(s),out=[];const T=terrs(s,G.winner).filter(t=>t<(k===EID?SPAIN:WORLD).names.length&&!(L[M.names[t]]||{}).c);if(T.length){const t=T[rnd(T.length)];(L[M.names[t]]=L[M.names[t]]||{}).c=1;out.push(`🏙️ ${G.players[G.winner].name} funda una ciudad en ${M.names[t]}`);}
   const b=Object.entries(s.bt||{}).sort((x,y)=>y[1]-x[1])[0];if(b&&+b[0]<(k===EID?SPAIN:WORLD).names.length){const v=Math.random()<.6?1:-1;(L[M.names[b[0]]]=L[M.names[b[0]]]||{}).f=v;out.push(`${v>0?'🏰 Un búnker':'⚠️ Una cicatriz (escasez de munición: -1 al defender)'} queda en ${M.names[b[0]]}, el más disputado`);}
-  try{localStorage.setItem(LEGK,JSON.stringify(A));}catch(e){}s.legm=out;out.forEach(log);}
+  if(s.camp){s.legL=L;const p2=G.players.map((_,i)=>i).sort((a,b)=>rankOf(s,b)-rankOf(s,a)).find(i=>i!==G.winner&&alive(s,i)),T2=p2==null?[]:terrs(s,p2).filter(t=>t<(k===EID?SPAIN:WORLD).names.length&&!(L[M.names[t]]||{}).f);if(T2.length){const t=T2[rnd(T2.length)];(L[M.names[t]]=L[M.names[t]]||{}).f=1;out.push(`🏰 ${G.players[p2].name} deja un búnker en ${M.names[t]}`);}}else try{localStorage.setItem(LEGK,JSON.stringify(A));}catch(e){}s.legm=out;out.forEach(log);}
 /* ---------- bots ---------- */
 function xBot(G,pi,lvl){const s=G.s;if(!s.x||!xNoAtk(s))return null;const go=id=>canDo(s,pi,id)?id:null;let a=null;
   if(s.dio&&s.dio[pi]<0){const L=[0,1,2,3].filter(i=>i!==s.dp[pi]);if(a=go('god:'+L[rnd(L.length)]))return a;}
@@ -3086,6 +3110,8 @@ function mapView(host,o){const V={host,o,id:null,last:{},z:0,x:0,y:0};
   V.at=(nz,cx,cy)=>{const a=V.z;V.an=null;nz=lim(nz);V.x=cx-(cx-V.x)*nz/a;V.y=cy-(cy-V.y)*nz/a;V.z=nz;V.clamp();V.kick();};
   /* rueda y botones: persiguen una ampliación objetivo con frenado suave */
   V.to=(f,cx,cy)=>{const g=V.an&&V.an.t0==null?V.an.z:V.z,z=lim(g*f);if(still()){V.at(z,cx,cy);return;}V.an={z,cx,cy};V.kick();};
+  /* mueve la vista a una posición exacta (cámara de batalla) y dice dónde acabará */
+  V.move=(x,y,z,T)=>{z=lim(z);const w=W(),h=H(),a=MW*z,b=MH*z;x=a<w+.5?(w-a)/2:Math.max(w-a,Math.min(0,x));y=b<h+.5?(h-b)/2:Math.max(h-b,Math.min(0,y));if(still()){V.an=null;V.x=x;V.y=y;V.z=z;V.ap();}else{V.an={a:[V.x,V.y,V.z],x,y,z,t0:performance.now(),T:T||300};V.kick();}return {x,y,z};};
   V.fly=(cx,cy,z)=>{z=lim(z||V.z);if(still()){V.look(cx,cy,z);return;}const A=[V.x,V.y,V.z],w=W(),h=H();let x=w/2-cx*z,y=h/2-cy*z;const a=MW*z,b=MH*z;x=a<w+.5?(w-a)/2:Math.max(w-a,Math.min(0,x));y=b<h+.5?(h-b)/2:Math.max(h-b,Math.min(0,y));V.an={a:A,x,y,z,t0:performance.now(),T:300};V.kick();};
   V.zoom=n=>{if(!n)V.fly(MW/2,MH/2,mz());else V.to(n>0?1.7:1/1.7,W()/2,H()/2);};
   V.look=(cx,cy,z)=>{V.an=null;V.z=lim(z||V.z);V.x=W()/2-cx*V.z;V.y=H()/2-cy*V.z;V.ap();};
@@ -3112,7 +3138,7 @@ function mapView(host,o){const V={host,o,id:null,last:{},z:0,x:0,y:0};
 
 /* ---------- batalla en la tele: dados 3D de atacante y defensor ---------- */
 const CUBE=()=>[[1,'translateZ(var(--h))'],[6,'rotateY(180deg) translateZ(var(--h))'],[3,'rotateY(90deg) translateZ(var(--h))'],[4,'rotateY(-90deg) translateZ(var(--h))'],[2,'rotateX(90deg) translateZ(var(--h))'],[5,'rotateX(-90deg) translateZ(var(--h))']].map(([n,t])=>`<div class="cf" style="transform:${t}">${pips(n)}</div>`).join('');
-function battleShow(G,f,t,cx){cx=cx||CTX0;const s=G.s,M=mapOf(s),A=G.players[s.own[f]],D=s.own[t]<0?{name:xon(s,'zom')?'Zombis':'Neutrales',color:cOf(s,-1)}:G.players[s.own[t]],b=document.getElementById('board');battleHide(true);const e=document.createElement('div');e.id='bat';e.className=(M.cen[f][1]+M.cen[t][1])/2>270?'top':'bot';
+function battleShow(G,f,t,cx,pos){cx=cx||CTX0;const s=G.s,M=mapOf(s),A=G.players[s.own[f]],D=s.own[t]<0?{name:xon(s,'zom')?'Zombis':'Neutrales',color:cOf(s,-1)}:G.players[s.own[t]],b=document.getElementById('board');battleHide(true);const e=document.createElement('div');e.id='bat';e.className=pos||((M.cen[f][1]+M.cen[t][1])/2>270?'top':'bot');
   const side=(p,tt,k,c)=>`<div class="bs ${c}" style="--pc:${p.color}"><div class="bn">${esc(p.name)}</div><div class="bt">${esc(M.names[tt])}</div><div class="bnum" id="bn${c}">${s.n[tt]}</div><div class="bl" id="bl${c}"></div><div class="bm">${cx.L.filter(z=>z[0]===c).map(z=>z[1]).join(' · ')}</div><div class="bd">${Array.from({length:k},()=>`<div class="bc"><div class="cdc">${CUBE()}</div></div>`).join('')}</div></div>`;
   e.innerHTML=side(A,f,3,'a')+'<div class="bx">⚔️</div>'+side(D,t,Math.max(2,cx.dd),'d');b.appendChild(e);}
 function battleRoll(r,dur,na,nd){const e=document.getElementById('bat');if(!e)return;[['a',r.a],['d',r.d]].forEach(([c,v])=>{[...e.querySelectorAll('.bs.'+c+' .bc')].forEach((x,i)=>{x.style.visibility=i<v.length?'visible':'hidden';if(i>=v.length)return;const q=x.firstChild,F=CDF[v[i]];q.style.transition='none';q.style.transform=`rotateX(${F[0]-14+540+rnd(3)*90}deg) rotateY(${F[1]+16-630-rnd(3)*90}deg)`;void q.offsetWidth;q.style.transition=`transform ${dur}ms cubic-bezier(.2,.7,.3,1)`;q.style.transform=`rotateX(${F[0]-14}deg) rotateY(${F[1]+16}deg)`;});});
@@ -3123,6 +3149,165 @@ function boom(t){const h=TVV&&TVV.host.querySelector('.mv');if(!h)return;const c
 function battleHide(now){const e=document.getElementById('bat');if(!e)return;e.id='';if(now){e.remove();return;}e.classList.add('out');setTimeout(()=>e.remove(),350);}
 /* cartel grande en el mapa: eliminaciones y regiones completas */
 function banner(h,ms){if(window.__fast)return;const b=document.getElementById('board');if(!b)return;const e=document.createElement('div');e.className='banner';e.innerHTML=h;b.querySelectorAll('.banner').forEach(x=>x.remove());b.appendChild(e);setTimeout(()=>e.remove(),ms||2800);}
+
+/* ===== EXPERIENCIA =====
+   Lo que rodea a las reglas: dados del defensor, apuestas, preparar el turno, venganza del eliminado, cámara de batalla,
+   tensión de la música, historial y premios, liga, campaña, partida exprés, explicaciones y tutorial. */
+const XPS=[
+  ['def','🛡️','Dados del defensor','Si te atacan, tu móvil vibra y tiras tú los dados para defenderte. Si no tiras en 5 segundos, caen solos.'],
+  ['bet','🎰','Apuestas secretas','En las batallas grandes e igualadas, los demás apuestan desde el móvil si habrá conquista. Cada 3 aciertos, una carta.'],
+  ['gh','👻','Venganza del eliminado','Quien cae sigue jugando: desde su móvil lanza un suceso en cada ronda.'],
+  ['cam','🎥','Cámara de batalla','La tele se acerca sola a las batallas importantes.'],
+  ['tip','💡','Explicaciones','La primera vez que sale una expansión, una tarjeta corta cuenta qué hace.'],
+  ['lig','🏅','Liga de amigos','Guarda victorias, rachas y rivalidades de quienes jueguen con su nombre.']];
+const xpOff=()=>(G&&G.opts?G.opts.xpo:PAD.on?(PAD.state&&PAD.state.pub||{}).xpo:UI.menu&&UI.menu.opts.xpo)||[];
+const xp=k=>!xpOff().includes(k);
+const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||d;}catch(e){return d;}},lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+const nums=n=>String(n).replace('.',',');
+function drawCard(s,p){if(!s.deck.length)s.deck=shuffle(s.disc.splice(0));if(!s.deck.length)return false;s.cards[p].push(s.deck.pop());return true;}
+
+/* ---------- antes de la batalla: el defensor tira y los demás apuestan ---------- */
+let BATK=0;
+function important(s,b){const own=b.foe>=0?terrs(s,b.foe).length:9;return b.foe>=0&&own===1||!!(s.cap&&b.foe>=0&&s.cap[b.foe]===b.t)||s.n[b.f]+s.n[b.t]>=14||(b.foe>=0&&(regOwner(s,mapOf(s).reg[b.t])===b.foe))||mapOf(s).regs[mapOf(s).reg[b.t]].t.every(t=>t===b.t||s.own[t]===b.pi);}
+function preBattle(G,b,go){const s=G.s,hum=i=>!isAI(i)&&phoneOf(i),tn=G.turnN;UI.bat=null;if(!UI.dm||UI.dm.k!==tn)UI.dm={k:tn};
+  const def=b.foe>=0&&xp('def')&&hum(b.foe)&&!UI.dm[b.foe],sum=s.n[b.f]+s.n[b.t],big=b.mode>0&&((sum>=10&&b.p>=.2&&b.p<=.85)||(important(s,b)&&b.p>=.12&&b.p<=.9));
+  const who=xp('bet')&&big&&UI.bw!==G.id+tn?G.players.map((_,i)=>i).filter(i=>i!==b.pi&&i!==b.foe&&hum(i)&&!mates(s,i,b.pi)&&!mates(s,i,b.foe)):[];
+  if(!def&&!who.length){go();return;}if(who.length)UI.bw=G.id+tn;
+  const B=UI.bat={k:++BATK,a:b.pi,d:b.foe,f:b.f,t:b.t,def,wd:def,who,bets:{},ms:who.length?9000:5500,go:false,t0:Date.now()};
+  B.fire=()=>{if(B.go)return;B.go=true;clearTimeout(B.tm);if(G.tT0)G.tT0+=Date.now()-B.t0;preShow();go();pushState(true);};
+  B.chk=()=>{preShow();pushState(true);if(!B.def&&B.who.every(i=>i in B.bets))setTimeout(B.fire,250);};
+  B.tm=setTimeout(()=>{if(B.def){UI.dm[b.foe]=1;B.def=false;}B.fire();},B.ms);sfx('roll');preShow();}
+function preShow(){const B=UI.bat,e=document.getElementById('bat');if(!B||!e)return;let q=e.querySelector('.bpre');if(!q){q=document.createElement('div');q.className='bpre';e.appendChild(q);}const L=[];
+  if(B.def)L.push(`🛡️ <b>${esc(G.players[B.d].name)}</b>, ¡tira desde tu móvil!`);if(B.who.length)L.push(`🎰 ${B.go?'Apuestas cerradas':'Apuestas secretas'}: ${Object.keys(B.bets).length} de ${B.who.length}`);q.innerHTML=L.map(l=>`<div>${l}</div>`).join('')+(B.go?'':`<i style="animation-duration:${B.ms}ms;animation-delay:-${Date.now()-B.t0}ms"></i>`);q.style.display=L.length?'':'none';}
+function batCmd(seat,d){const B=UI.bat;if(!B||B.go)return;if(d.a==='def'&&B.def&&seat===B.d){B.def=false;sfx('land');B.chk();}else if(d.a==='bet'&&B.who.includes(seat)&&!(seat in B.bets)){B.bets[seat]=!!d.y;sfx('land');B.chk();}}
+/* resultado de las apuestas: cada 3 aciertos, una carta (o un suceso extra para quien ya cayó) */
+function betEnd(G,won){const B=UI.bat;UI.bat=null;if(!B)return;clearTimeout(B.tm);const s=G.s,K=Object.keys(B.bets).map(Number);if(!K.length)return;s.be=s.be||new Array(s.P).fill(0);s.bh=s.bh||new Array(s.P).fill(0);const nm=i=>G.players[i].name,ok=K.filter(i=>B.bets[i]===won),out=[];
+  ok.forEach(i=>{s.bh[i]++;if(++s.be[i]>=3){s.be[i]=0;if(alive(s,i)){if(drawCard(s,i))out.push(`🃏 ${nm(i)} lleva 3 aciertos y gana una carta`);}else{s.ghx=s.ghx||[];s.ghx[i]=(s.ghx[i]||0)+1;out.push(`👻 ${nm(i)} lleva 3 aciertos y gana un suceso extra`);}}});
+  const m=`🎰 ${ok.length?'Aciertan '+ok.map(nm).join(', '):'Nadie acierta la apuesta'}`;log(m);out.forEach(log);note([m].concat(out));}
+function note(L){if(window.__fast)return;const b=document.getElementById('board');if(!b)return;b.querySelectorAll('.bnote').forEach(x=>x.remove());const e=document.createElement('div');e.className='bnote';e.innerHTML=L.map(l=>`<div>${esc(l)}</div>`).join('');b.appendChild(e);setTimeout(()=>e.remove(),5200);}
+const batPub=()=>{const B=UI.bat;return B?{k:B.k,a:B.a,d:B.d,f:B.f,t:B.t,def:B.def,wd:B.wd,who:B.who,in:Object.keys(B.bets).map(Number),go:B.go}:null;};
+/* en el móvil: botón de defensa o de apuesta */
+function batHTML(V){const b=V.s.bat,p=V.pi,M=mapOf(V.s);if(!b)return '';const T=`<b style="color:${V.colors[b.a]}">${esc(V.names[b.a])}</b>`;
+  if(b.d===p&&b.wd)return `<div class="xprop alarm">⚔️ ${T} te ataca en <b>${esc(M.names[b.t])}</b>${b.def&&!b.go?'<button class="btn big red" data-act="gx" data-x="def">🎲 ¡DEFIÉNDETE! Tira tus dados</button>':'<p class="sub">🎲 Tus dados ruedan en la tele…</p>'}</div>`;
+  if(b.who.includes(p)){const y=SEL.bet&&SEL.bet.k===b.k?SEL.bet.y:null;return `<div class="xprop">🎰 ¿Conquistará ${T} <b>${esc(M.names[b.t])}</b>?${y!=null?`<p>Tu apuesta: <b>${y?'Sí, lo conquista':'No, aguanta'}</b></p>`:b.go?'<p class="sub">Apuestas cerradas</p>':`<div class="two"><button class="btn pri big" data-act="gx" data-x="bet" data-y="1">👍 Sí</button><button class="btn red big" data-act="gx" data-x="bet" data-y="">✋ No</button></div>`}<p class="sub">Llevas ${(V.s.be||[])[p]||0} de 3 aciertos para ganar ${alive(V.s,p)?'una carta':'un suceso extra'}. Nadie ve lo que apuestas.</p></div>`;}return '';}
+
+/* ---------- cámara de batalla ---------- */
+function camGo(G,f,t){const V=TVV;if(!V||!V.svg||!xp('cam')||window.__fast||matchMedia('(prefers-reduced-motion:reduce)').matches)return null;const a=V.M.cen[f],b=V.M.cen[t],h=V.host.clientHeight,w=V.host.clientWidth;if(!w||!h)return null;clearTimeout(UI.camT);
+  const dx=Math.abs(a[0]-b[0]),dy=Math.abs(a[1]-b[1]);if(!UI.cam)UI.cam={x:V.x,y:V.y,z:V.z,id:G.id};const z=Math.max(UI.cam.z,Math.min(UI.cam.z*2.7,w*.42/Math.max(dx,30),h*.3/Math.max(dy,20)));
+  const A=V.move(w/2-(a[0]+b[0])/2*z,h*.7-(a[1]+b[1])/2*z,z,620);UI.cam.tz=A.z;document.getElementById('board').classList.add('cin');return A.y+(a[1]+b[1])/2*A.z>h*.5?'top':'bot';}
+function camBack(ms){clearTimeout(UI.camT);UI.camT=setTimeout(()=>{const c=UI.cam,V=TVV;UI.cam=null;const b=document.getElementById('board');b&&b.classList.remove('cin');if(!c||!V||!V.svg||!G||c.id!==G.id)return;if(Math.abs(V.z/c.tz-1)<.02)V.move(c.x,c.y,c.z,520);},ms||0);}
+
+/* ---------- preparar el turno mientras juega otro (solo en el móvil) ---------- */
+const planSum=()=>Object.values(SEL.plan||{}).reduce((a,b)=>a+b,0),planIs=V=>PAD.on&&SEL.planOn&&!V.on&&V.phase==='play'&&alive(V.s,V.pi);
+function planTap(V,t){const s=V.s;if(s.own[t]!==V.pi){toast('Prepara refuerzos en territorios tuyos');return;}const left=income(s,V.pi)-planSum();if(left<1){toast('Ya has repartido todas las que esperas recibir');return;}SEL.plan=SEL.plan||{};SEL.plan[t]=(SEL.plan[t]||0)+Math.min(SEL.put||1e9,left);GAME.padUpdate();}
+function planHTML(V){const s=V.s,M=mapOf(s);if(!alive(s,V.pi)||s.sub==='ini')return '';const P=SEL.plan||{},E=Object.keys(P).map(Number),inc=income(s,V.pi);if(!SEL.planOn)return `<button class="btn" data-act="gx" data-x="plan">📋 Preparar mi próximo turno${E.length?` (${planSum()} tropas pensadas)`:''}</button>`;
+  return `<div class="xbox plan"><p><b>📋 Tu próximo turno</b><br>Esperas unas ${inc} tropas: te quedan <b>${Math.max(0,inc-planSum())}</b> por repartir. Toca territorios tuyos en el mapa.</p><div class="seg">${[[1,'1'],[3,'3'],[5,'5'],[0,'Todas']].map(([v,l])=>`<button class="${SEL.put===v?'on':''}" data-act="gx" data-x="put" data-n="${v}">${l}</button>`).join('')}</div>${E.map(t=>`<button class="tchip" data-act="gx" data-x="planx" data-t="${t}" style="--pc:${V.colors[V.pi]}"><i class="dot"></i><span>${esc(M.names[t])}${s.own[t]===V.pi?'':' (ya no es tuyo)'}</span><b>+${P[t]}</b> ✖</button>`).join('')}<button class="btn" data-act="gx" data-x="plan">✔ Listo, lo confirmo en mi turno</button></div>`;}
+/* lo planeado que todavía se puede hacer, como una sola acción */
+function planId(V){let r=V.s.res;const o=[];for(const [t,k] of Object.entries(SEL.plan||{})){const q=Math.min(k,r);if(q<1||V.s.own[t]!==V.pi)continue;o.push(t+':'+q);r-=q;}return o.length?{id:'plan:'+o.join(':'),k:V.s.res-r}:null;}
+
+/* ---------- venganza del eliminado: un suceso por ronda ---------- */
+const GHS=[['lev','🪖','Levas','+3 tropas en el territorio que elijas.'],['epi','☣️','Epidemia','Un territorio con 4 tropas o más pierde un tercio.'],['mot','🧟','Motín','Un territorio con 1 o 2 tropas se rebela y deja de tener dueño.'],['tem','🌊','Temporal','Nadie cruza el mar hasta que acabe la ronda.']];
+const ghLeft=(s,p)=>s.killer[p]==null?0:((s.gh||[])[p]!==s.rd?1:0)+((s.ghx||[])[p]||0);
+function ghCan(s,p,k,t){if(!GHS.some(g=>g[0]===k)||!ghLeft(s,p)||s.sub==='occ'||s.sub==='ini')return false;if(k==='tem')return !s.storm;if(!Number.isInteger(t)||s.own[t]==null)return false;const o=s.own[t];if(k==='mot'&&o===-1&&xon(s,'zom'))return true;if(o<0)return false;if(k==='lev')return true;if(k==='epi')return s.n[t]>=4||s.n[t]<0;return (s.n[t]<=2)&&terrs(s,o).length>3&&!(s.cap&&s.cap.includes(t));}
+function ghDo(G,p,k,t){const s=G.s;if(!xp('gh')||UI.busy||G.phase!=='play'||!ghCan(s,p,k,t))return false;if((s.gh=s.gh||[])[p]!==s.rd)s.gh[p]=s.rd;else s.ghx[p]--;s.gu=s.gu||new Array(s.P).fill(0);s.gu[p]++;s.undo=[];const n=G.players[p].name,T=t>=0?tname(s,t):'';let m='';
+  if(k==='tem'){s.storm=true;m=`🌊 El espíritu de ${n} levanta un temporal: esta ronda no se cruza el mar`;}
+  else if(k==='lev'){s.n[t]+=3;m=`🪖 El espíritu de ${n} envía 3 tropas a ${T}`;}
+  else if(k==='epi'){const q=Math.floor(s.n[t]/3);s.n[t]-=q;m=`☣️ El espíritu de ${n} lleva una epidemia a ${T}: ${q} tropa${q===1?'':'s'} menos`;}
+  else if(s.own[t]===-1){s.n[t]+=4;m=`🧟 El espíritu de ${n} refuerza la horda en ${T}: +4`;}
+  else{const o=s.own[t];s.own[t]=-1;s.n[t]=xon(s,'zom')?3:2;xLost(G,o,t);xFix(s);m=`🧟 El espíritu de ${n} provoca un motín: ${G.players[o].name} pierde ${T}`;}
+  log(m);banner(`👻 ${esc(m)}`,3200);sfx('bad');changed();return true;}
+function ghHTML(V){const s=V.s,p=V.pi,L=ghLeft(s,p);if(!xp('gh'))return '<p>💀 Te han eliminado. Puedes seguir mirando el mapa.</p>';if(SEL.gt){const g=GHS.find(z=>z[0]===SEL.gt);return `<div class="xbox"><p>${g[1]} <b>${g[2]}</b>: ${g[3]}<br>Toca el territorio en el mapa.</p><button class="btn" data-act="gx" data-x="gh">✖ Cancelar</button></div>`;}
+  return `<p>👻 <b>Has caído, pero sigues en la partida.</b><br>${L?`Te queda${L>1?'n':''} ${L} suceso${L>1?'s':''} por lanzar:`:'Ya has lanzado el de esta ronda. En la siguiente tendrás otro.'}</p>${L?`<div class="two">${GHS.map(g=>`<button class="btn xb" data-act="gx" data-x="gh" data-id="${g[0]}"${V.busy||s.sub==='occ'||(g[0]==='tem'&&s.storm)?' disabled':''}>${g[1]} ${g[0]==='mot'&&xon(s,'zom')?'Horda':g[2]}<small>${g[3]}${g[0]==='mot'&&xon(s,'zom')?' En uno zombi, +4.':''}</small></button>`).join('')}</div>`:''}`;}
+
+/* ---------- tensión de la música: sube cuando alguien (sin decir quién) está cerca de ganar ---------- */
+function tension(G){const s=G.s;if(!s||G.phase!=='play')return 0;let m=0;const N=playN(s);G.players.forEach((_,p)=>{if(!alive(s,p))return;const my=terrs(s,p).length;let v=my/N*1.2;if((s.goal==='mision'||s.goal==='ases')&&s.mis){const q=misNow(s,p);if(q.k==='kill')v=Math.max(v,alive(s,q.p)?1-terrs(s,q.p).length/(N/s.P):0);else{const [a,b]=misProg(s,p,q);v=Math.max(v,a/b);}}else if(s.goal==='dom')v=Math.max(v,my/domGoal(s));else if(s.goal==='cap'&&s.cap)v=Math.max(v,capsOf(s,p)/capGoal(s));else if(s.lg)v=Math.max(v,s.lg.filter(z=>z.by===p).length/3);m=Math.max(m,v);});
+  let L=m>=.88?2:m>=.74?1:0;if(s.lim&&Math.max(...s.tc)>=s.lim-1)L=Math.max(L,1);if(UI.cam||UI.bat)L=Math.max(L,1);return L;}
+
+/* ---------- historial de la partida y premios ---------- */
+function hiOf(s){if(!s.hi)s.hi={r:[],lu:new Array(s.P).fill(0),df:new Array(s.P).fill(0),tr:new Array(s.P).fill(0),pac:[],im:null,b:0,t0:Date.now()};return s.hi;}
+function hiRound(s){hiOf(s).r.push(Array.from({length:s.P},(_,p)=>terrs(s,p).length));}
+function hiTurn(s){const h=hiOf(s);(s.tru||[]).forEach(z=>{const k=z.a+'-'+z.b;if(!h.pac.includes(k))h.pac.push(k);});}
+function hiBattle(s,b,rolls,cx,won,left){const h=hiOf(s);h.b++;rolls.forEach(r=>{const q=rpOf(r.a.length,r.d.length,cx),E=q.reduce((a,x,l)=>a+x*l,0);h.lu[b.pi]+=E-r.la;if(b.foe>=0)h.lu[b.foe]+=r.la-E;});
+  if(b.foe>=0){if(h.pac.includes(b.pi+'-'+b.foe)||h.pac.includes(b.foe+'-'+b.pi))h.tr[b.pi]++;if(!won&&left<2)h.df[b.foe]++;}
+  if(b.mode>0&&(won||left<2)){const p=won?b.p:1-b.p;if(!h.im||p<h.im.p)h.im={p,pi:b.pi,foe:b.foe,t:b.t,A:b.A,D:b.D,won};}}
+function awards(G){const s=G.s,h=hiOf(s),P=G.players.map((_,i)=>i),L=[],top=(v,min)=>{const i=P.slice().sort((a,b)=>v(b)-v(a))[0];return v(i)>=min?i:-1;},add=(i,ic,t,d)=>{if(i>=0)L.push({i,ic,t,d:d(i)});},pl=(n,a,b)=>`${n} ${n===1?a:b}`;
+  add(top(i=>h.tr[i],1),'🗡️','El traidor',i=>`Atacó ${pl(h.tr[i],'vez','veces')} a quien había firmado una tregua con él`);
+  add(top(i=>-h.lu[i],1.5),'🎲','Gafado con los dados',i=>`${nums((-h.lu[i]).toFixed(1))} tropas perdidas por mala suerte`);
+  add(top(i=>h.lu[i],1.5),'🍀','Con estrella',i=>`${nums(h.lu[i].toFixed(1))} tropas ganadas por buena suerte`);
+  add(top(i=>s.st[i].con,3),'🏳️','El conquistador',i=>pl(s.st[i].con,'conquista','conquistas'));
+  add(top(i=>s.st[i].ko,1),'💀','El verdugo',i=>`Eliminó a ${pl(s.st[i].ko,'rival','rivales')}`);
+  add(top(i=>h.df[i],2),'🛡️','El muro',i=>`Aguantó ${h.df[i]} asaltos hasta el final`);
+  add(top(i=>(s.bh||[])[i]||0,2),'🔮','El adivino',i=>`Acertó ${s.bh[i]} apuestas`);
+  add(top(i=>(s.gu||[])[i]||0,1),'👻','Espíritu vengativo',i=>`Lanzó ${pl(s.gu[i],'suceso','sucesos')} después de caer`);
+  const cm=i=>{const v=h.r.map(r=>r[i]),k=v.indexOf(Math.min(...v));return k>0&&v[k]>0?v[v.length-1]-v[k]:0;};add(top(cm,6),'📈','La remontada',i=>`Pasó de ${Math.min(...h.r.map(r=>r[i]))} a ${h.r[h.r.length-1][i]} territorios`);return L.slice(0,8);}
+/* gráfica: territorios de cada jugador al acabar cada ronda */
+function histSVG(G){const h=hiOf(G.s),R=h.r,n=R.length;if(n<2)return '';const W=520,H=220,l=30,r=118,t=12,b=26,mx=Math.max(5,...R.flat()),st=mx>30?10:mx>12?5:2,top=Math.ceil(mx/st)*st,X=i=>l+i*(W-l-r)/(n-1),Y=v=>H-b-v*(H-t-b)/top;let g='';for(let v=0;v<=top;v+=st)g+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;const xs=Math.max(1,Math.ceil((n-1)/8));for(let i=0;i<n;i+=xs)g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${i?i===n-1?'fin':'R'+i:'inicio'}</text>`;
+  const E=G.players.map((p,i)=>({i,y:Y(R[n-1][i])})).sort((a,c)=>a.y-c.y);for(let k=0;k<E.length;k++)E[k].y=Math.max(E[k].y,k?E[k-1].y+15:t+4);for(let k=E.length-1;k>=0;k--)E[k].y=Math.min(E[k].y,k===E.length-1?H-b:E[k+1].y-15);
+  return `<div class="hch"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Territorios de cada jugador por ronda"><g class="hg">${g}</g>${G.players.map((p,i)=>`<polyline points="${R.map((q,k)=>X(k).toFixed(1)+','+Y(q[i]).toFixed(1)).join(' ')}" stroke="${p.color}"/>`).join('')}${E.map(e=>`<line class="hl2" x1="${W-r+3}" y1="${Y(R[n-1][e.i])}" x2="${W-r+11}" y2="${e.y}"/><circle cx="${W-r+17}" cy="${e.y}" r="4.5" fill="${G.players[e.i].color}"/><text x="${W-r+26}" y="${e.y+4}">${esc(G.players[e.i].name.slice(0,10))} ${R[n-1][e.i]}</text>`).join('')}<line class="hx" y1="${t}" y2="${H-b}" x1="-9" x2="-9"/></svg><div class="htip"></div></div>`;}
+document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('.hch');if(!c||!G||!G.s||!G.s.hi)return;const R=G.s.hi.r,n=R.length,b=c.firstChild.getBoundingClientRect(),k=b.width/520,x=(e.clientX-b.left)/k,i=Math.max(0,Math.min(n-1,Math.round((x-30)/(372/(n-1))))),X=30+i*372/(n-1),t=c.querySelector('.htip'),l=c.querySelector('.hx');l.setAttribute('x1',X);l.setAttribute('x2',X);t.style.display='block';t.style.left=Math.min(X*k+10,b.width-170)+'px';t.innerHTML=`<b>${i?i===n-1?'Final':'Ronda '+i:'Inicio'}</b>`+G.players.map((p,j)=>[R[i][j],p]).sort((a,c)=>c[0]-a[0]).map(([v,p])=>`<div><i class="dot" style="--pc:${p.color}"></i>${esc(p.name)} <b>${v}</b></div>`).join('');});
+function imText(G){const m=hiOf(G.s).im;if(!m||m.p>.35)return '';const N=i=>i<0?(xon(G.s,'zom')?'los zombis':'los neutrales'):G.players[i].name,q=m.p<.01?'menos del 1':Math.round(m.p*100);return m.won?`${esc(N(m.pi))} conquistó ${esc(tname(G.s,m.t))} con ${m.A} tropas contra ${m.D}. Tenía un ${q}% de opciones.`:`${esc(N(m.foe))} aguantó en ${esc(tname(G.s,m.t))} con ${m.D} tropas contra ${m.A} de ${esc(N(m.pi))}. Tenía un ${q}% de opciones.`;}
+function overX(G){const w=G.players[G.winner],s=G.s,h=hiOf(s),W=s.team?G.players.map((_,i)=>i).filter(i=>mates(s,i,G.winner)):[G.winner],rank=G.players.map((_,i)=>i).sort((a,b)=>GAME.rankValue(G,b)-GAME.rankValue(G,a)),A=awards(G),im=imText(G),mn=Math.max(1,Math.round(((G.t1||Date.now())-h.t0)/60000));
+  return `<div class="panel ovr"><h2>🏆 ¡Gana${W.length>1?'n':''} ${W.map(i=>`<span style="color:${G.players[i].color}">${esc(G.players[i].name)}</span>`).join(' y ')}! <small>${h.r.length-1} ronda${h.r.length===2?'':'s'} · ${h.b} batalla${h.b===1?'':'s'} · ${mn} min</small></h2><div class="ov2"><div><div class="olist">${rank.map((i,k)=>`<div class="orow" style="--pc:${G.players[i].color}"><span>${['🥇','🥈','🥉'][k]||(k+1)+'º'}</span><i class="dot"></i><b>${esc(G.players[i].name)}</b><span>${GAME.score(G,i,true)}</span></div>`).join('')}</div>${campOver(G)}${ligaOver(G)}</div>
+    <div>${histSVG(G)?`<h3>Territorios por ronda</h3>${histSVG(G)}<details class="htab"><summary>Ver en tabla</summary><table><tr><th></th>${h.r.map((_,i)=>`<th>${i||'inicio'}</th>`).join('')}</tr>${G.players.map((p,i)=>`<tr><th>${esc(p.name)}</th>${h.r.map(r=>`<td>${r[i]}</td>`).join('')}</tr>`).join('')}</table></details>`:''}${im?`<div class="imp"><b>🤯 La batalla más improbable</b><br>${im}</div>`:''}</div></div><div class="awd">${A.map(a=>`<div style="--pc:${G.players[a.i].color}"><span>${a.ic}</span><p><b>${a.t}</b><br><i class="dot"></i> ${esc(G.players[a.i].name)}<small>${a.d}</small></p></div>`).join('')}</div>
+    <div class="row ovb">${G.opts.camp&&CAMP()&&!CAMP().end?`<button class="btn pri" data-act="gx" data-x="campgo">▶ Capítulo ${CAMP().ch+1}: ${CAPS[CAMP().ch][0]}</button>`:`<button class="btn pri" data-act="again">🔁 Revancha</button>`}<button class="btn" data-act="menu">☰ Menú</button></div></div>`;}
+
+/* ---------- liga de amigos: se guarda en el navegador de la tele ---------- */
+const LIGK='fronteras-liga',liga=()=>lsGet(LIGK,{n:0,p:{},v:{}}),anon=n=>/^jugador \d+$/i.test(n.trim()),lkey=n=>n.trim().toLowerCase();
+function ligaAdd(G){if(!xp('lig')||G.lig)return;const s=G.s,H=G.players.map((_,i)=>i).filter(i=>!isAI(i)&&!anon(G.players[i].name)),ks=H.map(i=>lkey(G.players[i].name));if(H.length<2||new Set(ks).size<ks.length)return;const L=liga(),all=G.players.map((_,i)=>i).sort((a,b)=>GAME.rankValue(G,b)-GAME.rankValue(G,a));L.n++;G.lig=[];
+  H.forEach((i,j)=>{const q=L.p[ks[j]]=L.p[ks[j]]||{n:'',j:0,g:0,r:0,br:0,pt:0,ko:0},win=mates(s,i,G.winner),pt=win&&s.team?all.length-1:all.length-1-all.indexOf(i);q.n=G.players[i].name.trim();q.j++;q.pt+=pt;q.ko+=s.st[i].ko;if(win){q.g++;q.r++;q.br=Math.max(q.br,q.r);}else q.r=0;G.lig.push([i,pt,q.r]);const k=s.killer[i];if(k!=null&&H.includes(k)){const v=ks[H.indexOf(k)]+'>'+ks[j];L.v[v]=(L.v[v]||0)+1;}});lsSet(LIGK,L);}
+const ligaRank=()=>Object.values(liga().p).sort((a,b)=>b.pt-a.pt||b.g-a.g||a.j-b.j);
+function ligaOver(G){if(!G.lig)return '';const R=ligaRank();return `<div class="lgo"><b>🏅 Liga de amigos</b>${G.lig.map(([i,pt,r])=>{const k=R.findIndex(q=>lkey(q.n)===lkey(G.players[i].name));return `<div><i class="dot" style="--pc:${G.players[i].color}"></i>${esc(G.players[i].name)}: +${pt} punto${pt===1?'':'s'}, va ${k+1}º${r>1?` 🔥 ${r} seguidas`:''}</div>`;}).join('')}</div>`;}
+function ligaHTML(){const L=liga(),R=ligaRank(),V=Object.entries(L.v).sort((a,b)=>b[1]-a[1]).slice(0,4),nm=k=>(L.p[k]||{n:k}).n;return `<div class="panel lgp"><h2>🏅 Liga de amigos <small>${L.n} partida${L.n===1?'':'s'}</small></h2>${R.length?`<table><tr><th></th><th>Jugador</th><th>Puntos</th><th>Victorias</th><th>Partidas</th><th>Racha</th><th>Mejor racha</th><th>Eliminados</th></tr>${R.map((q,i)=>`<tr><td>${['🥇','🥈','🥉'][i]||i+1}</td><td><b>${esc(q.n)}</b></td><td>${q.pt}</td><td>${q.g} (${Math.round(q.g/q.j*100)}%)</td><td>${q.j}</td><td>${q.r?'🔥 '+q.r:'0'}</td><td>${q.br}</td><td>${q.ko}</td></tr>`).join('')}</table>`:'<p>Todavía no hay partidas. Cuentan las que acaben con 2 o más personas que hayan puesto su nombre en el menú.</p>'}${V.length?`<h3>⚔️ Rivalidades</h3>${V.map(([k,n])=>{const [a,b]=k.split('>');return `<div><b>${esc(nm(a))}</b> ha eliminado ${n===1?'una vez':n+' veces'} a <b>${esc(nm(b))}</b></div>`;}).join('')}`:''}<p class="sub">Ganas un punto por cada jugador que quede por debajo de ti. Se guarda solo en este navegador.</p><div class="row"><button class="btn pri" data-act="gx" data-x="expback">✔ Volver</button>${R.length?`<button class="btn${SEL.ld?' red':''}" data-act="gx" data-x="ligadel">${SEL.ld?'¿Seguro? Se borra para siempre':'🗑️ Empezar de cero'}</button>`:''}</div></div>`;}
+
+/* ---------- campaña: cinco partidas seguidas en un mapa que recuerda ---------- */
+const CAPS=[['La chispa','Las primeras fronteras. Nacen capitales y ciudades.',{obj:'dom',rondas:6},['cap','cit']],['Las murallas','Cada uno fortifica lo suyo. Gana quien logre 3 objetivos públicos.',{obj:'log',rondas:7},['cap','cit','fort','gen']],['Invierno de hierro','El hielo corta caminos y cada ronda trae un suceso.',{obj:'dom',rondas:7},['cap','fort','gen','vent','ev','tac']],['La horda','Los muertos se levantan y la peste viaja con ellos.',{obj:'dom',rondas:7},['cap','gen','zom','pest','tac','mi']],['La última batalla','Todo vale el doble. Conquista las capitales.',{obj:'cap',rondas:8},['cap','gen','fort','tac','mi','eco','port']]];
+const CAMK='fronteras-campana',CAMP=()=>lsGet(CAMK,null),CPT=[5,3,2,1,1,0,0,0];
+function campNew(map){const m=UI.menu;lsSet(CAMK,{map,ch:0,names:m.names.slice(0,m.n),ai:m.ai.slice(0,m.n),pts:new Array(m.n).fill(0),leg:{},h:[],end:false});}
+function campGo(){const C=CAMP();if(!C||C.end)return;const K=CAPS[C.ch];UI.modal=null;newGame({names:C.names,ai:C.ai,opts:Object.assign({mapa:C.map,reparto:'auto',cartas:'crec',eq:0,camp:1,cap:C.ch,exp:K[3].concat('leg')},K[2])});log(`📖 Capítulo ${C.ch+1}: ${K[0]}`);render();}
+/* quien va último en la campaña empieza el capítulo con 4 tropas más */
+function campSetup(G){const C=CAMP(),s=G.s;if(!C||!C.h.length||new Set(C.pts).size<2)return;const p=C.pts.indexOf(Math.min(...C.pts)),T=terrs(s,p);for(let k=0;k<4;k++)s.n[T[rnd(T.length)]]++;log(`🎗️ ${G.players[p].name} va último en la campaña: empieza con 4 tropas más`);}
+function campEnd(G){const C=CAMP();if(!C||!G.opts.camp||G.campx||C.ch!==G.opts.cap||C.end)return;G.campx=true;const last=C.ch===CAPS.length-1,R=G.players.map((_,i)=>i).sort((a,b)=>GAME.rankValue(G,b)-GAME.rankValue(G,a)),g=G.players.map(()=>0);R.forEach((i,k)=>{g[i]=(CPT[k]||0)*(last?2:1);C.pts[i]+=g[i];});C.leg=G.s.legL||C.leg;C.h.push({w:G.winner,g,m:G.s.legm||[]});C.ch++;if(last)C.end=true;lsSet(CAMK,C);G.campg=g;}
+const campTab=(C,g,col)=>`<div class="ctab">${C.names.map((n,i)=>i).sort((a,b)=>C.pts[b]-C.pts[a]).map((i,k)=>`<div><span>${['🥇','🥈','🥉'][k]||k+1+'º'}</span>${col?`<i class="dot" style="--pc:${col[i]}"></i>`:''}<b>${esc(C.names[i])}</b><span>${C.pts[i]} pts${g?` <small>+${g[i]}</small>`:''}</span></div>`).join('')}</div>`;
+function campOver(G){const C=CAMP();if(!G.opts||!G.opts.camp||!C||!G.campg)return '';const w=C.names.map((_,i)=>i).sort((a,b)=>C.pts[b]-C.pts[a])[0],m=(G.s.legm||[]);return `<div class="lgo"><b>📖 Campaña, capítulo ${G.opts.cap+1} de ${CAPS.length}</b>${campTab(C,G.campg,G.players.map(p=>p.color))}${C.end?`<div class="won">👑 ¡${esc(C.names[w])} gana la campaña!</div>`:m.length?`<div class="sub">El mapa cambia para siempre:<br>${m.map(esc).join('<br>')}</div>`:''}</div>`;}
+function campHTML(){const C=CAMP();let h=`<div class="panel cmp"><h2>📖 Campaña</h2><p>Cinco partidas seguidas en el mismo mapa. Cada una deja ciudades, búnkeres y cicatrices para las siguientes, y sus propias reglas. Puntos: 5, 3, 2 y 1 según el puesto; en la última, el doble.</p>`;
+  h+=`<ol>${CAPS.map((k,i)=>`<li class="${C&&i<C.ch?'done':C&&i===C.ch?'now':''}"><b>${k[0]}</b> ${k[3].map(e=>EXPS[XI[e]][1]).join('')}<small>${k[1]}</small>${C&&C.h[i]?`<small>✅ Ganó ${esc(C.names[C.h[i].w])}. ${C.h[i].m.map(esc).join('. ')}</small>`:''}</li>`).join('')}</ol>`;
+  if(C){h+=campTab(C);const q=C.names.map((_,i)=>i).sort((a,b)=>C.pts[b]-C.pts[a])[0];if(C.end)h+=`<div class="won">👑 ${esc(C.names[q])} ganó la campaña</div>`;h+=`<div class="row">${C.end?'':`<button class="btn pri" data-act="gx" data-x="campgo">▶ Jugar el capítulo ${C.ch+1}</button>`}<button class="btn${SEL.cd?' red':''}" data-act="gx" data-x="campdel">${C.end?'Empezar otra campaña':SEL.cd?'¿Seguro? Se pierde el progreso':'🗑️ Empezar otra'}</button>`;}
+  else h+=`<p class="sub">Jugarán los ${UI.menu.n} del menú: ${UI.menu.names.slice(0,UI.menu.n).map((n,i)=>esc(n)+(UI.menu.ai[i]?' 🤖':'')).join(', ')}.</p><div class="row"><button class="btn pri" data-act="gx" data-x="campnew" data-id="mundo">🗺️ Empezar en el mundo</button><button class="btn pri" data-act="gx" data-x="campnew" data-id="esp">🐂 Empezar en España</button>`;
+  return h+'<button class="btn" data-act="gx" data-x="expback">Volver</button></div></div>';}
+
+/* ---------- partida exprés: unos 30 minutos ---------- */
+const exRounds=n=>[8,8,8,7,6,5,4,4,4][n];
+function expressGo(){readMenuSafe();const m=UI.menu;UI.modal=null;newGame({tlim:60,opts:{obj:'mision',rondas:exRounds(m.n),reparto:'auto',cartas:'crec',eq:0,ritmo:2,exp:[]}});log(`⚡ Partida exprés: ${exRounds(m.n)} rondas y 60 segundos por turno`);render();}
+
+/* ---------- menú de experiencia ---------- */
+function xpHTML(){const O=UI.menu.opts.xpo||[];return `<div class="panel exps"><h2>🎛️ Experiencia</h2><p class="sub">Lo que tiene que ver con los móviles funciona para quien juegue con el suyo.</p><div class="egrid">${XPS.map(e=>`<button class="ecard${O.includes(e[0])?'':' on'}" data-act="gx" data-x="xpt" data-id="${e[0]}"><b>${e[1]} ${e[2]}</b><span>${e[3]}</span></button>`).join('')}</div><div class="row"><button class="btn pri" data-act="gx" data-x="expback">✔ Listo</button></div></div>`;}
+
+/* ---------- primera vez de cada expansión ---------- */
+const VISK='fronteras-vistas',TIPA=['gen','fort','mi','port','vent','ali'];let VIS=null;const seenTip=k=>(VIS=VIS||lsGet(VISK,[])).includes(k),markTip=k=>{if(k&&!seenTip(k)){VIS.push(k);lsSet(VISK,VIS);}};
+function tipHTML(V){const s=V.s;if(!V.on||V.busy||!s.x||!xp('tip')||!(s.sub==='ref'||s.sub==='atk'))return '';const k=V.pi+'-'+s.tc[V.pi]+s.sub;if(!SEL.tip||SEL.tip.k!==k){if(SEL.tip)markTip(SEL.tip.id);const e=EXPS.find(e=>s.x[e[0]]&&!seenTip(e[0])&&TIPA.includes(e[0])===(s.sub==='atk'));SEL.tip={k,id:e?e[0]:null};}if(!SEL.tip.id)return '';const e=EXPS[XI[SEL.tip.id]];return `<div class="tipc"><b>💡 ${e[1]} ${e[2]}</b><p>${e[3]}</p><button class="btn sm" data-act="gx" data-x="tipok">Entendido</button></div>`;}
+
+/* ---------- tutorial de 2 minutos, en el móvil o en la tele ---------- */
+const TT=[['Costa','M20 60L95 30L150 55L140 110L70 128L22 105Z',85,78,0],['Bosque','M22 105L70 128L140 110L150 175L90 205L28 180Z',88,157,0],['Puerto','M150 55L225 28L262 62L250 118L140 110Z',200,76,1],['Colinas','M140 110L250 118L262 180L200 208L150 175Z',203,158,1],['Isla','M292 82L338 70L352 118L322 142L290 122Z',321,106,2]];
+let TU=null;
+const TS=[()=>['Aprende en 2 minutos','Eres el <b>rojo</b>. En tu turno haces tres cosas: reforzar, atacar y mover. Vamos a hacer uno entero.','Empezar'],
+  ()=>['1. Refuerzos',`Cada turno recibes tropas según tus territorios. Tienes <b>${TU.r}</b>: toca <b>Costa</b> para colocarlas.`],
+  ()=>['2. Ataque','Se ataca desde un territorio con 2 tropas o más. Toca <b>Costa</b>, el tuyo.'],
+  ()=>['¿A quién?','Los que puedes atacar se iluminan. Toca <b>Puerto</b>, del azul.'],
+  ()=>['Los dados',`Tienes un <b>${pct(odds(TU.n[0],TU.n[2]))}</b> de conquistar. Tú tiras hasta 3 dados y él hasta 2.`,'🎲 Tirar'],
+  ()=>['Así se comparan','El más alto contra el más alto y el segundo contra el segundo. El menor pierde una tropa. <b>En empate gana el defensor.</b> Aquí 6 gana a 4 y 5 gana a 3: el azul pierde 2.','¡Puerto es mío!'],
+  ()=>['¿Cuántas avanzan?',`Mueve las que quieras a Puerto. Siempre queda 1 atrás.<div class="stp"><button class="btn" data-act="gx" data-x="tut" data-id="-">−</button><b>${TU.q}</b><button class="btn" data-act="gx" data-x="tut" data-id="+">+</button></div>`,'Avanzar'],
+  ()=>['Cartas','Si conquistas algo, ganas una carta al acabar el turno. Tres iguales o tres distintas se cambian por tropas.<div class="tcs"><span class="card">🗡️<em>Costa</em></span><span class="card">🛡️<em>Bosque</em></span><span class="card">⛵<em>Isla</em></span></div>','Siguiente'],
+  ()=>['3. Movimiento','Para acabar, puedes mover tropas una vez entre territorios tuyos conectados. Toca <b>Bosque</b> para llevar 2 a la frontera.'],
+  ()=>['Cómo se gana','Cada uno tiene una <b>misión secreta</b> que solo ve en su móvil. Controlar una región entera da tropas extra cada turno.','Siguiente'],
+  ()=>['Cuando no es tu turno','Tiras los dados si te atacan 🛡️, apuestas en las batallas grandes 🎰 y preparas tu próximo turno 📋. ¡Ya sabes jugar!','Terminar']];
+function tutOpen(){TU={i:0,r:3,q:3,n:[3,3,2,3,1],o:[0,0,1,1,2]};tutDraw();}
+function tutDraw(){let e=document.getElementById('tut');if(!TU){if(e)e.remove();return;}if(!e){e=document.createElement('div');e.id='tut';document.body.appendChild(e);}const s=TS[TU.i](),hot=TU.i===1||TU.i===2?[0]:TU.i===3?[2]:TU.i===8?[1]:[],co=['#e11d48','#2f6bff','#8a7a5c'],D=TU.i===5?`<div class="tds"><span class="red">${[6,5,2].map(v=>dieHTML(v,'sm')).join('')}</span> ⚔️ <span>${[4,3].map(v=>dieHTML(v,'sm')).join('')}</span></div>`:'';
+  const S=PAD.state,mine=PAD.on&&S&&S.phase==='play'&&S.cur===PAD.seat;
+  e.innerHTML=`<div class="tbox"><div class="tpr">${TS.map((_,i)=>`<i class="${i<=TU.i?'on':''}"></i>`).join('')}</div><button class="ib tx" data-act="gx" data-x="tut" data-id="x" title="Cerrar">✖</button>${mine?'<button class="btn pri" data-act="gx" data-x="tut" data-id="x">¡Es tu turno! Volver a la partida</button>':''}<svg viewBox="0 0 370 225"><path d="M262 100L292 100" class="sea"/>${TT.map((t,i)=>`<path d="${t[1]}" class="${hot.includes(i)?'hot':''}" style="fill:${co[TU.o[i]]}" data-act="gx" data-x="tut" data-id="t${i}"/>`).join('')}${TT.map((t,i)=>`<g transform="translate(${t[2]} ${t[3]})"><text y="-19">${t[0]}</text><circle r="14" style="fill:${co[TU.o[i]]}"/><text class="n" y="6">${TU.n[i]}</text></g>`).join('')}</svg>${D}<h2>${s[0]}</h2><div class="tp">${s[1]}</div>${s[2]?`<button class="btn pri big" data-act="gx" data-x="tut" data-id="ok">${s[2]}</button>`:''}</div>`;}
+function tutUI(id){if(id==='open'){tutOpen();return;}if(!TU)return;const i=TU.i,t=id[0]==='t'?+id[1]:-1,nx=()=>{TU.i++;sfx('land');};if(id==='x'){TU=null;tutDraw();return;}
+  if(i===1&&t===0){TU.n[0]++;TU.r--;sfx('land');if(!TU.r)nx();}else if(i===2&&t===0)nx();else if(i===3&&t===2)nx();else if(i===6&&id==='-')TU.q=Math.max(3,TU.q-1);else if(i===6&&id==='+')TU.q=Math.min(5,TU.q+1);
+  else if(i===8&&t===1){TU.n[1]-=2;TU.n[2]+=2;nx();}else if(id==='ok'){if(i===4)sfx('dice');if(i===5){TU.o[2]=0;TU.n[2]=3;TU.n[0]=3;}if(i===6){TU.n[0]=6-TU.q;TU.n[2]=TU.q;}if(i===TS.length-1)TU=null;else nx();}
+  else if(t>=0&&[1,2,3,8].includes(i))toast(['','Toca Costa, arriba a la izquierda','Toca Costa, arriba a la izquierda','Toca Puerto, el azul de arriba','','','','','Toca Bosque, abajo a la izquierda'][i]);tutDraw();}
 
 /* ===== FRONTERAS: conquista de territorios para la tele con los móviles como mandos =====
    mundo.js y mapa.js: mapas · reglas.js: reglas y bots · vista.js: dibujo · este archivo: turno, pantallas y mandos */
@@ -3147,10 +3332,12 @@ function liveMove(){const V=env(),m=V&&moveSt(V);if(!m)return false;const root=d
 let qT=0;
 document.addEventListener('input',e=>{if(!e.target.classList||!e.target.classList.contains('rng'))return;SEL.drag=true;SEL.q=+e.target.value;liveMove();if(PAD.on&&!qT)qT=setTimeout(()=>{qT=0;ROOM.emit('cmd',{a:'sel',f:SEL.f,t:SEL.t,q:SEL.q});},70);});
 document.addEventListener('change',e=>{if(!e.target.classList||!e.target.classList.contains('rng'))return;SEL.drag=false;SEL.q=+e.target.value;gsel();});
-function hlOf(V){if(SEL.pl!=null&&!(V.on&&V.sel.f>=0))return terrs(V.s,SEL.pl);const s=V.s;if(!V.on||V.busy)return [];if(SEL.tool&&SEL.tool.q==='t')return SEL.tool.own?terrs(s,V.pi):s.own.map((o,t)=>t).filter(t=>s.own[t]>=-1&&s.own[t]!==V.pi&&!truce(s,V.pi,s.own[t]));if(s.sub==='atk')return SEL.f>=0?atkNb(s,SEL.f):terrs(s,V.pi).filter(t=>s.n[t]>1&&atkNb(s,t).length);if(s.sub==='fort')return SEL.f>=0?[...linked(s,SEL.f)]:terrs(s,V.pi).filter(t=>s.n[t]>1&&linked(s,t).size);return [];}
+function hlOf(V){if(SEL.pl!=null&&!(V.on&&V.sel.f>=0))return terrs(V.s,SEL.pl);const s=V.s;if(planIs(V)&&!SEL.gt)return terrs(s,V.pi);if(!V.on||V.busy)return [];if(SEL.tool&&SEL.tool.q==='t')return SEL.tool.own?terrs(s,V.pi):s.own.map((o,t)=>t).filter(t=>s.own[t]>=-1&&s.own[t]!==V.pi&&!truce(s,V.pi,s.own[t]));if(s.sub==='atk')return SEL.f>=0?atkNb(s,SEL.f):terrs(s,V.pi).filter(t=>s.n[t]>1&&atkNb(s,t).length);if(s.sub==='fort')return SEL.f>=0?[...linked(s,SEL.f)]:terrs(s,V.pi).filter(t=>s.n[t]>1&&linked(s,t).size);return [];}
 /* territorios que se elevan: los que puede atacar el origen elegido (también en la tele cuando se elige desde el móvil) */
 function liftOf(V,f){const s=V.s;return V.phase==='play'&&!V.busy&&s.sub==='atk'&&f>=0&&s.own[f]===V.cur&&s.n[f]>1?atkNb(s,f):[];}
 function tapT(t){const V=env();if(!V)return;const s=V.s,M=mapOf(s),nm=M.names[t],o=s.own[t],R=M.regs[M.reg[t]],info=`<b>${esc(nm)}</b> · ${esc(R.name)} (+${R.bonus}) · ${o<0?'neutral':esc(V.names[o])} · ${s.n[t]<0?'tropas ocultas':s.n[t]+' tropa'+(s.n[t]===1?'':'s')}`;if(o===-2){toast(`❄️ <b>${esc(nm)}</b> está helado: nadie puede entrar ni pasar`);return;}
+  if(SEL.gt&&PAD.on&&!alive(s,V.pi)){if(!ghCan(s,V.pi,SEL.gt,t)){toast(info+'<br>Ahí no se puede lanzar ese suceso');return;}ROOM.emit('cmd',{a:'gh',k:SEL.gt,t});SEL.gt=null;GAME.padUpdate();return;}
+  if(planIs(V)){planTap(V,t);return;}
   if(!V.on||V.busy){toast(info);return;}const mine=o===V.pi;
   if(SEL.tool&&SEL.tool.q==='t'){const T=SEL.tool;if(T.own!==mine){toast(T.own?'Tiene que ser un territorio tuyo':'Tiene que ser un territorio enemigo');return;}SEL.tool=null;gsend(`${T.id}:${t}`);return;}
   if(s.sub==='ref'||s.sub==='ini'){if(!mine){toast(info+'<br>Solo puedes reforzar territorios tuyos');return;}if(!s.res){toast('Ya has colocado todas las tropas');return;}const k=Math.min(SEL.put||1e9,s.res,room(s,t));if(k<1){toast(`En el despliegue inicial caben ${INIMAX} tropas como mucho por territorio`);return;}gsend(`put:${t}:${k}`);return;}
@@ -3166,7 +3353,7 @@ const chip=(x,t,V,extra)=>{const s=V.s,o=s.own[t];return `<button class="tchip" 
 const pct=p=>p>.995?'99%':p<.005?'0%':Math.round(p*100)+'%';
 const STEPS=[['ref','Refuerzos'],['atk','Ataque'],['fort','Movimiento']];
 /* mandos del turno (tele y móvil) */
-function ctlHTML(V){return ctlBase(V)+xHTML(V);}
+function ctlHTML(V){return tipHTML(V)+ctlBase(V)+xHTML(V);}
 function ctlBase(V){const s=V.s,M=mapOf(s),pi=V.pi,k=V.cur+s.sub+s.tc[pi];if(SEL.key!==k){SEL.key=k;selClear();}
   if(SEL.f>=0&&(s.own[SEL.f]!==pi||s.n[SEL.f]<2))selClear();if(SEL.t>=0&&s.sub==='atk'&&s.own[SEL.t]===pi)SEL.t=-1;
   const lim=V.pad?40:8;let h='';if(s.sub!=='ini')h+=`<div class="steps">${STEPS.map(([a,b])=>`<span class="${a===(s.sub==='occ'?'atk':s.sub)?'on':''}">${b}</span>`).join('')}</div>`;
@@ -3174,6 +3361,7 @@ function ctlBase(V){const s=V.s,M=mapOf(s),pi=V.pi,k=V.cur+s.sub+s.tc[pi];if(SEL
   if(s.sub==='ref'||s.sub==='ini'){const H=V.me.cards||[],b=s.sub==='ref'?bestSet(s,H,pi):null,must=s.sub==='ref'&&H.length>=5;
     h+=`<div class="bign">${s.res}<small>tropa${s.res===1?'':'s'} por colocar</small></div>`;
     if(s.inc&&s.sub==='ref')h+=`<p class="sub">${s.inc}</p>`;
+    const pl=s.sub==='ref'&&s.res&&PAD.on?planId(V):null;if(pl)h+=gb(pl.id,`📋 Colocar lo que preparé (${pl.k})`,'gold big');
     if(must)h+='<p class="why">Tienes 5 cartas o más: canjea un trío antes de seguir.</p>';
     if(b)h+=gb('cards',`🃏 Canjear trío: +${b.val}${b.plus>=0?` y +2 en ${esc(M.names[b.plus])}`:''}`,'gold');
     if(s.res){h+=`<div class="seg">${[[1,'1'],[3,'3'],[5,'5'],[0,'Todas']].map(([v,l])=>`<button class="${SEL.put===v?'on':''}" data-act="gx" data-x="put" data-n="${v}">${l}</button>`).join('')}</div><p class="sub">Toca un territorio tuyo en el mapa${V.pad?' o aquí':''} para colocarlas.</p>`;
@@ -3232,15 +3420,23 @@ const GAME={
     '<b>Misión de eliminar:</b> tienes que quitarle tú el último territorio. Si cae a manos de otro, tu misión pasa a ser controlar cierto número de territorios.',
     '<b>Otros objetivos:</b> capitales (controla todas si sois 2 o 3, o el 60% si sois más), objetivos públicos (el primero en lograr 3), o asesino secreto (elimina a tu objetivo; si cae a manos de otro, heredas el suyo).',
     '<b>Equipos:</b> los compañeros no se atacan y ganan juntos.',
+    '<b>Si te atacan 🛡️:</b> tu móvil vibra y tienes 5 segundos para tirar tus dados. Si no, caen solos.',
+    '<b>Apuestas 🎰:</b> en batallas grandes e igualadas a fondo, quienes no luchan apuestan en secreto desde el móvil si habrá conquista. Con 3 aciertos ganas una carta.',
+    '<b>Preparar el turno 📋:</b> mientras juegan otros, reparte en tu móvil los refuerzos que esperas y confírmalos cuando te toque.',
+    '<b>Venganza del eliminado 👻:</b> quien cae lanza desde su móvil un suceso por ronda: levas, epidemia, motín o temporal.',
     '<b>Partida de 2:</b> un tercio del mapa empieza en manos neutrales: se defienden, pero no atacan.'],
   pickColors:true,
-  setup(G){selClear();SEL.reg=null;UI.sel=null;G.s=newState(G.players.length,{mapa:opt('mapa'),obj:opt('obj'),rondas:opt('rondas'),reparto:opt('reparto'),cartas:opt('cartas'),eq:opt('eq'),exp:(G.opts&&G.opts.exp)||[]});},
+  setup(G){selClear();SEL.reg=null;UI.sel=null;UI.bat=null;UI.cam=null;SEL.tip=null;G.s=newState(G.players.length,{mapa:opt('mapa'),obj:opt('obj'),rondas:opt('rondas'),reparto:opt('reparto'),cartas:opt('cartas'),eq:opt('eq'),exp:(G.opts&&G.opts.exp)||[],camp:G.opts&&G.opts.camp});if(G.s.camp)campSetup(G);hiRound(G.s);},
   menuExtra(m){const E=expOn();return `<button class="btn expb" data-act="gx" data-x="expopen">🧩 Expansiones: ${E.size?EXPS.filter(e=>E.has(e[0])).map(e=>e[1]).join(' '):'ninguna'} <b>${E.size?'('+E.size+')':'Elegir'}</b></button>`;},
-  modals:{exp:expMenuHTML},
-  onOver(G){xLegacy(G);},
+  menuSide(m){return `<div class="mx"><button class="btn" data-act="gx" data-x="mod" data-id="camp">📖 Campaña${CAMP()&&!CAMP().end?` <small>capítulo ${CAMP().ch+1} de ${CAPS.length}</small>`:'<small>5 partidas, un mapa que cambia</small>'}</button><button class="btn" data-act="gx" data-x="mod" data-id="liga">🏅 Liga de amigos<small>victorias y rivalidades</small></button><button class="btn" data-act="gx" data-x="mod" data-id="xp">🎛️ Experiencia<small>${XPS.length-(m.opts.xpo||[]).length} de ${XPS.length} activadas</small></button><button class="btn" data-act="gx" data-x="tut" data-id="open">🎓 Aprende a jugar<small>2 minutos</small></button></div>`;},
+  menuBtns(m){return `<button class="btn gold" data-act="gx" data-x="expres" title="Misión secreta, ${exRounds(m.n)} rondas, 60 segundos por turno">⚡ Exprés, unos 30 min</button>`;},
+  modals:{exp:expMenuHTML,camp:campHTML,liga:ligaHTML,xp:xpHTML},
+  onOver(G){G.t1=Date.now();hiRound(G.s);xLegacy(G);ligaAdd(G);campEnd(G);},
+  overHTML:overX,tension,
+  padTools(){return '<button class="btn" data-act="gx" data-x="tut" data-id="open">🎓 Aprender</button>';},
   dead(G,i){return !alive(G.s,i);},
   botDelay(){return [1000,550,200,320][+opt('ritmo')||0];},
-  onTurnStart(G,pi){const s=G.s;selClear();SEL.pl=null;SEL.here=false;UI.pq=null;UI.sel=null;SEL.peek=false;s.won=false;s.ended=false;s.occ=null;s.undo=[];s.force=false;s.rep='';
+  onTurnStart(G,pi){const s=G.s;selClear();hiTurn(s);SEL.pl=null;SEL.here=false;UI.pq=null;UI.sel=null;SEL.peek=false;s.won=false;s.ended=false;s.occ=null;s.undo=[];s.force=false;s.rep='';
     if(s.ini[pi]>0){s.sub='ini';s.res=s.ini[pi];s.inc='';return;}
     s.sub='ref';const x=s.tc[pi]===0?Math.min(4,ORD().indexOf(pi)):0,R=regsOf(s,pi),b=R.reduce((a,r)=>a+mapOf(s).regs[r].bonus,0),base=Math.max(3,Math.floor(terrs(s,pi).length/3));const xi=xIncome(s,pi);s.res=base+b+x+xi.k;xTurn(G,pi);
     s.inc=`${base} por territorios${b?` + ${b} por regiones`:''}${x?` + ${x} por salir ${ORD().indexOf(pi)+1}º`:''}${xi.L.map(z=>' + '+z).join('')}`;log(`🪖 ${G.players[pi].name} recibe ${s.res} tropas (${s.inc})`);},
@@ -3255,10 +3451,11 @@ const GAME={
   act(G,pi,id,done){const s=G.s,M=mapOf(s),n=G.players[pi].name,a=id.split(':'),x=a.slice(1).map(Number),bot=isAI(pi),H=s.cards[pi];
     const end=m=>{if(s.sub==='ini'){s.ini[pi]=0;done({msg:`🪖 ${n} ha desplegado sus tropas`,end:true});return;}
       if(s.won){if(!s.deck.length)s.deck=shuffle(s.disc.splice(0));if(s.deck.length){H.push(s.deck.pop());m=(m?m+'. ':'')+`🃏 ${n} gana una carta`;}}s.tc[pi]++;s.ended=true;UI.sel=null;if(s.x){if(s.fac&&s.fac[pi]===6&&s.ct>=3)s.bon[pi]+=3;if(s.lg){const i=LOGROS.findIndex((L,i)=>!s.lg.some(z=>z.i===i)&&L[1](s,pi));if(i>=0){s.lg.push({i,by:pi});s.bon[pi]+=3;const q=`🏅 ${n} logra «${LOGROS[i][0]}» (+3 tropas en su próximo turno)`;log(q);banner(esc(q));}}
-        const al=ORD().filter(i=>alive(s,i));if(al[al.length-1]===pi){const R=xRound(G);R.forEach(log);if(R.length)banner(`<div class="rdn"><small>Fin de la ronda ${s.rd-1}</small>${R.slice(0,6).map(z=>`<div>${esc(z)}</div>`).join('')}</div>`,1600+R.length*900);}}done({msg:m,end:true});};
+        const al=ORD().filter(i=>alive(s,i));if(al[al.length-1]===pi){const R=xRound(G);hiRound(s);R.forEach(log);if(R.length)banner(`<div class="rdn"><small>Fin de la ronda ${s.rd-1}</small>${R.slice(0,6).map(z=>`<div>${esc(z)}</div>`).join('')}</div>`,1600+R.length*900);}}done({msg:m,end:true});};
     if(s.x&&xAct(G,pi,a[0],x,done))return;
     switch(a[0]){
       case 'put':s.n[x[0]]+=x[1];s.res-=x[1];s.undo.push([x[0],x[1]]);sfx('land');if(bot){if(!xon(s,'nieb'))log(`➕ ${n} refuerza ${M.names[x[0]]} con ${x[1]}`);UI.sel={f:x[0],t:-1};}done();return;
+      case 'plan':{const N=[];for(let i=0;i<x.length;i+=2){s.n[x[i]]+=x[i+1];s.res-=x[i+1];s.undo.push([x[i],x[i+1]]);N.push(M.names[x[i]]);}sfx('land');if(!xon(s,'nieb'))log(`📋 ${n} despliega lo que tenía preparado en ${N.join(', ')}`);done();return;}
       case 'undo':{const [t,k]=s.undo.pop();s.n[t]-=k;s.res+=k;done();return;}
       case 'cards':{const b=bestSet(s,H,pi);b.cs.forEach(c=>{H.splice(H.indexOf(c),1);s.disc.push(c);});s.tradeN++;if(s.fac&&s.fac[pi]===3)b.val+=3;s.res+=b.val;if(b.plus>=0)s.n[b.plus]+=2;s.inc='';sfx('good');done({msg:`🃏 ${n} canjea un trío: +${b.val} tropas${b.plus>=0?` y +2 en ${M.names[b.plus]}`:''}`});return;}
       case 'go':s.sub='atk';s.undo=[];UI.sel=null;sfx('turn');done();return;
@@ -3269,23 +3466,23 @@ const GAME={
       case 'occ':{const o=s.occ,k=x[0]-o.min;s.n[o.from]-=k;s.n[o.to]+=k;s.occ=null;if(s.gen&&s.gen[pi]===o.from)s.gen[pi]=o.to;s.sub=s.force?'ref':'atk';s.force=false;s.undo=[];
         // lo cómodo: si el territorio recién ocupado puede seguir atacando, queda elegido
         done();if(!bot&&!PAD.on&&G&&G.phase==='play'&&s.sub==='atk'&&s.n[o.to]>1&&enemyNb(s,o.to).length&&!phoneOf(pi)){SEL.key=G.current+s.sub+s.tc[pi];SEL.f=o.to;SEL.t=-1;render();}return;}
-      case 'atk':{const [f,t,mode]=x;let A=s.n[f],D=s.n[t];const rolls=[],cx={...ctx(s,f,t)};if(s.x){if(s.tac&&s.own[t]>=0){const h=s.tac[s.own[t]],i=h.indexOf(5);if(i>=0&&D>=2){h.splice(i,1);cx.dm=Math.min(2,cx.dm+1);cx.L=cx.L.concat([['d','+1 🛡️']]);log(`🛡️ El mariscal de ${G.players[s.own[t]].name} defiende ${M.names[t]}`);}}s.bt[t]=(s.bt[t]||0)+1;s.buf.fst=1;}let msl=s.buf&&s.buf.mi;if(msl){s.buf.mi=0;cx.L=cx.L.concat([['a','🎯']]);}
+      case 'atk':{const [f,t,mode]=x;let A=s.n[f],D=s.n[t];const rolls=[],cx={...ctx(s,f,t)};if(s.x){if(s.tac&&s.own[t]>=0){const h=s.tac[s.own[t]],i=h.indexOf(5);if(i>=0&&D>=2){h.splice(i,1);cx.dm=Math.min(2,cx.dm+1);cx.L=cx.L.concat([['d','+1 🛡️']]);log(`🛡️ El mariscal de ${G.players[s.own[t]].name} defiende ${M.names[t]}`);}}s.bt[t]=(s.bt[t]||0)+1;s.buf.fst=1;}const B0={pi,foe:s.own[t],f,t,mode,A,D,p:odds(A,D,cx)};let msl=s.buf&&s.buf.mi;if(msl){s.buf.mi=0;cx.L=cx.L.concat([['a','🎯']]);}
         do{const na=Math.min(3,A-1),nd=Math.min(cx.dd,D),d=(k,rr)=>Array.from({length:k},()=>{let v=1+rnd(6);if(rr&&v===1)v=1+rnd(6);return v;}).sort((p,q)=>q-p),r={a:d(na,cx.rr),d:d(nd),la:0,ld:0};if(msl){r.a[0]=6;msl=0;}for(let i=0;i<Math.min(na,nd);i++){const p=r.a[i]+(i?0:cx.am),q=r.d[i]+(i?0:cx.dm);p>q||(cx.tw&&p===q)?r.ld++:r.la++;}A-=r.la;D-=r.ld;rolls.push(r);}while(mode>0&&A>1&&D>0&&!(mode===2&&odds(A,D,cx)<.4));
         const foe=s.own[t],fn=foe<0?(xon(s,'zom')?'los zombis':'los neutrales'):G.players[foe].name;s.st[pi].ba++;UI.sel={f,t};const n0=s.n[f],d0=s.n[t];
-        const finish=()=>{const la=n0-s.n[f],ld=d0-s.n[t];s.rep=bot?'':`${mode===3?'💥':'⚔️'} ${M.names[t]}: pierdes ${la}, ${fn} ${ld}${s.n[t]>0?`. Quedan ${s.n[f]} contra ${s.n[t]}`:''}`;
+        const finish=()=>{const la=n0-s.n[f],ld=d0-s.n[t];hiBattle(s,B0,rolls,cx,s.n[t]<1,s.n[f]);betEnd(G,s.n[t]<1);camBack(s.n[t]<1?900:350);s.rep=bot?'':`${mode===3?'💥':'⚔️'} ${M.names[t]}: pierdes ${la}, ${fn} ${ld}${s.n[t]>0?`. Quedan ${s.n[f]} contra ${s.n[t]}`:''}`;
           if(s.n[t]>0){battleHide();done({msg:`⚔️ ${M.names[f]} → ${M.names[t]}: ${n} pierde ${la} y ${fn} ${ld}`,bad:mode>0&&!bot&&s.n[f]<2});return;}
           const mn=Math.min(rolls[rolls.length-1].a.length,s.n[f]-1),hadR=foe>=0&&regOwner(s,M.reg[t])===foe;s.own[t]=pi;s.n[t]=mn;s.n[f]-=mn;s.won=true;s.st[pi].con++;sfx('good');const xm=xWon(G,pi,foe,f,t);let msg=`🏳️ ${n} conquista ${M.names[t]} a ${fn}${xm}`;
-          if(foe>=0&&!terrs(s,foe).length){s.killer[foe]=pi;s.out.push(foe);s.st[pi].ko++;const c=s.cards[foe].splice(0);H.push(...c);if(H.length>=5&&c.length)s.force=true;msg=`💀 ¡${n} elimina a ${fn}!${c.length?` Se queda con ${c.length} carta${c.length>1?'s':''}`:''}`;banner(`💀 <b style="color:${G.players[foe].color}">${esc(fn)}</b> queda eliminado`);sfx('bad');}
+          if(foe>=0&&!terrs(s,foe).length){s.killer[foe]=pi;s.out.push(foe);s.st[pi].ko++;const c=s.cards[foe].splice(0);H.push(...c);if(H.length>=5&&c.length)s.force=true;msg=`💀 ¡${n} elimina a ${fn}!${c.length?` Se queda con ${c.length} carta${c.length>1?'s':''}`:''}`;banner(`💀 <b style="color:${G.players[foe].color}">${esc(fn)}</b> queda eliminado`);sfx('ko');}
           else if(regOwner(s,M.reg[t])===pi){const R=M.regs[M.reg[t]];msg+=`. ⭐ ¡Controla ${R.name}! (+${R.bonus} por turno)`;banner(`⭐ <b style="color:${G.players[pi].color}">${esc(n)}</b> controla ${esc(R.name)} <b>+${R.bonus}</b>`);}
           else if(hadR)msg+=` y le rompe ${M.regs[M.reg[t]].name}`;
           const ex=s.n[t]-mn,mx=mn+s.n[f]-1;if(mn<mx&&s.n[f]>1){s.sub='occ';s.occ={from:f,to:t,min:mn,max:mx,ex};}else{if(s.gen&&s.gen[pi]===f)s.gen[pi]=t;s.sub=s.force?'ref':'atk';s.force=false;s.undo=[];}
           UI.sel=null;battleHide();done({msg});};
         if(window.__fast||typeof requestAnimationFrame==='undefined'){rolls.forEach(r=>{s.n[f]-=r.la;s.n[t]-=r.ld;});finish();return;}
         if(mode===3||(bot&&+opt('ritmo')===3)){const me=G;drawTV();boom(t);setTimeout(()=>{if(G!==me)return;rolls.forEach(r=>{s.n[f]-=r.la;s.n[t]-=r.ld;});finish();},bot?260:420);return;}
-        const rt=+opt('ritmo')||0,base=bot?[620,340,130][rt]:rolls.length>1?560:800,dur=Math.max(bot&&rt===2?60:150,Math.min(base,3000/rolls.length)),gap=Math.max(70,dur*.45);
-        drawTV();battleShow(G,f,t,cx);let i=0,tm=0,fin=false;const me=G,wait=(fn,ms)=>{tm=setTimeout(fn,ms);};
+        const rt=+opt('ritmo')||0,imp=important(s,B0),base=imp&&xp('cam')?560:bot?[620,340,130][rt]:rolls.length>1?560:800,dur=Math.max(bot&&rt===2?60:150,Math.min(base,3000/rolls.length)),gap=Math.max(70,dur*.45);
+        drawTV();battleShow(G,f,t,cx,imp?camGo(G,f,t):null);if(imp)sfx('clash');let i=0,tm=0,fin=false;const me=G,wait=(fn,ms)=>{tm=setTimeout(fn,ms);};
         UI.skip=()=>{if(fin||G!==me)return;fin=true;clearTimeout(tm);UI.skip=null;while(i<rolls.length){const r=rolls[i++];s.n[f]-=r.la;s.n[t]-=r.ld;}if(pend){s.n[f]-=pend.la;s.n[t]-=pend.ld;pend=null;}finish();};let pend=null;const last=()=>{if(fin||G!==me)return;fin=true;UI.skip=null;finish();};
-        const step=()=>{if(fin||G!==me)return;const r=pend=rolls[i++];battleRoll(r,dur,s.n[f]-r.la,s.n[t]-r.ld);wait(()=>{if(fin||G!==me)return;s.n[f]-=r.la;s.n[t]-=r.ld;pend=null;drawTV();wait(i<rolls.length?step:last,i<rolls.length?gap:bot?Math.max(200,base*.9):650);},dur);};wait(step,bot?150:250);return;}
+        const step=()=>{if(fin||G!==me)return;const r=pend=rolls[i++];battleRoll(r,dur,s.n[f]-r.la,s.n[t]-r.ld);wait(()=>{if(fin||G!==me)return;s.n[f]-=r.la;s.n[t]-=r.ld;pend=null;drawTV();wait(i<rolls.length?step:last,i<rolls.length?gap:bot?Math.max(200,base*.9):650);},dur);};preBattle(G,B0,()=>wait(step,imp?500:bot?150:250));return;}
     }done();},
   tvRender(){drawTV();},
   tvSide(G,pi){const V=env(),s=G.s;let h=playersHTML(V)+`<div class="goal">${goalText(s)}</div>`+propHTML(V,b=>!phoneOf(b)&&!isAI(b));if(isAI(pi))h+=`<div class="rwait sm">🤖 Juega <b style="color:${G.players[pi].color}">${esc(G.players[pi].name)}</b></div>`;
@@ -3293,9 +3490,16 @@ const GAME={
     else{h+=`${SEL.peek?secretHTML(V):''}${xInfo(V)}<div class="ctl">${ctlHTML(V)}</div>`;if(s.sub!=='ini')h+=`<button class="btn sm" data-act="gx" data-x="peek">${SEL.peek?'🙈 Ocultar':'👁️ Ver mi misión y cartas'}</button>`;}
     return h;},
   tvLeft(G){return regsHTML(env());},
-  ui(d){const x=d.x;if(x==='expopen'){readMenuSafe();UI.modal='exp';render();return;}if(x==='expback'){UI.modal='menu';render();return;}if(x==='exp'||x==='preset'){const E=expOn();if(x==='exp'){E.has(d.id)?E.delete(d.id):E.add(d.id);if(d.id==='cast'&&E.has('cast'))E.add('cap');if(d.id==='cap'&&!E.has('cap'))E.delete('cast');}UI.menu.opts.exp=x==='exp'?[...E]:PRESETS[+d.n][1].slice();menuSave();const y=(document.querySelector('.egrid')||{}).scrollTop;render();const g=document.querySelector('.egrid');if(g)g.scrollTop=y||0;return;}
+  ui(d){const x=d.x;if(x==='tut'){tutUI(d.id);return;}if(x==='mod'){readMenuSafe();UI.modal=d.id;render();return;}if(x==='expres'){expressGo();return;}if(x==='xpt'){const O=new Set(UI.menu.opts.xpo||[]);O.has(d.id)?O.delete(d.id):O.add(d.id);UI.menu.opts.xpo=[...O];menuSave();render();return;}
+    if(x==='campnew'){campNew(d.id);campGo();return;}if(x==='campgo'){campGo();return;}if(x==='campdel'){const C=CAMP();if(C&&!C.end&&!SEL.cd){SEL.cd=true;setTimeout(()=>{SEL.cd=false;if(UI.modal==='camp')render();},4000);}else{SEL.cd=false;lsSet(CAMK,null);}render();return;}
+    if(x==='ligadel'){if(!SEL.ld){SEL.ld=true;setTimeout(()=>{SEL.ld=false;if(UI.modal==='liga')render();},4000);}else{SEL.ld=false;lsSet(LIGK,null);}render();return;}
+    if(x==='expopen'){readMenuSafe();UI.modal='exp';render();return;}if(x==='expback'){UI.modal='menu';render();return;}if(x==='exp'||x==='preset'){const E=expOn();if(x==='exp'){E.has(d.id)?E.delete(d.id):E.add(d.id);if(d.id==='cast'&&E.has('cast'))E.add('cap');if(d.id==='cap'&&!E.has('cap'))E.delete('cast');}UI.menu.opts.exp=x==='exp'?[...E]:PRESETS[+d.n][1].slice();menuSave();const y=(document.querySelector('.egrid')||{}).scrollTop;render();const g=document.querySelector('.egrid');if(g)g.scrollTop=y||0;return;}
     const V=env();if(!V)return;
-    if(x==='send'){gsend(d.id);if(/^(occ|fort)/.test(d.id))selClear();return;}
+    if(x==='tipok'){markTip(SEL.tip&&SEL.tip.id);if(SEL.tip)SEL.tip.id=null;if(PAD.on)GAME.padUpdate();else render();return;}
+    if(x==='def'){padSend({a:'def'});return;}if(x==='bet'){SEL.bet={k:V.s.bat&&V.s.bat.k,y:!!d.y};padSend({a:'bet',y:!!d.y});GAME.padUpdate();return;}
+    if(x==='plan'){SEL.planOn=!SEL.planOn;GAME.padUpdate();return;}if(x==='planx'){delete SEL.plan[d.t];GAME.padUpdate();return;}
+    if(x==='gh'){if(!d.id)SEL.gt=null;else if(d.id==='tem')ROOM.emit('cmd',{a:'gh',k:'tem',t:-1});else SEL.gt=d.id;GAME.padUpdate();return;}
+    if(x==='send'){if(/^plan/.test(d.id)){SEL.plan=null;SEL.planOn=false;}gsend(d.id);if(/^(occ|fort)/.test(d.id))selClear();return;}
     if(x==='tap'){tapT(+d.t);return;}
     if(x==='skip'){if(PAD.on)ROOM.emit('cmd',{a:'sel',skip:1});else UI.skip&&UI.skip();return;}
     if(x==='tool'){SEL.tool=d.id?{id:d.id,l:d.l.replace(/<small>.*/,''),q:d.q,own:d.o==='own',nt:d.o==='nt'}:null;const T=SEL.tool;if(PAD.on)GAME.padUpdate();else render();return;}
@@ -3306,19 +3510,19 @@ const GAME={
     if(x==='put')SEL.put=+d.n;else if(x==='clr'){if(SEL.t>=0)SEL.t=-1;else selClear();SEL.q=null;}
     else if(x==='reg')SEL.reg=SEL.reg===+d.n?null:+d.n;else if(x==='peek')SEL.peek=!SEL.peek;else if(x==='zoom'){const Z=PAD.on?PMV:TVV;Z&&Z.zoom(+d.n);return;}
     if(x==='clr')gsel();else if(PAD.on)GAME.padUpdate();else render();},
-  onCmd(seat,data){if(data.a==='reply'){if(Number.isInteger(data.p))xReply(data.p,seat,!!data.ok);return;}if(data.skip){if(G.phase==='play'&&seat===G.current&&UI.skip)UI.skip();return;}if(data.a==='sel'&&G.phase==='play'&&seat===G.current&&!UI.busy){const N=mapOf(G.s).N,ok=v=>Number.isInteger(v)&&v>=-1&&v<N?v:-1;UI.sel={f:ok(data.f),t:ok(data.t)};UI.pq={k:G.turnN+G.s.sub,q:Number.isInteger(data.q)?data.q:null};SEL.here=false;selClear();if(!(G.s.sub==='occ'||G.s.sub==='fort')||!liveMove())render();}},
-  publicOf(G,seat){const s=G.s;return {x:s.x,cap:s.cap,cit:s.cit,fo:s.fo,gen:s.gen,por:s.por,car:s.car,buf:s.buf,tru:s.tru,prop:s.prop,pd:s.pd,dio:s.dio,dp:s.dp,fac:s.fac,oro:s.oro,mi:s.mi,lg:s.lg,team:s.team,storm:s.storm,rd:s.rd,st:s.st,ct:s.ct,map:s.map,P:s.P,own:s.own,n:maskN(s,seat==null?-1:seat),sub:s.sub,res:s.res,inc:s.inc,rep:s.rep||'',skip:!!UI.skip,occ:s.occ,undo:s.undo.length?[1]:[],nc:s.cards.map(c=>c.length),tradeN:s.tradeN,fix:s.fix,goal:s.goal,lim:s.lim,tc:s.tc,ended:s.ended,killer:s.killer};},
+  onCmd(seat,data){if(data.a==='def'||data.a==='bet'){batCmd(seat,data);return;}if(data.a==='gh'){ghDo(G,seat,String(data.k),+data.t);return;}if(data.a==='reply'){if(Number.isInteger(data.p))xReply(data.p,seat,!!data.ok);return;}if(data.skip){if(G.phase==='play'&&seat===G.current&&UI.skip)UI.skip();return;}if(data.a==='sel'&&G.phase==='play'&&seat===G.current&&!UI.busy){const N=mapOf(G.s).N,ok=v=>Number.isInteger(v)&&v>=-1&&v<N?v:-1;UI.sel={f:ok(data.f),t:ok(data.t)};UI.pq={k:G.turnN+G.s.sub,q:Number.isInteger(data.q)?data.q:null};SEL.here=false;selClear();if(!(G.s.sub==='occ'||G.s.sub==='fort')||!liveMove())render();}},
+  publicOf(G,seat){const s=G.s;return {x:s.x,bat:batPub(),be:s.be,gh:s.gh,ghx:s.ghx,xpo:G.opts&&G.opts.xpo,awd:G.phase==='over'?awards(G):null,cap:s.cap,cit:s.cit,fo:s.fo,gen:s.gen,por:s.por,car:s.car,buf:s.buf,tru:s.tru,prop:s.prop,pd:s.pd,dio:s.dio,dp:s.dp,fac:s.fac,oro:s.oro,mi:s.mi,lg:s.lg,team:s.team,storm:s.storm,rd:s.rd,st:s.st,ct:s.ct,map:s.map,P:s.P,own:s.own,n:maskN(s,seat==null?-1:seat),sub:s.sub,res:s.res,inc:s.inc,rep:s.rep||'',skip:!!UI.skip,occ:s.occ,undo:s.undo.length?[1]:[],nc:s.cards.map(c=>c.length),tradeN:s.tradeN,fix:s.fix,goal:s.goal,lim:s.lim,tc:s.tc,ended:s.ended,killer:s.killer};},
   privateOf(G,pi){const s=G.s,m=misNow(s,pi);return {cards:s.cards[pi].slice(),mis:m,prog:m?misProg(s,pi,m):null,tac:s.tac?s.tac[pi].slice():null,spy:s.spy&&s.spy.by===pi?{of:s.spy.of,m:misNow(s,s.spy.of),c:s.cards[s.spy.of].slice()}:null};},
   /* móvil: mapa propio con zoom, mandos, misión y cartas */
   padMount(el){el.innerHTML='<div class="pmw"><div class="pm"></div><div class="pz"><button class="ib" data-act="gx" data-x="zoom" data-n="1">➕</button><button class="ib" data-act="gx" data-x="zoom" data-n="-1">➖</button><button class="ib" data-act="gx" data-x="zoom" data-n="0">🌍</button></div></div><div class="pbox ctl" id="pctl"></div><div class="pbox" id="psec"></div><div class="pbox" id="ptab"></div>';PMV=padMap(el.querySelector('.pm'));},
-  padMap(V){const s=V.s,m=moveSt(V),lf=V.on?liftOf(V,SEL.f):[];const marks=marksOf(s);PMV.set(previewS(V),V.colors,m?{marks,from:m.f,to:m.t,mv:true,reg:SEL.reg}:{marks,lift:lf,hl:lf.length?[]:hlOf(V),from:V.on?SEL.f:-1,to:V.on?SEL.t:-1,reg:SEL.reg},V.pi);},
-  padUpdate(){const V=env();if(!V||!PMV)return;const s=V.s,c=document.getElementById('pctl'),put=(e,h)=>{if(e.__h!==h){e.__h=h;e.innerHTML=h;}};const dead=s.killer[V.pi]!=null;
-    const pr=dead?'':propHTML(V,b=>b===V.pi);if(!(SEL.drag&&V.on&&moveSt(V)))put(c,pr+(V.phase!=='play'?'':dead?'<p>💀 Te han eliminado. Puedes seguir mirando el mapa.</p>':V.on?ctlHTML(V):`<p class="sub">Juega <b style="color:${V.colors[V.cur]}">${esc(V.names[V.cur])}</b>. Toca un territorio para ver sus datos.</p>`));c.style.display=c.innerHTML?'':'none';
+  padMap(V){const s=V.s,m=moveSt(V),lf=V.on?liftOf(V,SEL.f):[];let marks=marksOf(s);if(planIs(V)&&SEL.plan){marks=marks||s.own.map(()=>'');Object.entries(SEL.plan).forEach(([t,k])=>marks[t]='+'+k+marks[t]);}PMV.set(previewS(V),V.colors,m?{marks,from:m.f,to:m.t,mv:true,reg:SEL.reg}:{marks,lift:lf,hl:lf.length?[]:hlOf(V),from:V.on?SEL.f:-1,to:V.on?SEL.t:-1,reg:SEL.reg},V.pi);},
+  padUpdate(){const V=env();if(!V||!PMV)return;const s=V.s,c=document.getElementById('pctl'),put=(e,h)=>{if(e.__h!==h){e.__h=h;e.innerHTML=h;}};const dead=s.killer[V.pi]!=null;const b=s.bat;if(b&&SEL.bk!==b.k&&((b.wd&&b.d===V.pi)||b.who.includes(V.pi))){SEL.bk=b.k;try{navigator.vibrate&&navigator.vibrate(b.d===V.pi?[180,70,180,70,260]:[60,50,60]);}catch(e){}scrollTo(0,0);document.body.scrollTop=0;}if(!dead)SEL.gt=null;
+    const pr=batHTML(V)+(dead?'':propHTML(V,b=>b===V.pi));if(!(SEL.drag&&V.on&&moveSt(V)))put(c,pr+(V.phase!=='play'?(s.awd?`<h3>🏆 Premios</h3>${s.awd.map(a=>`<p>${a.ic} <b>${a.t}</b>: <b style="color:${V.colors[a.i]}">${esc(V.names[a.i])}</b><br><small>${a.d}</small></p>`).join('')||'<p>Partida terminada</p>'}`:''):dead?ghHTML(V):V.on?ctlHTML(V):`<p class="sub">Juega <b style="color:${V.colors[V.cur]}">${esc(V.names[V.cur])}</b>. Toca un territorio para ver sus datos.</p>`+planHTML(V)));c.style.display=c.innerHTML?'':'none';
     GAME.padMap(V);
     put(document.getElementById('psec'),dead?goalText(s):(s.goal==='mision'?'':`<div class="goal">${goalText(s)}</div>`)+secretHTML(V)+xInfo(V));
     put(document.getElementById('ptab'),`<div class="ptb">${V.names.map((n,i)=>`<div class="${s.killer[i]!=null?'out':''}" style="--pc:${V.colors[i]}"><i class="dot"></i><b>${esc(n)}</b>${s.killer[i]!=null?'<span>💀</span>':`<span>🗺️ ${terrs(s,i).length}</span><span>🪖 ${xon(s,'nieb')&&!mates(s,i,V.pi)?'?':troops(s,i)}</span><span>🃏 ${s.nc[i]}</span><span>+${income(s,i)}</span>`}</div>`).join('')}</div><small class="sub">Regiones y primas (toca una para verla en el mapa)</small>${regsHTML(V)}`);},
   get rulesX(){return EXPS.map(e=>`<b>${e[1]} ${e[2]}:</b> ${e[3]}`).concat(TAC.map(t=>`<b>Carta de mando ${t[0]} ${t[1]}:</b> ${t[2]}`),FACS.map(t=>`<b>Facción ${t[0]} ${t[1]}:</b> ${t[2]}`),GODS.map(t=>`<b>Dios ${t[0]} ${t[1]}:</b> ${t[2]}`));},
-  credits:'Países, provincias y costas: Natural Earth 1:50m (dominio público), en proyección de Mercator. Los territorios son agrupaciones hechas para el juego, no una postura sobre fronteras en disputa. Relieve ilustrativo y arte propios. Códigos QR: Kazuhiko Arase (licencia MIT).'
+  credits:'Países, provincias y costas: Natural Earth 1:50m (dominio público), en proyección de Mercator. Los territorios son agrupaciones hechas para el juego, no una postura sobre fronteras en disputa. Relieve ilustrativo y arte propios. Códigos QR: Kazuhiko Arase (licencia MIT). Música propia, tocada con las muestras de orquesta VSCO 2 Community Edition de Versilian Studios (CC0). Cañones de rubberduck, dados de rpg, espadas de starninjas y fichas de Kenney (todos CC0, dominio público).'
 };
 /* mapa del móvil: empieza ampliado sobre lo tuyo */
 function padMap(box){const V=mapView(box,{q:1.15,snap:26,zb:.95,tap:tapT}),base=V.set;let first=null;
@@ -3353,8 +3557,8 @@ function menuHTML(){const m=UI.menu;const taken=takenSeats();
   return `<div class="menu"><div class="mcol"><div class="mtitle">${esc(GAME.title)}</div><div class="msub">${esc(GAME.sub)}</div><div id="offl" class="offl">${offHTML()}</div>
     <div class="mrow"><span>Jugadores:</span>${nb.join('')}</div><div class="prows">${rows}</div>
     <div class="msec"><h3>🎮 Partida</h3><div class="mgrid">${ops}</div>${GAME.menuExtra?GAME.menuExtra(m):''}</div>
-    <div class="row"><button class="btn pri" data-act="start">▶ Empezar</button>${hasSave()?'<button class="btn" data-act="continue">↩ Continuar</button>':''}<button class="btn" data-act="rules">❓ Reglas</button></div></div>
-    <div class="mqr"><h3>📱 Uníos con el móvil</h3><div class="qrbox">${STANDALONE?qrOf(joinURL()):'<p style="color:#333;padding:14px 8px">En esta versión se juega solo en la tele. Para usar los móviles hace falta la web publicada.</p>'}</div>${STANDALONE?`<p>Escanead y elegid jugador.<br>Lo privado, solo en vuestro móvil.</p><p id="qrst">${qrStatus()}</p>`:''}</div></div>`;}
+    <div class="row"><button class="btn pri" data-act="start">▶ Empezar</button>${GAME.menuBtns?GAME.menuBtns(m):''}${hasSave()?'<button class="btn" data-act="continue">↩ Continuar</button>':''}<button class="btn" data-act="rules">❓ Reglas</button></div></div>
+    <div class="mqr"><h3>📱 Uníos con el móvil</h3><div class="qrbox">${STANDALONE?qrOf(joinURL()):'<p style="color:#333;padding:14px 8px">En esta versión se juega solo en la tele. Para usar los móviles hace falta la web publicada.</p>'}</div>${STANDALONE?`<p>Escanead y elegid jugador.<br>Lo privado, solo en vuestro móvil.</p><p id="qrst">${qrStatus()}</p>`:''}${GAME.menuSide?GAME.menuSide(m):''}</div></div>`;}
 function qrOf(text){try{const q=qrcode(0,'L');q.addData(text);q.make();const n=q.getModuleCount();let d='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+=`M${c+4},${r+4}h1v1h-1z`;
   return `<svg viewBox="0 0 ${n+8} ${n+8}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;}catch(e){return '';}}
 function qrStatus(){if(navigator.onLine===false)return '<span class="warn">📴 Sin internet: los móviles no pueden conectarse</span>';const up=NET.links.some(x=>x==='up');return !up?'<span class="warn">⏳ Conectando…</span>':NET.phones?`✅ ${NET.phones} móvil${NET.phones>1?'es':''} conectado${NET.phones>1?'s':''}`:'✅ Listo: escanead el QR';}
@@ -3362,9 +3566,10 @@ function takenSeats(){return ROOM?ROOM.phones().map(p=>p.presence.seat).filter(x
 function lobbySnap(){const m=UI.menu;return {title:GAME.title,names:m.names.slice(0,m.n),colors:GAME.pickColors?m.names.slice(0,m.n).map(()=>NOCOL):COLORS.slice(0,m.n),ai:m.ai.slice(0,m.n),taken:takenSeats()};}
 
 /* ---------- partida ---------- */
-function newGame(){const m=UI.menu;
+/* ov (opcional): cambios para esta partida sin tocar el menú: {opts,names,ai,tlim} */
+function newGame(ov){const m0=UI.menu;ov=ov||{};const m={n:ov.names?ov.names.length:m0.n,names:ov.names||m0.names,ai:(ov.ai||m0.ai).map((a,i)=>takenSeats().includes(i)?0:a),opts:Object.assign({},m0.opts,ov.opts),tlim:ov.tlim!=null?ov.tlim:m0.tlim};
   G={id:rndId(8),game:GAME.id,players:Array.from({length:m.n},(_,i)=>({name:m.names[i],color:GAME.pickColors?NOCOL:COLORS[i],ai:m.ai[i]})),opts:Object.assign({},m.opts),tlim:m.tlim||0,
-    phase:'order',current:0,order:null,turnN:0,log:[],winner:-1};
+    ov,phase:'order',current:0,order:null,turnN:0,log:[],winner:-1};
   GAME.setup(G);log('¡Nueva partida! Primero se sortea quién empieza.');rollOff();}
 function startTurn(){G.tKey=null;if(GAME.onTurnStart)GAME.onTurnStart(G,G.current);UI.acts=0;UI.actAt=Date.now();if(!isAI(G.current))sfx('turn');}
 function endTurn(){if(checkOver())return;const o=ORD();let k=o.indexOf(G.current);do{k=(k+1)%o.length;}while(GAME.dead&&GAME.dead(G,o[k])&&o[k]!==G.current);G.current=o[k];G.turnN++;startTurn();changed();}
@@ -3443,7 +3648,7 @@ function render(){
   if(UI.modal==='menu'||!G){M.innerHTML=GAME.modals&&GAME.modals[UI.modal]?GAME.modals[UI.modal]():UI.modal==='rules'?rulesHTML():menuHTML();M.className='on';$('#stage').classList.add('dim');return;}
   $('#stage').classList.remove('dim');
   const p=cur(),ph=G.phase==='order'?(G.ro&&G.ro.order?(roPicker()>=0?'🎨 elige color':'🎉 Orden decidido'):'🎲 Sorteo del turno'):G.phase==='over'?'🏆 Fin de la partida':(isAI(G.current)?'🤖 pensando…':'su turno');
-  $('#hdr').innerHTML=`<div class="htitle">${esc(GAME.title)}</div><div id="turn"><i class="dot" style="--pc:${p.color}"></i><b>${esc(p.name)}</b><span>${ph}</span><span id="ttime" class="ttime"></span></div><div class="hbtns"><button class="ib" data-act="rules" title="Reglas">❓</button><button class="ib" data-act="snd" title="Sonido">${SND.on?'🔊':'🔇'}</button>${STANDALONE?'<button class="ib" data-act="qr" title="Unir móviles">📱</button>':''}<button class="ib" data-act="full" title="Pantalla completa">⛶</button><button class="ib" data-act="menu" title="Menú">☰</button></div>`;
+  $('#hdr').innerHTML=`<div class="htitle">${esc(GAME.title)}</div><div id="turn"><i class="dot" style="--pc:${p.color}"></i><b>${esc(p.name)}</b><span>${ph}</span><span id="ttime" class="ttime"></span></div><div class="hbtns"><button class="ib" data-act="rules" title="Reglas">❓</button><button class="ib" data-act="snd" title="Sonido">${SND.on?'🔊':'🔇'}</button><button class="ib${MUS.on&&SND.on?'':' offi'}" data-act="mus" title="Música">🎵</button>${STANDALONE?'<button class="ib" data-act="qr" title="Unir móviles">📱</button>':''}<button class="ib" data-act="full" title="Pantalla completa">⛶</button><button class="ib" data-act="menu" title="Menú">☰</button></div>`;
   $('#left').innerHTML=GAME.tvLeft?GAME.tvLeft(G):ORD().map(i=>{const q=G.players[i];const sc=GAME.score?GAME.score(G,i):'';const hid=GAME.hiddenBadge?GAME.hiddenBadge(G,i):'';
     return `<div class="pcard${i===G.current?' cur':''}${GAME.dead&&GAME.dead(G,i)?' out':''}" style="--pc:${q.color}"><i class="dot"></i><div class="pn">${esc(q.name)}${q.ai?' <small>🤖</small>':''}${phoneOf(i)?' <small>📱</small>':''}</div><div class="ps">${sc}</div>${hid?`<div class="ph">${hid}</div>`:''}</div>`;}).join('');
   if(GAME.tvRender)GAME.tvRender(G);else $('#boardc').innerHTML=GAME.tvHTML(G);
@@ -3459,7 +3664,7 @@ function render(){
 }
 function phoneOf(i){return takenSeats().includes(i);}
 function rulesHTML(){return `<div class="panel rules"><h2>❓ Cómo se juega</h2><ul>${(GAME.rules||[]).map(l=>`<li>${l}</li>`).join('')}<li><b>Quién empieza:</b> antes de la partida cada jugador tira dos dados; quien saque más empieza y los demás siguen de mayor a menor. Los empatados vuelven a tirar.</li><li><b>Tiempo:</b> arriba se ve cuánto lleva el turno (amarillo a los 2 minutos, rojo a los 4). Si en el menú hay límite de turno, se cuenta hacia atrás.</li><li><b>Móviles:</b> escanead el QR y elegid jugador. Lo privado de cada uno solo se ve en su móvil.</li></ul>${GAME.rulesX?`<h3>🧩 Expansiones</h3><ul>${GAME.rulesX.map(l=>`<li>${l}</li>`).join('')}</ul>`:''}${GAME.credits?`<p class="credits">${GAME.credits}</p>`:''}<div class="row"><button class="btn" data-act="close">Cerrar</button></div></div>`;}
-function overHTML(){const w=G.players[G.winner];const rank=G.players.map((p,i)=>i).sort((a,b)=>(GAME.rankValue?GAME.rankValue(G,b)-GAME.rankValue(G,a):0));
+function overHTML(){if(GAME.overHTML)return GAME.overHTML(G);const w=G.players[G.winner];const rank=G.players.map((p,i)=>i).sort((a,b)=>(GAME.rankValue?GAME.rankValue(G,b)-GAME.rankValue(G,a):0));
   return `<div class="panel"><h2>🏆 ¡Gana <span style="color:${w.color}">${esc(w.name)}</span>!</h2><div class="olist">${rank.map((i,k)=>`<div class="orow" style="--pc:${G.players[i].color}"><span>${['🥇','🥈','🥉'][k]||(k+1)+'º'}</span><i class="dot"></i><b>${esc(G.players[i].name)}</b><span>${GAME.score?GAME.score(G,i,true):''}</span></div>`).join('')}</div><div class="row"><button class="btn pri" data-act="again">🔁 Revancha</button><button class="btn" data-act="menu">☰ Menú</button></div></div>`;}
 function fit(){const s=$('#stage');if(!s)return;const k=Math.min(innerWidth/1280,innerHeight/720);s.style.transform=`translate(-50%,-50%) scale(${k})`;const md=$('#modal');if(md)md.style.setProperty('--k',k);}
 addEventListener('resize',()=>{fit();});
@@ -3475,12 +3680,13 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
     case 'mn':readMenu();UI.menu.n=+t.dataset.n;menuSave();render();lobbyAll();break;
     case 'start':readMenu();UI.modal=null;newGame();render();break;
     case 'continue':{const s=hasSave();if(s){G=s;UI.modal=null;UI.busy=false;if(G.phase==='play'&&!G.tKey)startTurn();changed();}break;}
-    case 'again':{const m=UI.menu;m.n=G.players.length;G.players.forEach((p,i)=>{m.names[i]=p.name;m.ai[i]=p.ai;});UI.modal=null;newGame();render();break;}
+    case 'again':{const m=UI.menu,ov=G.ov;m.n=G.players.length;G.players.forEach((p,i)=>{m.names[i]=p.name;m.ai[i]=p.ai;});UI.modal=null;newGame(ov&&ov.opts&&!ov.opts.camp?ov:null);render();break;}
     case 'menu':if(G&&G.phase!=='over')save();UI.modal='menu';G=null;render();lobbyAll();break;
     case 'rules':UI.prevModal=UI.modal;UI.modal='rules';render();break;
     case 'qr':UI.modal='qr';render();break;
     case 'close':UI.modal=UI.prevModal==='menu'?'menu':null;UI.prevModal=null;render();break;
     case 'snd':SND.on=!SND.on;try{localStorage.setItem('juegos-snd',SND.on?'1':'0');}catch(x){}render();break;
+    case 'mus':MUS.on=!MUS.on;if(MUS.on)SND.on=true;try{localStorage.setItem('juegos-mus',MUS.on?'1':'0');localStorage.setItem('juegos-snd',SND.on?'1':'0');}catch(x){}render();break;
     case 'full':try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>toast('Este navegador no deja poner la pantalla completa aquí'));}catch(x){}break;
     case 'gx':GAME.ui(t.dataset);break;
     case 'roroll':roRoll(roWho());break;
@@ -3493,7 +3699,7 @@ document.addEventListener('change',e=>{if(!PAD.on&&UI.modal==='menu'&&e.target.c
 
 /* ---------- conexión con los móviles (tele) ---------- */
 let pushT=null;
-function snapshot(seat){
+function snapshot(seat){if(!G)return null;
   const S={id:G.id,title:GAME.title,names:G.players.map(p=>p.name),colors:G.players.map(p=>p.color),ai:G.players.map(p=>p.ai),cur:G.current,phase:G.phase,order:ORD(),
     scores:G.players.map((p,i)=>GAME.score?GAME.score(G,i):''),pub:GAME.publicOf?GAME.publicOf(G,seat):null,me:seat>=0&&GAME.privateOf?GAME.privateOf(G,seat):null,
     acts:G.phase==='play'&&G.current===seat&&!isAI(seat)&&!UI.busy?(GAME.actions(G,seat)||[]):[],busy:UI.busy,tel:G.phase==='play'&&G.tT0?Math.round(turnSecs()):null,tlim:G.tlim,
@@ -3511,8 +3717,8 @@ function hostInit(){if(!STANDALONE)return;const r=netRoom();
     else if(data.a==='roll'&&G.phase==='order')roRoll(seat);
     else if(data.a==='pick'&&G.phase==='order')roPick(seat,+data.c);
     else if(data.a==='go'&&G.phase==='order')roDone();
-    else if((data.a==='sel'||data.a==='reply')&&GAME.onCmd)GAME.onCmd(seat,data);
-    else if(data.a==='emo')showEmo(seat,data.e);});
+    else if(data.a==='emo')showEmo(seat,data.e);
+    else if(GAME.onCmd&&G.phase!=='order')GAME.onCmd(seat,data);});
 }
 function readMenuSafe(){try{if(document.getElementById('nm0'))readMenu();}catch(e){}}
 
@@ -3543,7 +3749,7 @@ function padRender(){if(!PAD.on)return;const S=PAD.state,L=PAD.lobby;let h='';
   if(!S){
     if(NET.err==='nocrypto')h='<div class="pbox"><h2>⚠️ Navegador antiguo</h2><p>Este navegador no admite la conexión cifrada. Prueba con Chrome o Safari actualizados.</p></div>';
     else if(!L)h=`<div class="pbox"><h2>${NET.err?'📡 Buscando la tele…':'📱 Conectando…'}</h2><p>${NET.err?'La tele todavía no responde. Comprueba que tiene el juego abierto y conexión a internet.':'Un momento…'}</p>${NET.err?'<button class="btn" data-act="pretry">🔄 Reintentar</button>':''}</div>`;
-    else h=`<div class="pbox"><h2>✅ Conectado a la tele</h2><p>${esc(L.title)}</p><h3>¿Quién eres?</h3><div class="pseats">${L.names.map((n,i)=>`<button class="btn seat${i===PAD.seat?' on':''}" data-act="pseat" data-i="${i}" style="--pc:${L.colors[i]}"${L.taken.includes(i)&&i!==PAD.seat?' disabled':''}><i class="dot"></i>${esc(n)}${L.ai[i]?' 🤖':''}${L.taken.includes(i)&&i!==PAD.seat?' (ocupado)':''}</button>`).join('')}</div>${PAD.seat>=0?'<p>Perfecto. Cuando la tele pulse <b>Empezar</b>, aquí aparecerá lo tuyo.</p>':''}</div>`;
+    else h=`<div class="pbox"><h2>✅ Conectado a la tele</h2><p>${esc(L.title)}</p><h3>¿Quién eres?</h3><div class="pseats">${L.names.map((n,i)=>`<button class="btn seat${i===PAD.seat?' on':''}" data-act="pseat" data-i="${i}" style="--pc:${L.colors[i]}"${L.taken.includes(i)&&i!==PAD.seat?' disabled':''}><i class="dot"></i>${esc(n)}${L.ai[i]?' 🤖':''}${L.taken.includes(i)&&i!==PAD.seat?' (ocupado)':''}</button>`).join('')}</div>${PAD.seat>=0?'<p>Perfecto. Cuando la tele pulse <b>Empezar</b>, aquí aparecerá lo tuyo.</p>':''}</div>${GAME.padTools?`<div class="ptools">${GAME.padTools()}</div>`:''}`;
   }else{
     const me=PAD.seat,mine=S.cur===me,col=S.colors[me]||'#888';
     if(me<0||me>=S.names.length){h=`<div class="pbox"><h2>¿Quién eres?</h2><div class="pseats">${S.names.map((n,i)=>`<button class="btn seat" data-act="pseat" data-i="${i}" style="--pc:${S.colors[i]}"><i class="dot"></i>${esc(n)}</button>`).join('')}</div></div>`;}
@@ -3556,7 +3762,7 @@ function padRender(){if(!PAD.on)return;const S=PAD.state,L=PAD.lobby;let h='';
           if(R.who===me&&!R.busy)h+='<button class="btn pri big" data-act="proll">🎲 ¡Tira tus dados!</button><p class="sub">Mira la tele: los dados caen en el centro.</p>';else if(R.who===me)h+='<p class="sub">🎲 Rodando en la tele…</p>';}}
       if(GAME.padMount)h+='<!--J-->';else if(S.phase!=='order')h+=GAME.padHTML?GAME.padHTML(S,me):'';
       if(S.acts&&S.acts.length)h+=`<div class="pacts">${S.acts.map(a=>`<button class="btn big${a.pri?' pri':''}${a.off?' off':''}" data-act="pact" data-id="${a.id}"${a.off?' disabled':''}>${a.label}</button>${a.off&&a.why?`<small class="why">${a.why}</small>`:''}`).join('')}</div>`;
-      h+=`<div class="ptools"><button class="btn" data-act="pemo">💬 …</button><button class="btn" data-act="prules">📖 Reglas</button></div>`;
+      h+=`<div class="ptools"><button class="btn" data-act="pemo">💬 …</button><button class="btn" data-act="prules">📖 Reglas</button>${GAME.padTools?GAME.padTools():''}</div>`;
       if(PAD.emo)h+=`<div class="pemos">${EMOS.map(e=>`<button data-act="pe" data-e="${e}">${e}</button>`).join('')}</div>`;
       if(PAD.rules)h+=`<div class="pbox prules"><ul>${(S.rules||[]).map(l=>`<li>${l}</li>`).join('')}</ul></div>`;
       if(S.log&&S.log.length)h+=`<div class="plog">${S.log.map(l=>`<div>${esc(l)}</div>`).join('')}</div>`;

@@ -2,13 +2,23 @@
    Sonidos cortos sintetizados para la interfaz (clics, dados, avisos, fanfarria).
    Lección aprendida: para ambientes largos (lluvia, mar…) usar grabaciones reales con licencia libre, no ruido sintético. */
 const SND={ctx:null,on:true,vol:.5};
-function sndUnlock(){if(SND.ctx){if(SND.ctx.state==='suspended')SND.ctx.resume();return;}try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;SND.ctx=new C();SND.g=SND.ctx.createGain();SND.g.gain.value=SND.vol;SND.g.connect(SND.ctx.destination);}catch(e){}}
+function sndUnlock(){if(SND.ctx){if(SND.ctx.state==='suspended')SND.ctx.resume();return;}try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;SND.ctx=new C();SND.g=SND.ctx.createGain();SND.g.gain.value=SND.vol;SND.g.connect(SND.ctx.destination);sndLoad();}catch(e){}}
+/* grabaciones: build.py deja en window.__SND la dirección de cada una (o el propio archivo, en la versión de un solo archivo) */
+const SMP={},SMPN={dice:3,boom:2},MUS={on:true,g:[],lv:-1};try{MUS.on=localStorage.getItem('juegos-mus')!=='0';}catch(e){}
+function sndLoad(){const F=window.__SND;if(!F||PAD.on||typeof fetch==='undefined')return;const get=u=>u.startsWith('data:')?Promise.resolve(Uint8Array.from(atob(u.slice(u.indexOf(',')+1)),c=>c.charCodeAt(0)).buffer):fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();});
+  Object.keys(F).sort((a,b)=>/^m\d/.test(a)-/^m\d/.test(b)).forEach(k=>get(F[k]).then(b=>SND.ctx.decodeAudioData(b)).then(b=>{SMP[k]=b;}).catch(()=>{}));}
+function smp(k,v){const n=SMPN[k],b=SMP[n?k+(1+rnd(n)):k],C=SND.ctx;if(!b||!C)return false;if(!SND.on)return true;const s=C.createBufferSource(),g=C.createGain();s.buffer=b;g.gain.value=v||1;s.connect(g);g.connect(SND.g);s.start();return true;}
+/* música en tres capas sincronizadas: suenan siempre las tres y solo cambia el volumen de cada una según la tensión */
+function musTick(){const C=SND.ctx;if(!C||PAD.on||!(SMP.m1&&SMP.m2&&SMP.m3))return;const want=MUS.on&&SND.on&&G&&(G.phase==='play'||G.phase==='order')&&UI.modal!=='menu'&&!document.hidden;
+  if(!MUS.g.length){if(!want)return;const t=C.currentTime+.1;MUS.g=[1,2,3].map(i=>{const s=C.createBufferSource(),g=C.createGain();s.buffer=SMP['m'+i];s.loop=true;g.gain.value=0;s.connect(g);g.connect(SND.g);s.start(t);return g;});}
+  const lv=want?(GAME.tension?GAME.tension(G):0):-1;if(lv===MUS.lv)return;MUS.lv=lv;const V=lv<0?[0,0,0]:[[.5,0,0],[.42,.4,0],[.36,.4,.42]][lv];MUS.g.forEach((g,i)=>g.gain.setTargetAtTime(V[i],C.currentTime,lv<0?.4:1.4));}
+setInterval(musTick,500);
 try{SND.on=localStorage.getItem('juegos-snd')!=='0';}catch(e){}
 function tone(f,t,d,type,v,slide){const C=SND.ctx;if(!C||!SND.on)return;const o=C.createOscillator(),g=C.createGain(),t0=C.currentTime+(t||0);o.type=type||'sine';o.frequency.setValueAtTime(f,t0);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t0+d);
   g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v||.2,t0+.01);g.gain.exponentialRampToValueAtTime(.0008,t0+d);o.connect(g);g.connect(SND.g);o.start(t0);o.stop(t0+d+.05);}
 function knock(t,v){const C=SND.ctx;if(!C||!SND.on)return;const n=Math.floor(C.sampleRate*.05),b=C.createBuffer(1,n,C.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(C.sampleRate*.006));
   const s=C.createBufferSource();s.buffer=b;const f=C.createBiquadFilter();f.type='bandpass';f.frequency.value=1800+Math.random()*900;f.Q.value=1.4;const g=C.createGain();g.gain.value=v||.5;s.connect(f);f.connect(g);g.connect(SND.g);s.start(C.currentTime+(t||0));}
-function sfx(k){try{
+function sfx(k){try{if(PAD.on&&k!=='dice'&&k!=='land')return;if(smp(k,{land:.7,turn:.6,clash:.7,roll:.6,boom:1.1}[k]))return;if(k==='ko')k='bad';
   if(k==='dice'){for(let i=0;i<7;i++)knock(i*.06+Math.random()*.03,.35+Math.random()*.3);}
   else if(k==='boom'){tone(150,0,.5,'sine',.5,38);knock(0,.9);knock(.05,.6);knock(.12,.35);}
   else if(k==='land')knock(0,.5);

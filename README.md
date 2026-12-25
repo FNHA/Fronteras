@@ -5,6 +5,8 @@ Hecho sobre la plantilla `FNHA/plantilla-juegos`. Web: https://fnha.github.io/Fr
 
 - **Mapas:** el mundo real con países y provincias (60 territorios, 6 continentes) España por provincias (51 territorios) o un archipiélago nuevo en cada partida.
 - **Expansiones:** 21 módulos combinables (`src/juego/expansiones.js`): capitales, castillo, ciudades, fortalezas, generales, cartas de mando, misiles, monedas, facciones, dioses, Luna, colonias submarinas, niebla, ventiscas, portales, peste, zombis, sucesos, caravana, alianzas y legado. Además, equipos.
+- **Experiencia** (`src/juego/extras.js`): dados del defensor y apuestas secretas desde el móvil, preparar el turno, sucesos del eliminado, cámara de batalla, resumen final con gráfica y premios, liga de amigos, campaña de 5 capítulos, partida exprés, explicaciones y tutorial.
+- **Sonido:** `herramientas/sonidos.py` compone la música en tres capas y los efectos en `recursos/`, con muestras CC0. `build.py` los copia a `docs/a/` y los incrusta en `dist/`.
 - **Objetivos:** misión secreta, dominar el 60% o conquista total. Rondas máximas opcionales.
 - **Móvil:** mapa propio con zoom, refuerzos, ataques con probabilidad exacta (con dados o bombardeo directo), misión y cartas en privado.
 
@@ -27,6 +29,7 @@ node sim.js        # reglas delicadas y partidas completas con bots
 node moviles.mjs   # tele + 2 móviles con servidor local (URL=... para probar en directo)
 node sinred.mjs    # copia sin conexión
 node zoom.mjs     # capturas del zoom y de la elección de color
+node extras.mjs # tele y 3 móviles: defensa, apuestas, liga, campaña…
 node expansiones.mjs # capturas de expansiones y España
 node capturas.mjs  # imágenes para revisar
 ```

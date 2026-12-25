@@ -27,8 +27,8 @@ function menuHTML(){const m=UI.menu;const taken=takenSeats();
   return `<div class="menu"><div class="mcol"><div class="mtitle">${esc(GAME.title)}</div><div class="msub">${esc(GAME.sub)}</div><div id="offl" class="offl">${offHTML()}</div>
     <div class="mrow"><span>Jugadores:</span>${nb.join('')}</div><div class="prows">${rows}</div>
     <div class="msec"><h3>🎮 Partida</h3><div class="mgrid">${ops}</div>${GAME.menuExtra?GAME.menuExtra(m):''}</div>
-    <div class="row"><button class="btn pri" data-act="start">▶ Empezar</button>${hasSave()?'<button class="btn" data-act="continue">↩ Continuar</button>':''}<button class="btn" data-act="rules">❓ Reglas</button></div></div>
-    <div class="mqr"><h3>📱 Uníos con el móvil</h3><div class="qrbox">${STANDALONE?qrOf(joinURL()):'<p style="color:#333;padding:14px 8px">En esta versión se juega solo en la tele. Para usar los móviles hace falta la web publicada.</p>'}</div>${STANDALONE?`<p>Escanead y elegid jugador.<br>Lo privado, solo en vuestro móvil.</p><p id="qrst">${qrStatus()}</p>`:''}</div></div>`;}
+    <div class="row"><button class="btn pri" data-act="start">▶ Empezar</button>${GAME.menuBtns?GAME.menuBtns(m):''}${hasSave()?'<button class="btn" data-act="continue">↩ Continuar</button>':''}<button class="btn" data-act="rules">❓ Reglas</button></div></div>
+    <div class="mqr"><h3>📱 Uníos con el móvil</h3><div class="qrbox">${STANDALONE?qrOf(joinURL()):'<p style="color:#333;padding:14px 8px">En esta versión se juega solo en la tele. Para usar los móviles hace falta la web publicada.</p>'}</div>${STANDALONE?`<p>Escanead y elegid jugador.<br>Lo privado, solo en vuestro móvil.</p><p id="qrst">${qrStatus()}</p>`:''}${GAME.menuSide?GAME.menuSide(m):''}</div></div>`;}
 function qrOf(text){try{const q=qrcode(0,'L');q.addData(text);q.make();const n=q.getModuleCount();let d='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+=`M${c+4},${r+4}h1v1h-1z`;
   return `<svg viewBox="0 0 ${n+8} ${n+8}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;}catch(e){return '';}}
 function qrStatus(){if(navigator.onLine===false)return '<span class="warn">📴 Sin internet: los móviles no pueden conectarse</span>';const up=NET.links.some(x=>x==='up');return !up?'<span class="warn">⏳ Conectando…</span>':NET.phones?`✅ ${NET.phones} móvil${NET.phones>1?'es':''} conectado${NET.phones>1?'s':''}`:'✅ Listo: escanead el QR';}
@@ -36,9 +36,10 @@ function takenSeats(){return ROOM?ROOM.phones().map(p=>p.presence.seat).filter(x
 function lobbySnap(){const m=UI.menu;return {title:GAME.title,names:m.names.slice(0,m.n),colors:GAME.pickColors?m.names.slice(0,m.n).map(()=>NOCOL):COLORS.slice(0,m.n),ai:m.ai.slice(0,m.n),taken:takenSeats()};}
 
 /* ---------- partida ---------- */
-function newGame(){const m=UI.menu;
+/* ov (opcional): cambios para esta partida sin tocar el menú: {opts,names,ai,tlim} */
+function newGame(ov){const m0=UI.menu;ov=ov||{};const m={n:ov.names?ov.names.length:m0.n,names:ov.names||m0.names,ai:(ov.ai||m0.ai).map((a,i)=>takenSeats().includes(i)?0:a),opts:Object.assign({},m0.opts,ov.opts),tlim:ov.tlim!=null?ov.tlim:m0.tlim};
   G={id:rndId(8),game:GAME.id,players:Array.from({length:m.n},(_,i)=>({name:m.names[i],color:GAME.pickColors?NOCOL:COLORS[i],ai:m.ai[i]})),opts:Object.assign({},m.opts),tlim:m.tlim||0,
-    phase:'order',current:0,order:null,turnN:0,log:[],winner:-1};
+    ov,phase:'order',current:0,order:null,turnN:0,log:[],winner:-1};
   GAME.setup(G);log('¡Nueva partida! Primero se sortea quién empieza.');rollOff();}
 function startTurn(){G.tKey=null;if(GAME.onTurnStart)GAME.onTurnStart(G,G.current);UI.acts=0;UI.actAt=Date.now();if(!isAI(G.current))sfx('turn');}
 function endTurn(){if(checkOver())return;const o=ORD();let k=o.indexOf(G.current);do{k=(k+1)%o.length;}while(GAME.dead&&GAME.dead(G,o[k])&&o[k]!==G.current);G.current=o[k];G.turnN++;startTurn();changed();}
@@ -117,7 +118,7 @@ function render(){
   if(UI.modal==='menu'||!G){M.innerHTML=GAME.modals&&GAME.modals[UI.modal]?GAME.modals[UI.modal]():UI.modal==='rules'?rulesHTML():menuHTML();M.className='on';$('#stage').classList.add('dim');return;}
   $('#stage').classList.remove('dim');
   const p=cur(),ph=G.phase==='order'?(G.ro&&G.ro.order?(roPicker()>=0?'🎨 elige color':'🎉 Orden decidido'):'🎲 Sorteo del turno'):G.phase==='over'?'🏆 Fin de la partida':(isAI(G.current)?'🤖 pensando…':'su turno');
-  $('#hdr').innerHTML=`<div class="htitle">${esc(GAME.title)}</div><div id="turn"><i class="dot" style="--pc:${p.color}"></i><b>${esc(p.name)}</b><span>${ph}</span><span id="ttime" class="ttime"></span></div><div class="hbtns"><button class="ib" data-act="rules" title="Reglas">❓</button><button class="ib" data-act="snd" title="Sonido">${SND.on?'🔊':'🔇'}</button>${STANDALONE?'<button class="ib" data-act="qr" title="Unir móviles">📱</button>':''}<button class="ib" data-act="full" title="Pantalla completa">⛶</button><button class="ib" data-act="menu" title="Menú">☰</button></div>`;
+  $('#hdr').innerHTML=`<div class="htitle">${esc(GAME.title)}</div><div id="turn"><i class="dot" style="--pc:${p.color}"></i><b>${esc(p.name)}</b><span>${ph}</span><span id="ttime" class="ttime"></span></div><div class="hbtns"><button class="ib" data-act="rules" title="Reglas">❓</button><button class="ib" data-act="snd" title="Sonido">${SND.on?'🔊':'🔇'}</button><button class="ib${MUS.on&&SND.on?'':' offi'}" data-act="mus" title="Música">🎵</button>${STANDALONE?'<button class="ib" data-act="qr" title="Unir móviles">📱</button>':''}<button class="ib" data-act="full" title="Pantalla completa">⛶</button><button class="ib" data-act="menu" title="Menú">☰</button></div>`;
   $('#left').innerHTML=GAME.tvLeft?GAME.tvLeft(G):ORD().map(i=>{const q=G.players[i];const sc=GAME.score?GAME.score(G,i):'';const hid=GAME.hiddenBadge?GAME.hiddenBadge(G,i):'';
     return `<div class="pcard${i===G.current?' cur':''}${GAME.dead&&GAME.dead(G,i)?' out':''}" style="--pc:${q.color}"><i class="dot"></i><div class="pn">${esc(q.name)}${q.ai?' <small>🤖</small>':''}${phoneOf(i)?' <small>📱</small>':''}</div><div class="ps">${sc}</div>${hid?`<div class="ph">${hid}</div>`:''}</div>`;}).join('');
   if(GAME.tvRender)GAME.tvRender(G);else $('#boardc').innerHTML=GAME.tvHTML(G);
@@ -133,7 +134,7 @@ function render(){
 }
 function phoneOf(i){return takenSeats().includes(i);}
 function rulesHTML(){return `<div class="panel rules"><h2>❓ Cómo se juega</h2><ul>${(GAME.rules||[]).map(l=>`<li>${l}</li>`).join('')}<li><b>Quién empieza:</b> antes de la partida cada jugador tira dos dados; quien saque más empieza y los demás siguen de mayor a menor. Los empatados vuelven a tirar.</li><li><b>Tiempo:</b> arriba se ve cuánto lleva el turno (amarillo a los 2 minutos, rojo a los 4). Si en el menú hay límite de turno, se cuenta hacia atrás.</li><li><b>Móviles:</b> escanead el QR y elegid jugador. Lo privado de cada uno solo se ve en su móvil.</li></ul>${GAME.rulesX?`<h3>🧩 Expansiones</h3><ul>${GAME.rulesX.map(l=>`<li>${l}</li>`).join('')}</ul>`:''}${GAME.credits?`<p class="credits">${GAME.credits}</p>`:''}<div class="row"><button class="btn" data-act="close">Cerrar</button></div></div>`;}
-function overHTML(){const w=G.players[G.winner];const rank=G.players.map((p,i)=>i).sort((a,b)=>(GAME.rankValue?GAME.rankValue(G,b)-GAME.rankValue(G,a):0));
+function overHTML(){if(GAME.overHTML)return GAME.overHTML(G);const w=G.players[G.winner];const rank=G.players.map((p,i)=>i).sort((a,b)=>(GAME.rankValue?GAME.rankValue(G,b)-GAME.rankValue(G,a):0));
   return `<div class="panel"><h2>🏆 ¡Gana <span style="color:${w.color}">${esc(w.name)}</span>!</h2><div class="olist">${rank.map((i,k)=>`<div class="orow" style="--pc:${G.players[i].color}"><span>${['🥇','🥈','🥉'][k]||(k+1)+'º'}</span><i class="dot"></i><b>${esc(G.players[i].name)}</b><span>${GAME.score?GAME.score(G,i,true):''}</span></div>`).join('')}</div><div class="row"><button class="btn pri" data-act="again">🔁 Revancha</button><button class="btn" data-act="menu">☰ Menú</button></div></div>`;}
 function fit(){const s=$('#stage');if(!s)return;const k=Math.min(innerWidth/1280,innerHeight/720);s.style.transform=`translate(-50%,-50%) scale(${k})`;const md=$('#modal');if(md)md.style.setProperty('--k',k);}
 addEventListener('resize',()=>{fit();});
@@ -149,12 +150,13 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
     case 'mn':readMenu();UI.menu.n=+t.dataset.n;menuSave();render();lobbyAll();break;
     case 'start':readMenu();UI.modal=null;newGame();render();break;
     case 'continue':{const s=hasSave();if(s){G=s;UI.modal=null;UI.busy=false;if(G.phase==='play'&&!G.tKey)startTurn();changed();}break;}
-    case 'again':{const m=UI.menu;m.n=G.players.length;G.players.forEach((p,i)=>{m.names[i]=p.name;m.ai[i]=p.ai;});UI.modal=null;newGame();render();break;}
+    case 'again':{const m=UI.menu,ov=G.ov;m.n=G.players.length;G.players.forEach((p,i)=>{m.names[i]=p.name;m.ai[i]=p.ai;});UI.modal=null;newGame(ov&&ov.opts&&!ov.opts.camp?ov:null);render();break;}
     case 'menu':if(G&&G.phase!=='over')save();UI.modal='menu';G=null;render();lobbyAll();break;
     case 'rules':UI.prevModal=UI.modal;UI.modal='rules';render();break;
     case 'qr':UI.modal='qr';render();break;
     case 'close':UI.modal=UI.prevModal==='menu'?'menu':null;UI.prevModal=null;render();break;
     case 'snd':SND.on=!SND.on;try{localStorage.setItem('juegos-snd',SND.on?'1':'0');}catch(x){}render();break;
+    case 'mus':MUS.on=!MUS.on;if(MUS.on)SND.on=true;try{localStorage.setItem('juegos-mus',MUS.on?'1':'0');localStorage.setItem('juegos-snd',SND.on?'1':'0');}catch(x){}render();break;
     case 'full':try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>toast('Este navegador no deja poner la pantalla completa aquí'));}catch(x){}break;
     case 'gx':GAME.ui(t.dataset);break;
     case 'roroll':roRoll(roWho());break;
@@ -167,7 +169,7 @@ document.addEventListener('change',e=>{if(!PAD.on&&UI.modal==='menu'&&e.target.c
 
 /* ---------- conexión con los móviles (tele) ---------- */
 let pushT=null;
-function snapshot(seat){
+function snapshot(seat){if(!G)return null;
   const S={id:G.id,title:GAME.title,names:G.players.map(p=>p.name),colors:G.players.map(p=>p.color),ai:G.players.map(p=>p.ai),cur:G.current,phase:G.phase,order:ORD(),
     scores:G.players.map((p,i)=>GAME.score?GAME.score(G,i):''),pub:GAME.publicOf?GAME.publicOf(G,seat):null,me:seat>=0&&GAME.privateOf?GAME.privateOf(G,seat):null,
     acts:G.phase==='play'&&G.current===seat&&!isAI(seat)&&!UI.busy?(GAME.actions(G,seat)||[]):[],busy:UI.busy,tel:G.phase==='play'&&G.tT0?Math.round(turnSecs()):null,tlim:G.tlim,
@@ -185,8 +187,8 @@ function hostInit(){if(!STANDALONE)return;const r=netRoom();
     else if(data.a==='roll'&&G.phase==='order')roRoll(seat);
     else if(data.a==='pick'&&G.phase==='order')roPick(seat,+data.c);
     else if(data.a==='go'&&G.phase==='order')roDone();
-    else if((data.a==='sel'||data.a==='reply')&&GAME.onCmd)GAME.onCmd(seat,data);
-    else if(data.a==='emo')showEmo(seat,data.e);});
+    else if(data.a==='emo')showEmo(seat,data.e);
+    else if(GAME.onCmd&&G.phase!=='order')GAME.onCmd(seat,data);});
 }
 function readMenuSafe(){try{if(document.getElementById('nm0'))readMenu();}catch(e){}}
 
@@ -217,7 +219,7 @@ function padRender(){if(!PAD.on)return;const S=PAD.state,L=PAD.lobby;let h='';
   if(!S){
     if(NET.err==='nocrypto')h='<div class="pbox"><h2>⚠️ Navegador antiguo</h2><p>Este navegador no admite la conexión cifrada. Prueba con Chrome o Safari actualizados.</p></div>';
     else if(!L)h=`<div class="pbox"><h2>${NET.err?'📡 Buscando la tele…':'📱 Conectando…'}</h2><p>${NET.err?'La tele todavía no responde. Comprueba que tiene el juego abierto y conexión a internet.':'Un momento…'}</p>${NET.err?'<button class="btn" data-act="pretry">🔄 Reintentar</button>':''}</div>`;
-    else h=`<div class="pbox"><h2>✅ Conectado a la tele</h2><p>${esc(L.title)}</p><h3>¿Quién eres?</h3><div class="pseats">${L.names.map((n,i)=>`<button class="btn seat${i===PAD.seat?' on':''}" data-act="pseat" data-i="${i}" style="--pc:${L.colors[i]}"${L.taken.includes(i)&&i!==PAD.seat?' disabled':''}><i class="dot"></i>${esc(n)}${L.ai[i]?' 🤖':''}${L.taken.includes(i)&&i!==PAD.seat?' (ocupado)':''}</button>`).join('')}</div>${PAD.seat>=0?'<p>Perfecto. Cuando la tele pulse <b>Empezar</b>, aquí aparecerá lo tuyo.</p>':''}</div>`;
+    else h=`<div class="pbox"><h2>✅ Conectado a la tele</h2><p>${esc(L.title)}</p><h3>¿Quién eres?</h3><div class="pseats">${L.names.map((n,i)=>`<button class="btn seat${i===PAD.seat?' on':''}" data-act="pseat" data-i="${i}" style="--pc:${L.colors[i]}"${L.taken.includes(i)&&i!==PAD.seat?' disabled':''}><i class="dot"></i>${esc(n)}${L.ai[i]?' 🤖':''}${L.taken.includes(i)&&i!==PAD.seat?' (ocupado)':''}</button>`).join('')}</div>${PAD.seat>=0?'<p>Perfecto. Cuando la tele pulse <b>Empezar</b>, aquí aparecerá lo tuyo.</p>':''}</div>${GAME.padTools?`<div class="ptools">${GAME.padTools()}</div>`:''}`;
   }else{
     const me=PAD.seat,mine=S.cur===me,col=S.colors[me]||'#888';
     if(me<0||me>=S.names.length){h=`<div class="pbox"><h2>¿Quién eres?</h2><div class="pseats">${S.names.map((n,i)=>`<button class="btn seat" data-act="pseat" data-i="${i}" style="--pc:${S.colors[i]}"><i class="dot"></i>${esc(n)}</button>`).join('')}</div></div>`;}
@@ -230,7 +232,7 @@ function padRender(){if(!PAD.on)return;const S=PAD.state,L=PAD.lobby;let h='';
           if(R.who===me&&!R.busy)h+='<button class="btn pri big" data-act="proll">🎲 ¡Tira tus dados!</button><p class="sub">Mira la tele: los dados caen en el centro.</p>';else if(R.who===me)h+='<p class="sub">🎲 Rodando en la tele…</p>';}}
       if(GAME.padMount)h+='<!--J-->';else if(S.phase!=='order')h+=GAME.padHTML?GAME.padHTML(S,me):'';
       if(S.acts&&S.acts.length)h+=`<div class="pacts">${S.acts.map(a=>`<button class="btn big${a.pri?' pri':''}${a.off?' off':''}" data-act="pact" data-id="${a.id}"${a.off?' disabled':''}>${a.label}</button>${a.off&&a.why?`<small class="why">${a.why}</small>`:''}`).join('')}</div>`;
-      h+=`<div class="ptools"><button class="btn" data-act="pemo">💬 …</button><button class="btn" data-act="prules">📖 Reglas</button></div>`;
+      h+=`<div class="ptools"><button class="btn" data-act="pemo">💬 …</button><button class="btn" data-act="prules">📖 Reglas</button>${GAME.padTools?GAME.padTools():''}</div>`;
       if(PAD.emo)h+=`<div class="pemos">${EMOS.map(e=>`<button data-act="pe" data-e="${e}">${e}</button>`).join('')}</div>`;
       if(PAD.rules)h+=`<div class="pbox prules"><ul>${(S.rules||[]).map(l=>`<li>${l}</li>`).join('')}</ul></div>`;
       if(S.log&&S.log.length)h+=`<div class="plog">${S.log.map(l=>`<div>${esc(l)}</div>`).join('')}</div>`;

@@ -51,7 +51,7 @@ function xSetup(s,P){const M=mapOf(s),N=M.N,free=()=>shuffle(s.own.map((o,t)=>t)
   if(x.cap||x.cast||s.goal==='cap'){x.cap=true;s.cap=[];for(let p=0;p<P;p++){const T=terrs(s,p).sort((a,b)=>enemyNb(s,a).length-enemyNb(s,b).length);const t=T[rnd(Math.max(1,Math.ceil(T.length/3)))];s.cap.push(t);s.n[t]+=x.cast?6:3;}}
   if(x.cit||x.fort||x.eco||x.leg)s.fo=new Array(N).fill(0);if(x.cit||x.leg)s.cit=new Array(N).fill(0);
   if(x.cit)free().slice(0,Math.round(N/6)).forEach(t=>s.cit[t]=1);if(x.fort)free().slice(0,Math.round(N/8)).forEach(t=>s.fo[t]=1);
-  if(x.leg&&/^(mundo|esp)/.test(s.map)){const L=legAll()[s.map.split('+')[0]]||{};Object.entries(L).forEach(([k,v])=>{const t=M.names.indexOf(k);if(t<0||s.own[t]===-2)return;if(v.c)s.cit[t]=1;if(v.f)s.fo[t]=v.f;});}
+  if(x.leg&&/^(mundo|esp)/.test(s.map)){const L=(s.camp?(CAMP()||{}).leg:legAll()[s.map.split('+')[0]])||{};Object.entries(L).forEach(([k,v])=>{const t=M.names.indexOf(k);if(t<0||s.own[t]===-2)return;if(v.c)s.cit[t]=1;if(v.f)s.fo[t]=v.f;});}
   if(x.gen)s.gen=Array.from({length:P},(_,p)=>s.cap?s.cap[p]:terrs(s,p).sort((a,b)=>s.n[b]-s.n[a])[0]);
   if(x.tac)s.tac=Array.from({length:P},()=>[rnd(7)]);if(x.mi)s.mi=new Array(P).fill(2);if(x.eco)s.oro=new Array(P).fill(2);
   if(x.fac)s.fac=shuffle([0,1,2,3,4,5,6,7]).slice(0,P);if(x.dio){s.dio=new Array(P).fill(-1);s.dp=new Array(P).fill(-1);}
@@ -112,9 +112,9 @@ function marksOf(s){if(!s.x)return null;const M=mapOf(s),K=s.own.map(()=>'');if(
 function seen(s,p){const v=new Set();if(p<0)return v;s.own.forEach((o,t)=>{if(o>=0&&mates(s,o,p)){v.add(t);nbs(s,t).forEach(u=>v.add(u));}});return v;}
 const maskN=(s,p)=>{if(!xon(s,'nieb')||p==='all')return s.n;const v=seen(s,p);return s.n.map((n,t)=>v.has(t)?n:-1);};
 /* ---------- legado ---------- */
-function xLegacy(G){const s=G.s;if(!xon(s,'leg')||!/^(mundo|esp)/.test(s.map))return;const A=legAll(),k=s.map.split('+')[0],L=A[k]=A[k]||{},M=mapOf(s),out=[];const T=terrs(s,G.winner).filter(t=>t<(k===EID?SPAIN:WORLD).names.length&&!(L[M.names[t]]||{}).c);if(T.length){const t=T[rnd(T.length)];(L[M.names[t]]=L[M.names[t]]||{}).c=1;out.push(`🏙️ ${G.players[G.winner].name} funda una ciudad en ${M.names[t]}`);}
+function xLegacy(G){const s=G.s;if(!xon(s,'leg')||!/^(mundo|esp)/.test(s.map))return;const A=legAll(),k=s.map.split('+')[0],L=s.camp?((CAMP()||{}).leg||{}):A[k]=A[k]||{},M=mapOf(s),out=[];const T=terrs(s,G.winner).filter(t=>t<(k===EID?SPAIN:WORLD).names.length&&!(L[M.names[t]]||{}).c);if(T.length){const t=T[rnd(T.length)];(L[M.names[t]]=L[M.names[t]]||{}).c=1;out.push(`🏙️ ${G.players[G.winner].name} funda una ciudad en ${M.names[t]}`);}
   const b=Object.entries(s.bt||{}).sort((x,y)=>y[1]-x[1])[0];if(b&&+b[0]<(k===EID?SPAIN:WORLD).names.length){const v=Math.random()<.6?1:-1;(L[M.names[b[0]]]=L[M.names[b[0]]]||{}).f=v;out.push(`${v>0?'🏰 Un búnker':'⚠️ Una cicatriz (escasez de munición: -1 al defender)'} queda en ${M.names[b[0]]}, el más disputado`);}
-  try{localStorage.setItem(LEGK,JSON.stringify(A));}catch(e){}s.legm=out;out.forEach(log);}
+  if(s.camp){s.legL=L;const p2=G.players.map((_,i)=>i).sort((a,b)=>rankOf(s,b)-rankOf(s,a)).find(i=>i!==G.winner&&alive(s,i)),T2=p2==null?[]:terrs(s,p2).filter(t=>t<(k===EID?SPAIN:WORLD).names.length&&!(L[M.names[t]]||{}).f);if(T2.length){const t=T2[rnd(T2.length)];(L[M.names[t]]=L[M.names[t]]||{}).f=1;out.push(`🏰 ${G.players[p2].name} deja un búnker en ${M.names[t]}`);}}else try{localStorage.setItem(LEGK,JSON.stringify(A));}catch(e){}s.legm=out;out.forEach(log);}
 /* ---------- bots ---------- */
 function xBot(G,pi,lvl){const s=G.s;if(!s.x||!xNoAtk(s))return null;const go=id=>canDo(s,pi,id)?id:null;let a=null;
   if(s.dio&&s.dio[pi]<0){const L=[0,1,2,3].filter(i=>i!==s.dp[pi]);if(a=go('god:'+L[rnd(L.length)]))return a;}

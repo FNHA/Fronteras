@@ -5,11 +5,11 @@
                              y la web completa en la raíz de docs/ para GitHub Pages
                              (index.html, sw.js para jugar sin conexión, manifiesto, iconos y version.json)
 """
-import os, re, json, hashlib, shutil
+import os, re, json, hashlib, shutil, base64
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, 'src')
-ORDER = ['core/qr.js', 'core/util.js', 'core/net.js', 'core/fx.js', 'juego/mundo_v1.js', 'juego/mundo.js', 'juego/espana.js', 'juego/mapa.js', 'juego/reglas.js', 'juego/expansiones.js', 'juego/vista.js', 'juego/juego.js', 'core/core.js', 'core/web.js']
+ORDER = ['core/qr.js', 'core/util.js', 'core/net.js', 'core/fx.js', 'juego/mundo_v1.js', 'juego/mundo.js', 'juego/espana.js', 'juego/mapa.js', 'juego/reglas.js', 'juego/expansiones.js', 'juego/vista.js', 'juego/extras.js', 'juego/juego.js', 'core/core.js', 'core/web.js']
 
 def main():
     js = '\n'.join(open(os.path.join(SRC, f), encoding='utf-8').read() for f in ORDER)
@@ -18,15 +18,24 @@ def main():
     gid = re.search(r"id:'([^']+)'", game).group(1)
     html = open(os.path.join(SRC, 'index.html'), encoding='utf-8').read()
     html = html.replace('__TITLE__', title).replace('__SCRIPTS__', js.replace('</script', '<\\/script'))
+    # sonidos: dentro del archivo en dist/ y sueltos, con su huella en el nombre, en docs/a/
+    rec, adir = os.path.join(ROOT, 'recursos'), os.path.join(ROOT, 'docs/a')
+    shutil.rmtree(adir, ignore_errors=True); os.makedirs(adir)
+    emb, url = {}, {}
+    for f in sorted(os.listdir(rec)):
+        b = open(os.path.join(rec, f), 'rb').read(); k = f[:-4]
+        url[k] = 'a/%s.%s.ogg' % (k, hashlib.sha1(b).hexdigest()[:8]); open(os.path.join(ROOT, 'docs', url[k]), 'wb').write(b)
+        emb[k] = 'data:audio/ogg;base64,' + base64.b64encode(b).decode()
+    snd = lambda d: '<script>window.__SND=%s</script>' % json.dumps(d)
     os.makedirs(os.path.join(ROOT, 'dist'), exist_ok=True)
-    open(os.path.join(ROOT, 'dist/index.html'), 'w', encoding='utf-8').write(html.replace('<head>', '<head><script>window.__ART=1</script>', 1))
+    open(os.path.join(ROOT, 'dist/index.html'), 'w', encoding='utf-8').write(html.replace('<head>', '<head><script>window.__ART=1</script>' + snd(emb), 1))
 
     # ---- web ----
-    V = hashlib.sha1(html.encode()).hexdigest()[:8]
+    V = hashlib.sha1((html + json.dumps(url)).encode()).hexdigest()[:8]
     out = os.path.join(ROOT, 'docs')
     os.makedirs(out, exist_ok=True)
     web = html.replace('<head>', '<head><script>window.__BUILD="%s"</script><link rel="manifest" href="manifest.webmanifest">'
-                       '<meta name="theme-color" content="#0b1424"><link rel="apple-touch-icon" href="icon-192.png">' % V, 1)
+                       '<meta name="theme-color" content="#0b1424"><link rel="apple-touch-icon" href="icon-192.png">' % V + snd(url), 1)
     open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(web)
     for f in ['icon-192.png', 'icon-512.png', 'icon-mask.png']:
         shutil.copy(os.path.join(ROOT, 'iconos', f), os.path.join(out, f))

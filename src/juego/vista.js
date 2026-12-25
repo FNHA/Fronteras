@@ -92,6 +92,8 @@ function mapView(host,o){const V={host,o,id:null,last:{},z:0,x:0,y:0};
   V.at=(nz,cx,cy)=>{const a=V.z;V.an=null;nz=lim(nz);V.x=cx-(cx-V.x)*nz/a;V.y=cy-(cy-V.y)*nz/a;V.z=nz;V.clamp();V.kick();};
   /* rueda y botones: persiguen una ampliación objetivo con frenado suave */
   V.to=(f,cx,cy)=>{const g=V.an&&V.an.t0==null?V.an.z:V.z,z=lim(g*f);if(still()){V.at(z,cx,cy);return;}V.an={z,cx,cy};V.kick();};
+  /* mueve la vista a una posición exacta (cámara de batalla) y dice dónde acabará */
+  V.move=(x,y,z,T)=>{z=lim(z);const w=W(),h=H(),a=MW*z,b=MH*z;x=a<w+.5?(w-a)/2:Math.max(w-a,Math.min(0,x));y=b<h+.5?(h-b)/2:Math.max(h-b,Math.min(0,y));if(still()){V.an=null;V.x=x;V.y=y;V.z=z;V.ap();}else{V.an={a:[V.x,V.y,V.z],x,y,z,t0:performance.now(),T:T||300};V.kick();}return {x,y,z};};
   V.fly=(cx,cy,z)=>{z=lim(z||V.z);if(still()){V.look(cx,cy,z);return;}const A=[V.x,V.y,V.z],w=W(),h=H();let x=w/2-cx*z,y=h/2-cy*z;const a=MW*z,b=MH*z;x=a<w+.5?(w-a)/2:Math.max(w-a,Math.min(0,x));y=b<h+.5?(h-b)/2:Math.max(h-b,Math.min(0,y));V.an={a:A,x,y,z,t0:performance.now(),T:300};V.kick();};
   V.zoom=n=>{if(!n)V.fly(MW/2,MH/2,mz());else V.to(n>0?1.7:1/1.7,W()/2,H()/2);};
   V.look=(cx,cy,z)=>{V.an=null;V.z=lim(z||V.z);V.x=W()/2-cx*V.z;V.y=H()/2-cy*V.z;V.ap();};
@@ -118,7 +120,7 @@ function mapView(host,o){const V={host,o,id:null,last:{},z:0,x:0,y:0};
 
 /* ---------- batalla en la tele: dados 3D de atacante y defensor ---------- */
 const CUBE=()=>[[1,'translateZ(var(--h))'],[6,'rotateY(180deg) translateZ(var(--h))'],[3,'rotateY(90deg) translateZ(var(--h))'],[4,'rotateY(-90deg) translateZ(var(--h))'],[2,'rotateX(90deg) translateZ(var(--h))'],[5,'rotateX(-90deg) translateZ(var(--h))']].map(([n,t])=>`<div class="cf" style="transform:${t}">${pips(n)}</div>`).join('');
-function battleShow(G,f,t,cx){cx=cx||CTX0;const s=G.s,M=mapOf(s),A=G.players[s.own[f]],D=s.own[t]<0?{name:xon(s,'zom')?'Zombis':'Neutrales',color:cOf(s,-1)}:G.players[s.own[t]],b=document.getElementById('board');battleHide(true);const e=document.createElement('div');e.id='bat';e.className=(M.cen[f][1]+M.cen[t][1])/2>270?'top':'bot';
+function battleShow(G,f,t,cx,pos){cx=cx||CTX0;const s=G.s,M=mapOf(s),A=G.players[s.own[f]],D=s.own[t]<0?{name:xon(s,'zom')?'Zombis':'Neutrales',color:cOf(s,-1)}:G.players[s.own[t]],b=document.getElementById('board');battleHide(true);const e=document.createElement('div');e.id='bat';e.className=pos||((M.cen[f][1]+M.cen[t][1])/2>270?'top':'bot');
   const side=(p,tt,k,c)=>`<div class="bs ${c}" style="--pc:${p.color}"><div class="bn">${esc(p.name)}</div><div class="bt">${esc(M.names[tt])}</div><div class="bnum" id="bn${c}">${s.n[tt]}</div><div class="bl" id="bl${c}"></div><div class="bm">${cx.L.filter(z=>z[0]===c).map(z=>z[1]).join(' · ')}</div><div class="bd">${Array.from({length:k},()=>`<div class="bc"><div class="cdc">${CUBE()}</div></div>`).join('')}</div></div>`;
   e.innerHTML=side(A,f,3,'a')+'<div class="bx">⚔️</div>'+side(D,t,Math.max(2,cx.dd),'d');b.appendChild(e);}
 function battleRoll(r,dur,na,nd){const e=document.getElementById('bat');if(!e)return;[['a',r.a],['d',r.d]].forEach(([c,v])=>{[...e.querySelectorAll('.bs.'+c+' .bc')].forEach((x,i)=>{x.style.visibility=i<v.length?'visible':'hidden';if(i>=v.length)return;const q=x.firstChild,F=CDF[v[i]];q.style.transition='none';q.style.transform=`rotateX(${F[0]-14+540+rnd(3)*90}deg) rotateY(${F[1]+16-630-rnd(3)*90}deg)`;void q.offsetWidth;q.style.transition=`transform ${dur}ms cubic-bezier(.2,.7,.3,1)`;q.style.transform=`rotateX(${F[0]-14}deg) rotateY(${F[1]+16}deg)`;});});

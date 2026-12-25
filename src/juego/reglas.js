@@ -45,7 +45,7 @@ function newState(P,o){const X={};(o.exp||[]).forEach(k=>{if(k in XI)X[k]=true;}
   if(o.mapa==='esp')id=EID;if(o.mapa!=='azar'){const e=(X.luna?'L':'')+(X.mar?'M':'');if(e)id+='+'+e;}else{delete X.luna;delete X.mar;}
   if(o.mapa==='azar'){const m=randomMap(1+rnd(2000000000),nT);id=m.seed?m.seed+'-'+nT:WID;if(m.seed)MAPS[id]=m;}
   const M=getMap(id),N=M.N,s={map:id,P,own:new Array(N).fill(-1),n:new Array(N).fill(1),sub:'ref',res:0,occ:null,cards:Array.from({length:P},()=>[]),deck:shuffle(Array.from({length:N+2},(_,i)=>i)),disc:[],tradeN:0,
-    fix:o.cartas==='fijas',goal:(o.obj==='ases'&&P<3)?'total':o.obj,x:X,lim:+o.rondas||0,won:false,ended:false,killer:{},out:[],tc:new Array(P).fill(0),undo:[],st:Array.from({length:P},()=>({con:0,ba:0,ko:0})),ini:new Array(P).fill(0)};
+    fix:o.cartas==='fijas',goal:(o.obj==='ases'&&P<3)?'total':o.obj,x:X,camp:o.camp||0,lim:+o.rondas||0,won:false,ended:false,killer:{},out:[],tc:new Array(P).fill(0),undo:[],st:Array.from({length:P},()=>({con:0,ba:0,ko:0})),ini:new Array(P).fill(0)};
   const bk=xBlock(s,M);bk.forEach(t=>s.own[t]=-2);let sh=shuffle(Array.from({length:N},(_,i)=>i).filter(t=>!bk.includes(t)));const zs=X.zom&&P>2?sh.splice(0,Math.round(N/9)):[];const K=P===2?3:P;sh.forEach((t,i)=>{const p=i%K;s.own[t]=p<P?p:-1;});
   const each=Math.round(sh.length/K*1.45)+(P<=3?3:2);
   for(let p=0;p<P;p++){if(o.reparto==='manual'){s.ini[p]=each+Math.floor(sh.length/K)-terrs(s,p).length;continue;}
@@ -67,6 +67,7 @@ const INIMAX=6,room=(s,t)=>s.sub==='ini'?Math.max(0,INIMAX-s.n[t]):1e9;
 /* ---------- validación: ¿se puede hacer esta acción? ---------- */
 function canDo(s,pi,id){const a=String(id).split(':'),n=a.slice(1).map(Number),mine=t=>s.own[t]===pi;if(n.some(x=>!Number.isInteger(x)||x<0))return false;const H=s.cards?s.cards[pi]:[];const xc=xCan(s,pi,a[0],n,H);if(xc!==null)return xc;
   switch(a[0]){
+    case 'plan':{const u=[];let k=0;for(let i=0;i<n.length;i+=2){if(!mine(n[i])||!(n[i+1]>=1)||u.includes(n[i]))return false;u.push(n[i]);k+=n[i+1];}return s.sub==='ref'&&n.length>1&&n.length%2===0&&k<=s.res;}
     case 'put':return (s.sub==='ref'||s.sub==='ini')&&mine(n[0])&&n[1]>=1&&n[1]<=Math.min(s.res,room(s,n[0]));
     case 'undo':return (s.sub==='ref'||s.sub==='ini')&&s.undo.length>0;
     case 'cards':return s.sub==='ref'&&!!bestSet(s,H,pi);
