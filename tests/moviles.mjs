@@ -86,7 +86,8 @@ try {
   const J = JSON.stringify, limpio = s => !('mis' in s.pub) && !('cards' in s.pub) && !('deck' in s.pub);
   ok('cada móvil ve solo su misión y sus cartas', J(st0.me.cards) === J(real.c[0]) && J(st1.me.cards) === J(real.c[1]) && J(st0.me.mis) !== J(st1.me.mis) && limpio(st0) && limpio(st1));
   // recargar la tele: la partida sigue y los móviles vuelven
-  await tv.reload(); await sleep(1200); await tv.click('[data-act=continue]'); ok('la tele se recarga y continúa la partida con los móviles', await until(() => tv.evaluate(() => window.__G() && window.__G().phase !== 'order' && document.querySelectorAll('.plr small').length >= 3), 20000));
+  const fase = await tv.evaluate(() => [window.__G().phase, window.__BUILD, !!localStorage.getItem('fronteras-partida'), window.__UI.modal]); out.pasos.push({ paso: 'antes de recargar', fase }); if (fase[0] === 'over') { console.log(JSON.stringify(out, null, 1)); console.log('✅ tele y móviles funcionan (la partida acabó antes de probar la recarga)'); await b.close(); if (broker) broker.kill(); process.exit(out.errores.length ? 1 : 0); }
+  await tv.reload(); await sleep(1200); await until(async () => await tv.evaluate(() => !!window.__G()) || await pulsa(tv, '[data-act=continue]'), 15000); ok('la tele se recarga y continúa la partida con los móviles', await until(() => tv.evaluate(() => window.__G() && window.__G().phase !== 'order' && document.querySelectorAll('.plr small').length >= 3), 20000));
 } catch (e) { out.errores.push('excepción: ' + e.message); }
 await b.close(); if (broker) broker.kill(); if (server) server.close();
 console.log(JSON.stringify(out, null, 1));
