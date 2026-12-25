@@ -85,11 +85,6 @@ function finishMap(M){const N=M.names.length;M.N=N;M.nb=Array.from({length:N},()
   M.arcs.forEach(a=>{const k=a.a<0?'coast':M.reg[a.a]!==M.reg[a.b]?'reg':'in';M.lines[k]+=ad(a);});
   // contorno completo de cada región (costa incluida): se dibuja en dorado cuando alguien la controla entera
   M.regs.forEach((r,ri)=>{r.out=M.arcs.filter(a=>(a.a>=0&&M.reg[a.a]===ri)!==(a.b>=0&&M.reg[a.b]===ri)).map(ad).join('');});
-  /* cartel de cada región: el hueco libre de fichas y rótulos más cercano a su centro */
-  const bx=[];M.cen.forEach((c,i)=>{const l=M.lab[i],w=Math.max(...l.L.map(t=>t.length))*l.z*.56,x0=l.a==='middle'?l.x-w/2:l.a==='end'?l.x-w:l.x;bx.push([c[0]-13,c[1]-13,c[0]+13,c[1]+13],[x0,l.y-l.z,x0+w,l.y+(l.L.length-1)*l.z+2]);});
-  M.regs.forEach((r,ri)=>{const T=r.name.toUpperCase()+' +'+r.bonus,w=T.length*5.9+10,h=15,mx=r.t.reduce((a,t)=>a+M.cen[t][0],0)/r.t.length,my=r.t.reduce((a,t)=>a+M.cen[t][1],0)/r.t.length;let b=null,bv=1e9;
-    for(let y=10;y<MH-8;y+=4)for(let x=w/2+3;x<MW-w/2-3;x+=6){if(bx.some(k=>x+w/2>k[0]&&x-w/2<k[2]&&y+h/2>k[1]&&y-h/2<k[3]))continue;let m=1e9,mt=0;M.cen.forEach((c,t)=>{const d=hy(c[0]-x,c[1]-y);if(d<m){m=d;mt=t;}});const v=m+hy(x-mx,y-my)*.35+(M.reg[mt]===ri?0:60);if(v<bv){bv=v;b=[x,y];}}
-    if(r.tag)b=r.tag;b=b||[mx,my];r.tg={x:b[0],y:b[1],w,h,T};bx.push([b[0]-w/2,b[1]-h/2,b[0]+w/2,b[1]+h/2]);});
   M.seaD=M.sea.map(l=>{const [x1,y1,x2,y2]=l.p;if(l.wrap)return `M${x1} ${y1}L0 ${l.wy}M${x2} ${y2}L${MW} ${l.wy}`;const mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-x1,dy=y2-y1;return `M${x1} ${y1}Q${f(mx-dy*.14)} ${f(my+dx*.14)} ${x2} ${y2}`;}).join('');
   return M;}
 /* ---------- archipiélago aleatorio ---------- */

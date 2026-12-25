@@ -118,7 +118,7 @@ function render(){
   $('#stage').classList.remove('dim');
   const p=cur(),ph=G.phase==='order'?(G.ro&&G.ro.order?(roPicker()>=0?'🎨 elige color':'🎉 Orden decidido'):'🎲 Sorteo del turno'):G.phase==='over'?'🏆 Fin de la partida':(isAI(G.current)?'🤖 pensando…':'su turno');
   $('#hdr').innerHTML=`<div class="htitle">${esc(GAME.title)}</div><div id="turn"><i class="dot" style="--pc:${p.color}"></i><b>${esc(p.name)}</b><span>${ph}</span><span id="ttime" class="ttime"></span></div><div class="hbtns"><button class="ib" data-act="rules" title="Reglas">❓</button><button class="ib" data-act="snd" title="Sonido">${SND.on?'🔊':'🔇'}</button>${STANDALONE?'<button class="ib" data-act="qr" title="Unir móviles">📱</button>':''}<button class="ib" data-act="full" title="Pantalla completa">⛶</button><button class="ib" data-act="menu" title="Menú">☰</button></div>`;
-  $('#left').innerHTML=ORD().map(i=>{const q=G.players[i];const sc=GAME.score?GAME.score(G,i):'';const hid=GAME.hiddenBadge?GAME.hiddenBadge(G,i):'';
+  $('#left').innerHTML=GAME.tvLeft?GAME.tvLeft(G):ORD().map(i=>{const q=G.players[i];const sc=GAME.score?GAME.score(G,i):'';const hid=GAME.hiddenBadge?GAME.hiddenBadge(G,i):'';
     return `<div class="pcard${i===G.current?' cur':''}${GAME.dead&&GAME.dead(G,i)?' out':''}" style="--pc:${q.color}"><i class="dot"></i><div class="pn">${esc(q.name)}${q.ai?' <small>🤖</small>':''}${phoneOf(i)?' <small>📱</small>':''}</div><div class="ps">${sc}</div>${hid?`<div class="ph">${hid}</div>`:''}</div>`;}).join('');
   if(GAME.tvRender)GAME.tvRender(G);else $('#boardc').innerHTML=GAME.tvHTML(G);
   let r='';

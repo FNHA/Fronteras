@@ -1,14 +1,29 @@
 /* ===== FRONTERAS: conquista de territorios para la tele con los móviles como mandos =====
    mundo.js y mapa.js: mapas · reglas.js: reglas y bots · vista.js: dibujo · este archivo: turno, pantallas y mandos */
-const SEL={f:-1,t:-1,q:null,put:1,reg:null,peek:false,key:''};
+const SEL={f:-1,t:-1,q:null,pl:null,here:false,drag:false,put:1,reg:null,peek:false,key:''};
 let TVV=null,PMV=null;
 const selClear=()=>{SEL.f=-1;SEL.t=-1;SEL.q=null;};
 /* lo que ve quien tiene el mando: igual en la tele y en el móvil */
-function env(){if(PAD.on){const S=PAD.state;if(!S||!S.pub)return null;return {s:Object.assign({cards:null},S.pub),me:S.me||{},pi:PAD.seat,names:S.names,colors:S.colors,on:S.phase==='play'&&S.cur===PAD.seat&&!S.ai[PAD.seat],busy:S.busy,skip:S.pub.skip,cur:S.cur,phase:S.phase,pad:true};}
-  if(!G)return null;const pi=G.current;return {s:G.s,me:GAME.privateOf(G,pi),pi,names:G.players.map(p=>p.name),colors:G.players.map(p=>p.color),on:G.phase==='play'&&!isAI(pi),busy:UI.busy,skip:!!UI.skip,cur:pi,phase:G.phase,phone:phoneOf(pi)};}
+function env(){if(PAD.on){const S=PAD.state;if(!S||!S.pub)return null;return {s:Object.assign({cards:null},S.pub),me:S.me||{},pi:PAD.seat,names:S.names,colors:S.colors,on:S.phase==='play'&&S.cur===PAD.seat&&!S.ai[PAD.seat],busy:S.busy,q:SEL.q,sel:SEL,skip:S.pub.skip,cur:S.cur,phase:S.phase,pad:true};}
+  if(!G)return null;const pi=G.current,ph=phoneOf(pi)&&!SEL.here,pq=UI.pq;return {q:ph?(pq&&pq.k===G.turnN+G.s.sub?pq.q:null):SEL.q,sel:ph&&UI.sel?UI.sel:SEL,remote:ph,s:G.s,me:GAME.privateOf(G,pi),pi,names:G.players.map(p=>p.name),colors:G.players.map(p=>p.color),on:G.phase==='play'&&!isAI(pi),busy:UI.busy,skip:!!UI.skip,cur:pi,phase:G.phase,phone:phoneOf(pi)};}
 function gsend(id){if(PAD.on){padSend({a:'act',id});}else doAct(G.current,id);}
-function gsel(){if(PAD.on){ROOM.emit('cmd',{a:'sel',f:SEL.f,t:SEL.t});GAME.padUpdate();PMV&&PMV.show(SEL.t>=0?SEL.t:SEL.f);}else render();}
-function hlOf(V){const s=V.s;if(!V.on||V.busy)return [];if(s.sub==='atk')return SEL.f>=0?enemyNb(s,SEL.f):terrs(s,V.pi).filter(t=>s.n[t]>1&&enemyNb(s,t).length);if(s.sub==='fort')return SEL.f>=0?[...linked(s,SEL.f)]:terrs(s,V.pi).filter(t=>s.n[t]>1&&linked(s,t).size);return [];}
+function gsel(){if(PAD.on){ROOM.emit('cmd',{a:'sel',f:SEL.f,t:SEL.t,q:SEL.q});GAME.padUpdate();PMV&&PMV.show(SEL.t>=0?SEL.t:SEL.f);}else render();}
+/* movimiento de tropas en curso: cuántas quedarían en cada lado con la cantidad elegida */
+function moveSt(V){const s=V.s;if(!V.on||V.busy)return null;let f,t,min,max,a0,b0;if(s.sub==='occ'){({from:f,to:t,min,max}=s.occ);a0=s.n[f]+min;b0=0;}else if(s.sub==='fort'&&V.sel.f>=0&&V.sel.t>=0&&s.own[V.sel.f]===V.pi&&s.n[V.sel.f]>1){f=V.sel.f;t=V.sel.t;min=1;max=s.n[f]-1;a0=s.n[f];b0=s.n[t];}else return null;
+  const q=Math.max(min,Math.min(max,V.q==null?max:V.q));return {f,t,min,max,q,a:a0-q,b:b0+q,occ:s.sub==='occ'};}
+/* estado que se pinta en el mapa: con el movimiento ya aplicado, para verlo antes de confirmar */
+function previewS(V){const m=moveSt(V);if(!m)return V.s;const n=V.s.n.slice();n[m.f]=m.a;n[m.t]=m.b;return {...V.s,n};}
+const goLb=m=>m.occ?`➡️ Avanzar con ${m.q}`:`🚚 Mover ${m.q} y terminar`,goId=m=>m.occ?'occ:'+m.q:`fort:${m.f}:${m.t}:${m.q}`;
+function moveBox(V,m,ro){const M=mapOf(V.s);return `<div class="mvb" style="--pc:${V.colors[V.pi]}"><div><small>${esc(M.names[m.f])}</small><b class="mA">${m.a}</b><i>se quedan</i></div><span>➡️<b class="mQ">${m.q}</b></span><div><small>${esc(M.names[m.t])}</small><b class="mB">${m.b}</b><i>${m.occ?'entran':'tendrá'}</i></div></div>`+(ro?'':`${m.max>m.min?`<input type="range" class="rng" min="${m.min}" max="${m.max}" value="${m.q}" aria-label="Tropas que se mueven"><div class="stp">${[[m.min,'Mín'],[m.q-1,'−'],[m.q+1,'+'],[m.max,'Máx']].map(([n,l])=>`<button class="btn" data-act="gx" data-x="q" data-n="${Math.max(m.min,Math.min(m.max,n))}">${l}</button>`).join('')}</div>`:''}<button class="btn pri big mGo" data-act="gx" data-x="send" data-id="${goId(m)}">${goLb(m)}</button>`);}
+/* mientras se arrastra el deslizador solo cambian los números (redibujar el botón cortaría el gesto) */
+function liveMove(){const V=env(),m=V&&moveSt(V);if(!m)return false;const root=document.getElementById(PAD.on?'pctl':'right'),q=k=>root&&root.querySelector(k);if(!q('.mvb'))return false;q('.mA').textContent=m.a;q('.mB').textContent=m.b;q('.mQ').textContent=m.q;const g=q('.mGo');if(g){g.textContent=goLb(m);g.dataset.id=goId(m);}
+  if(PAD.on)GAME.padMap(V);else drawTV();return true;}
+let qT=0;
+document.addEventListener('input',e=>{if(!e.target.classList||!e.target.classList.contains('rng'))return;SEL.drag=true;SEL.q=+e.target.value;liveMove();if(PAD.on&&!qT)qT=setTimeout(()=>{qT=0;ROOM.emit('cmd',{a:'sel',f:SEL.f,t:SEL.t,q:SEL.q});},70);});
+document.addEventListener('change',e=>{if(!e.target.classList||!e.target.classList.contains('rng'))return;SEL.drag=false;SEL.q=+e.target.value;gsel();});
+function hlOf(V){if(SEL.pl!=null&&!(V.on&&V.sel.f>=0))return terrs(V.s,SEL.pl);const s=V.s;if(!V.on||V.busy)return [];if(s.sub==='atk')return SEL.f>=0?enemyNb(s,SEL.f):terrs(s,V.pi).filter(t=>s.n[t]>1&&enemyNb(s,t).length);if(s.sub==='fort')return SEL.f>=0?[...linked(s,SEL.f)]:terrs(s,V.pi).filter(t=>s.n[t]>1&&linked(s,t).size);return [];}
+/* territorios que se elevan: los que puede atacar el origen elegido (también en la tele cuando se elige desde el móvil) */
+function liftOf(V,f){const s=V.s;return V.phase==='play'&&!V.busy&&s.sub==='atk'&&f>=0&&s.own[f]===V.cur&&s.n[f]>1?enemyNb(s,f):[];}
 function tapT(t){const V=env();if(!V)return;const s=V.s,M=mapOf(s),nm=M.names[t],o=s.own[t],R=M.regs[M.reg[t]],info=`<b>${esc(nm)}</b> · ${esc(R.name)} (+${R.bonus}) · ${o<0?'neutral':esc(V.names[o])} · ${s.n[t]} tropa${s.n[t]===1?'':'s'}`;
   if(!V.on||V.busy){toast(info);return;}const mine=o===V.pi;
   if(s.sub==='ref'||s.sub==='ini'){if(!mine){toast(info+'<br>Solo puedes reforzar territorios tuyos');return;}if(!s.res){toast('Ya has colocado todas las tropas');return;}const k=Math.min(SEL.put||1e9,s.res,room(s,t));if(k<1){toast(`En el despliegue inicial caben ${INIMAX} tropas como mucho por territorio`);return;}gsend(`put:${t}:${k}`);return;}
@@ -21,7 +36,6 @@ function tapT(t){const V=env();if(!V)return;const s=V.s,M=mapOf(s),nm=M.names[t]
 const gb=(id,label,cls)=>`<button class="btn ${cls||''}" data-act="gx" data-x="send" data-id="${id}">${label}</button>`;
 const chip=(x,t,V,extra)=>{const s=V.s,o=s.own[t];return `<button class="tchip" data-act="gx" data-x="${x}" data-t="${t}" style="--pc:${o<0?NEU:V.colors[o]}"><i class="dot"></i><span>${esc(mapOf(s).names[t])}</span><b>${s.n[t]}</b>${extra||''}</button>`;};
 const pct=p=>p>.995?'99%':p<.005?'0%':Math.round(p*100)+'%';
-function stepper(min,max,v){return `<div class="stp"><button class="btn" data-act="gx" data-x="q" data-n="${min}">Mín</button><button class="btn" data-act="gx" data-x="q" data-n="${Math.max(min,v-1)}">−</button><b>${v}</b><button class="btn" data-act="gx" data-x="q" data-n="${Math.min(max,v+1)}">+</button><button class="btn" data-act="gx" data-x="q" data-n="${max}">Máx</button></div>`;}
 const STEPS=[['ref','Refuerzos'],['atk','Ataque'],['fort','Movimiento']];
 /* mandos del turno (tele y móvil) */
 function ctlHTML(V){const s=V.s,M=mapOf(s),pi=V.pi,k=V.cur+s.sub+s.tc[pi];if(SEL.key!==k){SEL.key=k;selClear();}
@@ -37,7 +51,7 @@ function ctlHTML(V){const s=V.s,M=mapOf(s),pi=V.pi,k=V.cur+s.sub+s.tc[pi];if(SEL
       const T=terrs(s,pi).filter(t=>enemyNb(s,t).length).sort((a,c)=>s.n[c]-s.n[a]);h+=`<div class="tchips">${T.slice(0,V.pad?lim:4).map(t=>chip('tap',t,V)).join('')}</div>`;}
     else if(!must)h+=s.sub==='ini'?gb('fin','✅ Listo','pri big'):gb('go','⚔️ A la batalla','pri big');
     if(s.undo.length)h+=gb('undo','↩ Deshacer última');return h;}
-  if(s.sub==='occ'){const {from,to,min,max}=s.occ,q=Math.max(min,Math.min(max,SEL.q==null?max:SEL.q));h+=`<div class="won">🏳️ ¡${esc(M.names[to])} es tuyo!</div><p class="sub">¿Cuántas tropas avanzan desde ${esc(M.names[from])}? Se quedan ${s.n[from]+min-q}.</p>${stepper(min,max,q)}${gb('occ:'+q,`➡️ Avanzar con ${q}`,'pri big')}`;return h;}
+  if(s.sub==='occ'){const m=moveSt(V);return h+`<div class="won">🏳️ ¡${esc(M.names[m.t])} es tuyo!</div><p class="sub">¿Cuántas tropas avanzan?</p>${moveBox(V,m)}`;}
   if(s.sub==='atk'){const f=SEL.f,t=SEL.t;if(s.rep)h+=`<div class="rep">${esc(s.rep)}</div>`;
     if(f<0){const T=terrs(s,pi).filter(t=>s.n[t]>1&&enemyNb(s,t).length).sort((a,b)=>s.n[b]-s.n[a]);h+=T.length?`<p class="sub">¿Desde dónde atacas? Toca el mapa o elige:</p><div class="tchips">${T.slice(0,lim).map(t=>chip('tap',t,V)).join('')}</div>`:'<p class="sub">Ningún territorio tuyo puede atacar: hacen falta 2 tropas y un enemigo al lado.</p>';}
     else if(t<0)h+=`<p class="sub">Desde <b>${esc(M.names[f])}</b> (${s.n[f]}). ¿A quién? (probabilidad de conquistar)</p><div class="tchips">${enemyNb(s,f).sort((a,b)=>s.n[a]-s.n[b]).map(u=>chip('tap',u,V,`<em>${pct(odds(s.n[f],s.n[u]))}</em>`)).join('')}</div><button class="btn" data-act="gx" data-x="clr">✖ Cambiar origen</button>`;
@@ -46,15 +60,18 @@ function ctlHTML(V){const s=V.s,M=mapOf(s),pi=V.pi,k=V.cur+s.sub+s.tc[pi];if(SEL
   if(s.sub==='fort'){const f=SEL.f,t=SEL.t;h+='<p class="sub">Un solo movimiento entre territorios tuyos conectados. Después acaba tu turno.</p>';
     if(f<0){const T=terrs(s,pi).filter(t=>s.n[t]>1&&linked(s,t).size).sort((a,b)=>(enemyNb(s,a).length?1:0)-(enemyNb(s,b).length?1:0)||s.n[b]-s.n[a]);h+=T.length?`<div class="tchips">${T.slice(0,lim-1).map(t=>chip('tap',t,V)).join('')}</div>`:'';}
     else if(t<0)h+=`<p class="sub">Desde <b>${esc(M.names[f])}</b>. ¿Hasta dónde?</p><div class="tchips">${[...linked(s,f)].sort((a,b)=>enemyNb(s,b).length-enemyNb(s,a).length).slice(0,lim-1).map(u=>chip('tap',u,V)).join('')}</div><button class="btn" data-act="gx" data-x="clr">✖ Cambiar origen</button>`;
-    else{const mx=s.n[f]-1,q=Math.max(1,Math.min(mx,SEL.q==null?mx:SEL.q));h+=`<div class="vs"><b>${esc(M.names[f])}<i>${s.n[f]}</i></b><span>➡️</span><b>${esc(M.names[t])}<i>${s.n[t]}</i></b></div>${stepper(1,mx,q)}${gb(`fort:${f}:${t}:${q}`,`🚚 Mover ${q} y terminar`,'pri big')}<button class="btn" data-act="gx" data-x="clr">✖ Elegir otro</button>`;}
+    else h+=`${moveBox(V,moveSt(V))}<button class="btn" data-act="gx" data-x="clr">✖ Elegir otro</button>`;
     return h+`<hr>${gb('fin','✅ Terminar turno',f<0?'pri':'')}${gb('back','⚔️ Volver a atacar')}`;}
   return h;}
 function regsHTML(V){const s=V.s,M=mapOf(s);return `<div class="regs">${M.regs.map((r,i)=>{const o=regOwner(s,i);return `<button data-act="gx" data-x="reg" data-n="${i}" class="${SEL.reg===i?'on':''}${o>=0?' full':''}" style="--pc:${o>=0?V.colors[o]:'transparent'}"><span>${esc(r.name)}</span><b>+${r.bonus}</b><em>${r.t.map(t=>s.own[t]).sort((a,b)=>a-b).map(p=>`<i style="background:${p<0?NEU:V.colors[p]}"></i>`).join('')}</em></button>`;}).join('')}</div>`;}
+/* panel lateral de la tele: territorios y cartas de cada jugador (de las cartas, solo cuántas) */
+function playersHTML(V){const s=V.s,P=V.names.length,two=P>5,mini=two||(P>3&&V.on&&!V.remote);return `<div class="plh">🗺️ territorios · 🃏 cartas</div><div class="${two?'pl2':''}">${ORD().map(i=>{const d=s.killer[i]!=null,c=s.cards[i].length;return `<button class="plr${i===V.cur?' cur':''}${d?' dead':''}${SEL.pl===i?' on':''}" data-act="gx" data-x="pl" data-n="${i}" style="--pc:${V.colors[i]}"><i class="dot"></i><b>${esc(V.names[i])}${isAI(i)?' <small>🤖</small>':phoneOf(i)?' <small>📱</small>':''}</b><span class="nt">${d?'💀':'<u>🗺️</u>'+terrs(s,i).length}</span><span class="nc">${d?'':'<u>🃏</u>'+c}</span>${mini||d?'':`<em>🪖 ${troops(s,i)} tropas · +${income(s,i)} por turno</em>`}</button>`;}).join('')}</div>`;}
+function remoteHTML(V){const s=V.s,M=mapOf(s),m=moveSt(V),x=V.sel;let h='';if(V.busy)h='⚔️ En batalla…';else if(s.sub==='ref'||s.sub==='ini')h=`🪖 Colocando tropas: quedan <b>${s.res}</b>`;else if(m)return moveBox(V,m,true);else if(s.sub==='atk')h=x.f>=0&&x.t>=0&&s.own[x.t]!==V.pi?`<div class="vs"><b>${esc(M.names[x.f])}<i>${s.n[x.f]}</i></b><span>⚔️</span><b>${esc(M.names[x.t])}<i>${s.n[x.t]}</i></b></div>`:'⚔️ Eligiendo ataque…';else h='🚚 Moviendo tropas…';return `<div class="rmt">${h}</div>`;}
 function goalText(s){return (s.goal==='mision'?'🎯 Misión secreta':s.goal==='dom'?`🎯 Dominar ${domGoal(s)} territorios`:'🎯 Conquista total')+(s.lim?` · Ronda ${Math.min(s.lim,Math.max(...s.tc)+(s.ended?0:1))} de ${s.lim}`:'');}
 function secretHTML(V){const s=V.s,m=V.me.mis,N=mapOf(s).N;let h='';if(m){const [a,b]=V.me.prog;h+=`<div class="mis"><small>🎯 Tu misión secreta</small><b>${esc(misText(s,m,V.names))}</b>${m.k==='kill'?'':`<div class="pbar"><i style="width:${Math.min(100,100*a/b)}%"></i><span>${a} de ${b}</span></div>`}</div>`;}
   const H=V.me.cards||[];h+=`<div class="hand"><small>🃏 Tus cartas (${H.length})</small><div>${H.map(c=>`<span class="card">${c>=N?WILD:SYM[cSym(c,N)]}<em>${c>=N?'Comodín':esc(mapOf(s).names[c])}</em></span>`).join('')||'<em class="sub">Ganas una al acabar un turno en el que conquistas algo.</em>'}</div></div>`;return h;}
-function drawTV(){if(!G)return;const h=document.getElementById('boardc');if(!TVV||!h.contains(TVV.box)){h.innerHTML='<div class="tvm"></div><div class="pz"><button class="ib" data-act="gx" data-x="zoom" data-n="1" title="Ampliar">➕</button><button class="ib" data-act="gx" data-x="zoom" data-n="-1" title="Alejar">➖</button><button class="ib" data-act="gx" data-x="zoom" data-n="0" title="Ver todo">🌍</button></div>';TVV=mapView(h.firstChild,{bq:2.4,tag:g=>{SEL.reg=SEL.reg===g?null:g;PAD.on?GAME.padUpdate():render();},zb:1/Math.max(1,1280/innerWidth)*.9,q:Math.min(2,Math.max(1,innerWidth/1280*(window.devicePixelRatio||1))),tap:t=>{sndUnlock();tapT(t);}});TVV.box=h.firstChild;}
-  const V=env(),r=!isAI(G.current)&&(SEL.f>=0||!UI.sel)&&!UI.busy?SEL:(UI.sel||SEL);TVV.set(G.s,V.colors,{hl:hlOf(V),from:r.f,to:r.t,reg:SEL.reg});
+function drawTV(){if(!G)return;const h=document.getElementById('boardc');if(!TVV||!h.contains(TVV.box)){h.innerHTML='<div class="tvm"></div><div class="pz"><button class="ib" data-act="gx" data-x="zoom" data-n="1" title="Ampliar">➕</button><button class="ib" data-act="gx" data-x="zoom" data-n="-1" title="Alejar">➖</button><button class="ib" data-act="gx" data-x="zoom" data-n="0" title="Ver todo">🌍</button></div>';TVV=mapView(h.firstChild,{bq:2.4,zb:1/Math.max(1,1280/innerWidth)*.9,q:Math.min(2,Math.max(1,innerWidth/1280*(window.devicePixelRatio||1))),tap:t=>{sndUnlock();tapT(t);}});TVV.box=h.firstChild;}
+  const V=env(),r=!isAI(G.current)&&(SEL.f>=0||!UI.sel)&&!UI.busy?SEL:(UI.sel||SEL);const lf=isAI(G.current)?[]:liftOf(V,r.f),m=moveSt(V);TVV.set(previewS(V),V.colors,m?{from:m.f,to:m.t,mv:true,reg:SEL.reg}:{hl:lf.length?[]:hlOf(V),lift:lf,from:r.f,to:r.t,reg:SEL.reg});
   // pantalla vertical: empezar llenando el alto, sobre tus territorios
   if(TVV.v0!==G.id){TVV.v0=G.id;const b=TVV.box,w=b.clientWidth,h=b.clientHeight;if(w&&h/MH>w/MW*1.4){const T=terrs(G.s,G.current),M=TVV.M;TVV.look(T.reduce((a,t)=>a+M.cen[t][0],0)/T.length,MH/2,h/MH);}else TVV.zoom(0);}}
 
@@ -70,10 +87,12 @@ const GAME={
   rules:[
     '<b>Objetivo:</b> cumple tu misión secreta (solo la ves en tu móvil), domina el 60% del mapa (70% si sois 2) o conquístalo entero, según el menú. Si hay rondas máximas, al acabarlas gana quien tenga más territorios.',
     '<b>Color:</b> en el orden que salga de los dados, cada jugador elige su color entre los que quedan. Los bots eligen solos.',
-    '<b>El mapa:</b> la línea fina separa países y la negra gruesa separa territorios, donde van las fichas. Cada continente tiene un cartel con las tropas extra que da: tócalo para ver qué territorios abarca. Cuando alguien lo conquista entero, su contorno y su cartel se vuelven dorados. Amplía con la rueda, los dedos o ➕ para ver los nombres de los países.',
+    '<b>El mapa:</b> la línea fina separa países y la negra gruesa separa territorios, donde van las fichas. Cuando alguien conquista un continente entero, su contorno se vuelve dorado. Amplía con la rueda, los dedos o ➕ para ver los nombres de los países.',
+    '<b>Los paneles:</b> a la derecha, los territorios y cartas de cada jugador (toca uno para ver sus territorios). Debajo, los continentes con las tropas extra que da cada uno (toca uno para ver qué abarca).',
     '<b>1. Refuerzos:</b> recibes un tercio de tus territorios en tropas (mínimo 3) más la prima de cada región que controles entera. En el primer turno, quien sale más tarde recibe hasta 4 tropas extra para compensar.',
     '<b>Tropas iniciales:</b> si las coloca cada uno, caben 6 como mucho por territorio.',
     '<b>2. Ataque:</b> desde un territorio con 2 tropas o más a uno vecino o unido por línea de puntos. El atacante tira hasta 3 dados y el defensor hasta 2 (siempre los máximos). Se comparan de mayor a menor: el más bajo pierde 1 tropa y en empate gana el defensor. Puedes atacar las veces que quieras.',
+    '<b>A quién puedes atacar:</b> al elegir el territorio de origen, los que puedes atacar desde él se elevan sobre el mapa.',
     '<b>A fondo o una tirada:</b> «A fondo» sigue tirando hasta conquistar o quedarte sin tropas para atacar. Antes ves la probabilidad exacta de conquistar.',
     '<b>Bombardeo 💥:</b> es lo mismo que «A fondo», con las mismas tiradas y probabilidades, pero sin ver los dados: el resultado sale al instante. Si estás viendo los dados, «Saltar» termina la batalla en el acto.',
     '<b>Conquista:</b> si el defensor se queda sin tropas, el territorio es tuyo y decides cuántas avanzan. Siempre queda 1 atrás.',
@@ -86,7 +105,7 @@ const GAME={
   setup(G){selClear();SEL.reg=null;UI.sel=null;G.s=newState(G.players.length,{mapa:opt('mapa'),obj:opt('obj'),rondas:opt('rondas'),reparto:opt('reparto'),cartas:opt('cartas')});},
   dead(G,i){return !alive(G.s,i);},
   botDelay(){return [1000,550,200,320][+opt('ritmo')||0];},
-  onTurnStart(G,pi){const s=G.s;selClear();UI.sel=null;SEL.peek=false;s.won=false;s.ended=false;s.occ=null;s.undo=[];s.force=false;s.rep='';
+  onTurnStart(G,pi){const s=G.s;selClear();SEL.pl=null;SEL.here=false;UI.pq=null;UI.sel=null;SEL.peek=false;s.won=false;s.ended=false;s.occ=null;s.undo=[];s.force=false;s.rep='';
     if(s.ini[pi]>0){s.sub='ini';s.res=s.ini[pi];s.inc='';return;}
     s.sub='ref';const x=s.tc[pi]===0?Math.min(4,ORD().indexOf(pi)):0,R=regsOf(s,pi),b=R.reduce((a,r)=>a+mapOf(s).regs[r].bonus,0),base=Math.max(3,Math.floor(terrs(s,pi).length/3));s.res=base+b+x;
     s.inc=`${base} por territorios${b?` + ${b} por regiones`:''}${x?` + ${x} por salir ${ORD().indexOf(pi)+1}º`:''}`;log(`🪖 ${G.players[pi].name} recibe ${s.res} tropas (${s.inc})`);},
@@ -132,30 +151,34 @@ const GAME={
         const step=()=>{if(fin||G!==me)return;const r=pend=rolls[i++];battleRoll(r,dur,s.n[f]-r.la,s.n[t]-r.ld);wait(()=>{if(fin||G!==me)return;s.n[f]-=r.la;s.n[t]-=r.ld;pend=null;drawTV();wait(i<rolls.length?step:last,i<rolls.length?gap:bot?Math.max(200,base*.9):650);},dur);};wait(step,bot?150:250);return;}
     }done();},
   tvRender(){drawTV();},
-  tvSide(G,pi){const V=env(),s=G.s;let h='';if(isAI(pi))h=`<div class="rwait sm">🤖 Juega <b style="color:${G.players[pi].color}">${esc(G.players[pi].name)}</b></div>`;
-    else{h=`<h3 style="color:${G.players[pi].color}">${esc(G.players[pi].name)}</h3>${V.phone?'<p class="sub">📱 Juega desde su móvil (o aquí)</p>':''}${SEL.peek&&!V.phone?secretHTML(V):''}<div class="ctl">${ctlHTML(V)}</div>`;
-      if(!V.phone&&s.sub!=='ini')h+=`<button class="btn sm" data-act="gx" data-x="peek">${SEL.peek?'🙈 Ocultar':'👁️ Ver mi misión y cartas'}</button>`;}
-    return h+`<div class="goal">${goalText(s)}</div>${regsHTML(V)}`;},
-  tvIdle(G){return `<div class="goal">${goalText(G.s)}</div>`;},
+  tvSide(G,pi){const V=env(),s=G.s;let h=playersHTML(V)+`<div class="goal">${goalText(s)}</div>`;if(isAI(pi))h+=`<div class="rwait sm">🤖 Juega <b style="color:${G.players[pi].color}">${esc(G.players[pi].name)}</b></div>`;
+    else if(V.remote)h+=`<div class="rwait sm">📱 Juega <b style="color:${G.players[pi].color}">${esc(G.players[pi].name)}</b></div>${remoteHTML(V)}<button class="btn sm" data-act="gx" data-x="here">Jugar aquí, sin el móvil</button>`;
+    else{h+=`${SEL.peek?secretHTML(V):''}<div class="ctl">${ctlHTML(V)}</div>`;if(s.sub!=='ini')h+=`<button class="btn sm" data-act="gx" data-x="peek">${SEL.peek?'🙈 Ocultar':'👁️ Ver mi misión y cartas'}</button>`;}
+    return h;},
+  tvLeft(G){return regsHTML(env());},
   ui(d){const V=env();if(!V)return;const x=d.x;
     if(x==='send'){gsend(d.id);if(/^(occ|fort)/.test(d.id))selClear();return;}
     if(x==='tap'){tapT(+d.t);return;}
     if(x==='skip'){if(PAD.on)ROOM.emit('cmd',{a:'sel',skip:1});else UI.skip&&UI.skip();return;}
-    if(x==='q')SEL.q=+d.n;else if(x==='put')SEL.put=+d.n;else if(x==='clr'){if(SEL.t>=0)SEL.t=-1;else selClear();SEL.q=null;}
+    if(x==='q'){SEL.q=+d.n;gsel();return;}
+    if(x==='pl'){SEL.pl=SEL.pl===+d.n?null:+d.n;SEL.reg=null;render();return;}if(x==='here'){SEL.here=true;selClear();render();return;}
+    if(x==='reg')SEL.pl=null;
+    if(x==='put')SEL.put=+d.n;else if(x==='clr'){if(SEL.t>=0)SEL.t=-1;else selClear();SEL.q=null;}
     else if(x==='reg')SEL.reg=SEL.reg===+d.n?null:+d.n;else if(x==='peek')SEL.peek=!SEL.peek;else if(x==='zoom'){const Z=PAD.on?PMV:TVV;Z&&Z.zoom(+d.n);return;}
     if(x==='clr')gsel();else if(PAD.on)GAME.padUpdate();else render();},
-  onCmd(seat,data){if(data.skip){if(G.phase==='play'&&seat===G.current&&UI.skip)UI.skip();return;}if(data.a==='sel'&&G.phase==='play'&&seat===G.current&&!UI.busy){const N=mapOf(G.s).N,ok=v=>Number.isInteger(v)&&v>=-1&&v<N?v:-1;UI.sel={f:ok(data.f),t:ok(data.t)};selClear();drawTV();}},
+  onCmd(seat,data){if(data.skip){if(G.phase==='play'&&seat===G.current&&UI.skip)UI.skip();return;}if(data.a==='sel'&&G.phase==='play'&&seat===G.current&&!UI.busy){const N=mapOf(G.s).N,ok=v=>Number.isInteger(v)&&v>=-1&&v<N?v:-1;UI.sel={f:ok(data.f),t:ok(data.t)};UI.pq={k:G.turnN+G.s.sub,q:Number.isInteger(data.q)?data.q:null};SEL.here=false;selClear();if(!(G.s.sub==='occ'||G.s.sub==='fort')||!liveMove())render();}},
   publicOf(G){const s=G.s;return {map:s.map,P:s.P,own:s.own,n:s.n,sub:s.sub,res:s.res,inc:s.inc,rep:s.rep||'',skip:!!UI.skip,occ:s.occ,undo:s.undo.length?[1]:[],nc:s.cards.map(c=>c.length),tradeN:s.tradeN,fix:s.fix,goal:s.goal,lim:s.lim,tc:s.tc,ended:s.ended,killer:s.killer};},
   privateOf(G,pi){const s=G.s,m=misNow(s,pi);return {cards:s.cards[pi].slice(),mis:m,prog:m?misProg(s,pi,m):null};},
   /* móvil: mapa propio con zoom, mandos, misión y cartas */
   padMount(el){el.innerHTML='<div class="pmw"><div class="pm"></div><div class="pz"><button class="ib" data-act="gx" data-x="zoom" data-n="1">➕</button><button class="ib" data-act="gx" data-x="zoom" data-n="-1">➖</button><button class="ib" data-act="gx" data-x="zoom" data-n="0">🌍</button></div></div><div class="pbox ctl" id="pctl"></div><div class="pbox" id="psec"></div><div class="pbox" id="ptab"></div>';PMV=padMap(el.querySelector('.pm'));},
+  padMap(V){const s=V.s,m=moveSt(V),lf=V.on?liftOf(V,SEL.f):[];PMV.set(previewS(V),V.colors,m?{from:m.f,to:m.t,mv:true,reg:SEL.reg}:{lift:lf,hl:lf.length?[]:hlOf(V),from:V.on?SEL.f:-1,to:V.on?SEL.t:-1,reg:SEL.reg},V.pi);},
   padUpdate(){const V=env();if(!V||!PMV)return;const s=V.s,c=document.getElementById('pctl'),put=(e,h)=>{if(e.__h!==h){e.__h=h;e.innerHTML=h;}};const dead=s.killer[V.pi]!=null;
-    put(c,V.phase!=='play'?'':dead?'<p>💀 Te han eliminado. Puedes seguir mirando el mapa.</p>':V.on?ctlHTML(V):`<p class="sub">Juega <b style="color:${V.colors[V.cur]}">${esc(V.names[V.cur])}</b>. Toca un territorio para ver sus datos.</p>`);c.style.display=c.innerHTML?'':'none';
-    PMV.set(s,V.colors,{hl:hlOf(V),from:V.on?SEL.f:-1,to:V.on?SEL.t:-1,reg:SEL.reg},V.pi);
+    if(!(SEL.drag&&V.on&&moveSt(V)))put(c,V.phase!=='play'?'':dead?'<p>💀 Te han eliminado. Puedes seguir mirando el mapa.</p>':V.on?ctlHTML(V):`<p class="sub">Juega <b style="color:${V.colors[V.cur]}">${esc(V.names[V.cur])}</b>. Toca un territorio para ver sus datos.</p>`);c.style.display=c.innerHTML?'':'none';
+    GAME.padMap(V);
     put(document.getElementById('psec'),dead?goalText(s):(s.goal==='mision'?'':`<div class="goal">${goalText(s)}</div>`)+secretHTML(V));
     put(document.getElementById('ptab'),`<div class="ptb">${V.names.map((n,i)=>`<div class="${s.killer[i]!=null?'out':''}" style="--pc:${V.colors[i]}"><i class="dot"></i><b>${esc(n)}</b>${s.killer[i]!=null?'<span>💀</span>':`<span>🗺️ ${terrs(s,i).length}</span><span>🪖 ${troops(s,i)}</span><span>🃏 ${s.nc[i]}</span><span>+${income(s,i)}</span>`}</div>`).join('')}</div><small class="sub">Regiones y primas (toca una para verla en el mapa)</small>${regsHTML(V)}`);},
   credits:'Países, provincias y costas: Natural Earth 1:50m (dominio público), en proyección de Mercator. Los territorios son agrupaciones hechas para el juego, no una postura sobre fronteras en disputa. Relieve ilustrativo y arte propios. Códigos QR: Kazuhiko Arase (licencia MIT).'
 };
 /* mapa del móvil: empieza ampliado sobre lo tuyo */
-function padMap(box){const V=mapView(box,{q:1.15,snap:26,zb:.95,tag:g=>{SEL.reg=SEL.reg===g?null:g;PAD.on?GAME.padUpdate():render();},tap:tapT}),base=V.set;let first=null;
+function padMap(box){const V=mapView(box,{q:1.15,snap:26,zb:.95,tap:tapT}),base=V.set;let first=null;
   V.set=(s,c,o,pi)=>{base(s,c,o);if(first!==s.map&&box.clientWidth){first=s.map;const T=terrs(s,pi),M=V.M;let cx=MW/2,cy=MH/2;if(T.length){cx=T.reduce((a,t)=>a+M.cen[t][0],0)/T.length;cy=T.reduce((a,t)=>a+M.cen[t][1],0)/T.length;}V.look(cx,cy,(box.clientHeight/MH||.5)*1.6);}};return V;}
