@@ -24,6 +24,7 @@ cd tests && npm install
 node sim.js        # reglas delicadas y partidas completas con bots
 node moviles.mjs   # tele + 2 móviles con servidor local (URL=... para probar en directo)
 node sinred.mjs    # copia sin conexión
+node zoom.mjs     # capturas del zoom y de la elección de color
 node capturas.mjs  # imágenes para revisar
 ```
 Publicar: **Settings → Pages**, rama `main`, carpeta `/docs`.

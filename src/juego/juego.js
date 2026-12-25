@@ -53,8 +53,10 @@ function regsHTML(V){const s=V.s,M=mapOf(s);return `<div class="regs">${M.regs.m
 function goalText(s){return (s.goal==='mision'?'🎯 Misión secreta':s.goal==='dom'?`🎯 Dominar ${domGoal(s)} territorios`:'🎯 Conquista total')+(s.lim?` · Ronda ${Math.min(s.lim,Math.max(...s.tc)+(s.ended?0:1))} de ${s.lim}`:'');}
 function secretHTML(V){const s=V.s,m=V.me.mis,N=mapOf(s).N;let h='';if(m){const [a,b]=V.me.prog;h+=`<div class="mis"><small>🎯 Tu misión secreta</small><b>${esc(misText(s,m,V.names))}</b>${m.k==='kill'?'':`<div class="pbar"><i style="width:${Math.min(100,100*a/b)}%"></i><span>${a} de ${b}</span></div>`}</div>`;}
   const H=V.me.cards||[];h+=`<div class="hand"><small>🃏 Tus cartas (${H.length})</small><div>${H.map(c=>`<span class="card">${c>=N?WILD:SYM[cSym(c,N)]}<em>${c>=N?'Comodín':esc(mapOf(s).names[c])}</em></span>`).join('')||'<em class="sub">Ganas una al acabar un turno en el que conquistas algo.</em>'}</div></div>`;return h;}
-function drawTV(){if(!G)return;const h=document.getElementById('boardc');if(!TVV||!h.contains(TVV.box)){h.innerHTML='<div class="tvm"></div>';TVV=mapView(h.firstChild,{q:Math.min(2,Math.max(1,innerWidth/1280*(window.devicePixelRatio||1))),tap:t=>{sndUnlock();tapT(t);}});TVV.box=h.firstChild;}
-  const V=env(),r=!isAI(G.current)&&(SEL.f>=0||!UI.sel)&&!UI.busy?SEL:(UI.sel||SEL);TVV.set(G.s,V.colors,{hl:hlOf(V),from:r.f,to:r.t,reg:SEL.reg});}
+function drawTV(){if(!G)return;const h=document.getElementById('boardc');if(!TVV||!h.contains(TVV.box)){h.innerHTML='<div class="tvm"></div><div class="pz"><button class="ib" data-act="gx" data-x="zoom" data-n="1" title="Ampliar">➕</button><button class="ib" data-act="gx" data-x="zoom" data-n="-1" title="Alejar">➖</button><button class="ib" data-act="gx" data-x="zoom" data-n="0" title="Ver todo">🌍</button></div>';TVV=mapView(h.firstChild,{zb:1/Math.max(1,1280/innerWidth)*.9,q:Math.min(2,Math.max(1,innerWidth/1280*(window.devicePixelRatio||1))),tap:t=>{sndUnlock();tapT(t);}});TVV.box=h.firstChild;}
+  const V=env(),r=!isAI(G.current)&&(SEL.f>=0||!UI.sel)&&!UI.busy?SEL:(UI.sel||SEL);TVV.set(G.s,V.colors,{hl:hlOf(V),from:r.f,to:r.t,reg:SEL.reg});
+  // pantalla vertical: empezar llenando el alto, sobre tus territorios
+  if(TVV.v0!==G.id){TVV.v0=G.id;const b=TVV.box,w=b.clientWidth,h=b.clientHeight;if(w&&h/MH>w/MW*1.4){const T=terrs(G.s,G.current),M=TVV.M;TVV.look(T.reduce((a,t)=>a+M.cen[t][0],0)/T.length,MH/2,h/MH);}else TVV.zoom(0);}}
 
 const GAME={
   id:'fronteras',title:'FRONTERAS',sub:'Refuerza, ataca y conquista el mapa. Tu misión, solo en tu móvil.',minP:2,maxP:8,
@@ -67,6 +69,8 @@ const GAME={
     {id:'ritmo',label:'🤖 Ritmo de los bots',vals:[[0,'normal'],[1,'rápido'],[2,'muy rápido'],[3,'al instante, sin dados']],def:1}],
   rules:[
     '<b>Objetivo:</b> cumple tu misión secreta (solo la ves en tu móvil), domina el 60% del mapa (70% si sois 2) o conquístalo entero, según el menú. Si hay rondas máximas, al acabarlas gana quien tenga más territorios.',
+    '<b>Color:</b> en el orden que salga de los dados, cada jugador elige su color entre los que quedan. Los bots eligen solos.',
+    '<b>El mapa:</b> la línea fina separa países, la negra gruesa separa territorios (donde van las fichas) y la dorada rodea cada región, con su nombre y las tropas extra que da. Amplía con la rueda, los dedos o ➕ para ver los nombres de los países.',
     '<b>1. Refuerzos:</b> recibes un tercio de tus territorios en tropas (mínimo 3) más la prima de cada región que controles entera. En el primer turno, quien sale más tarde recibe hasta 4 tropas extra para compensar.',
     '<b>Tropas iniciales:</b> si las coloca cada uno, caben 6 como mucho por territorio.',
     '<b>2. Ataque:</b> desde un territorio con 2 tropas o más a uno vecino o unido por línea de puntos. El atacante tira hasta 3 dados y el defensor hasta 2 (siempre los máximos). Se comparan de mayor a menor: el más bajo pierde 1 tropa y en empate gana el defensor. Puedes atacar las veces que quieras.',
@@ -78,6 +82,7 @@ const GAME={
     '<b>Eliminar a alguien:</b> te quedas con sus cartas. Si juntas 5 o más, las canjeas en el momento.',
     '<b>Misión de eliminar:</b> tienes que quitarle tú el último territorio. Si cae a manos de otro, tu misión pasa a ser controlar cierto número de territorios.',
     '<b>Partida de 2:</b> un tercio del mapa empieza en manos neutrales: se defienden, pero no atacan.'],
+  pickColors:true,
   setup(G){selClear();SEL.reg=null;UI.sel=null;G.s=newState(G.players.length,{mapa:opt('mapa'),obj:opt('obj'),rondas:opt('rondas'),reparto:opt('reparto'),cartas:opt('cartas')});},
   dead(G,i){return !alive(G.s,i);},
   botDelay(){return [1000,550,200,320][+opt('ritmo')||0];},
@@ -137,7 +142,7 @@ const GAME={
     if(x==='tap'){tapT(+d.t);return;}
     if(x==='skip'){if(PAD.on)ROOM.emit('cmd',{a:'sel',skip:1});else UI.skip&&UI.skip();return;}
     if(x==='q')SEL.q=+d.n;else if(x==='put')SEL.put=+d.n;else if(x==='clr'){if(SEL.t>=0)SEL.t=-1;else selClear();SEL.q=null;}
-    else if(x==='reg')SEL.reg=SEL.reg===+d.n?null:+d.n;else if(x==='peek')SEL.peek=!SEL.peek;else if(x==='zoom'){PMV&&PMV.zoom(+d.n);return;}
+    else if(x==='reg')SEL.reg=SEL.reg===+d.n?null:+d.n;else if(x==='peek')SEL.peek=!SEL.peek;else if(x==='zoom'){const Z=PAD.on?PMV:TVV;Z&&Z.zoom(+d.n);return;}
     if(x==='clr')gsel();else if(PAD.on)GAME.padUpdate();else render();},
   onCmd(seat,data){if(data.skip){if(G.phase==='play'&&seat===G.current&&UI.skip)UI.skip();return;}if(data.a==='sel'&&G.phase==='play'&&seat===G.current&&!UI.busy){const N=mapOf(G.s).N,ok=v=>Number.isInteger(v)&&v>=-1&&v<N?v:-1;UI.sel={f:ok(data.f),t:ok(data.t)};selClear();drawTV();}},
   publicOf(G){const s=G.s;return {map:s.map,P:s.P,own:s.own,n:s.n,sub:s.sub,res:s.res,inc:s.inc,rep:s.rep||'',skip:!!UI.skip,occ:s.occ,undo:s.undo.length?[1]:[],nc:s.cards.map(c=>c.length),tradeN:s.tradeN,fix:s.fix,goal:s.goal,lim:s.lim,tc:s.tc,ended:s.ended,killer:s.killer};},
@@ -151,17 +156,6 @@ const GAME={
     put(document.getElementById('ptab'),`<div class="ptb">${V.names.map((n,i)=>`<div class="${s.killer[i]!=null?'out':''}" style="--pc:${V.colors[i]}"><i class="dot"></i><b>${esc(n)}</b>${s.killer[i]!=null?'<span>💀</span>':`<span>🗺️ ${terrs(s,i).length}</span><span>🪖 ${troops(s,i)}</span><span>🃏 ${s.nc[i]}</span><span>+${income(s,i)}</span>`}</div>`).join('')}</div><small class="sub">Regiones y primas (toca una para verla en el mapa)</small>${regsHTML(V)}`);},
   credits:'Países, provincias y costas: Natural Earth 1:50m (dominio público), en proyección de Mercator. Los territorios son agrupaciones hechas para el juego, no una postura sobre fronteras en disputa. Relieve ilustrativo y arte propios. Códigos QR: Kazuhiko Arase (licencia MIT).'
 };
-/* mapa del móvil: arrastrar, pellizcar y tocar */
-function padMap(box){const V=mapView(box,{q:1.15,snap:26});let z=0,x=0,y=0,first=null;const base=V.set,fit=()=>box.clientHeight/MH||.5;
-  const ap=()=>{const w=box.clientWidth,h=box.clientHeight,mz=Math.min(w/MW,h/MH);z=Math.max(mz,Math.min(3.2,z));const W=MW*z,H=MH*z;x=W<w?(w-W)/2:Math.max(w-W,Math.min(0,x));y=H<h?(h-H)/2:Math.max(h-H,Math.min(0,y));const m=box.querySelector('.mv');if(m){m.style.width=W+'px';m.style.height=H+'px';m.style.transform=`translate(${x}px,${y}px)`;}};
-  const at=(nz,cx,cy)=>{const k=Math.max(.2,Math.min(3.2,nz))/z;x=cx-(cx-x)*k;y=cy-(cy-y)*k;z*=k;ap();};
-  V.zoom=n=>{if(!n){z=.01;x=y=0;ap();}else at(z*(n>0?1.4:1/1.4),box.clientWidth/2,box.clientHeight/2);};
-  V.set=(s,c,o,pi)=>{const nu=V.id!==s.map;base(s,c,o);if(nu||(first!==s.map&&box.clientWidth)){first=box.clientWidth?s.map:null;z=fit()*1.6;const T=terrs(s,pi),M=V.M;let cx=MW/2,cy=MH/2;if(T.length){cx=T.reduce((a,t)=>a+M.cen[t][0],0)/T.length;cy=T.reduce((a,t)=>a+M.cen[t][1],0)/T.length;}x=box.clientWidth/2-cx*z;y=box.clientHeight/2-cy*z;ap();}};
-  /* llevar a la vista el territorio elegido si está fuera o pegado al borde */
-  V.show=t=>{if(!V.M||t<0)return;const c=V.M.cen[t],w=box.clientWidth,h=box.clientHeight,X=x+c[0]*z,Y=y+c[1]*z;if(X>34&&X<w-64&&Y>30&&Y<h-34)return;const m=box.querySelector('.mv');m.style.transition='transform .3s';x=w/2-c[0]*z;y=h/2-c[1]*z;ap();setTimeout(()=>m.style.transition='',320);};
-  const P=new Map();let mv=0,t0=0,pd=0;
-  box.addEventListener('pointerdown',e=>{P.set(e.pointerId,[e.clientX,e.clientY]);try{box.setPointerCapture(e.pointerId);}catch(x){}if(P.size===1){mv=0;t0=Date.now();}else mv=99;pd=0;});
-  box.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];P.set(e.pointerId,[e.clientX,e.clientY]);
-    if(P.size===1){mv+=Math.abs(dx)+Math.abs(dy);if(mv>9){x+=dx;y+=dy;ap();}}else if(P.size===2){const [a,b]=[...P.values()],d=hy(a[0]-b[0],a[1]-b[1]),r=box.getBoundingClientRect();x+=dx/2;y+=dy/2;if(pd)at(z*d/pd,(a[0]+b[0])/2-r.left,(a[1]+b[1])/2-r.top);pd=d;}});
-  const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);pd=0;if(e.type==='pointerup'&&!P.size&&mv<=9&&Date.now()-t0<600){const t=V.pick(e.clientX,e.clientY);if(t>=0)tapT(t);}};box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
-  addEventListener('resize',ap);return V;}
+/* mapa del móvil: empieza ampliado sobre lo tuyo */
+function padMap(box){const V=mapView(box,{q:1.15,snap:26,zb:.95,tap:tapT}),base=V.set;let first=null;
+  V.set=(s,c,o,pi)=>{base(s,c,o);if(first!==s.map&&box.clientWidth){first=s.map;const T=terrs(s,pi),M=V.M;let cx=MW/2,cy=MH/2;if(T.length){cx=T.reduce((a,t)=>a+M.cen[t][0],0)/T.length;cy=T.reduce((a,t)=>a+M.cen[t][1],0)/T.length;}V.look(cx,cy,(box.clientHeight/MH||.5)*1.6);}};return V;}

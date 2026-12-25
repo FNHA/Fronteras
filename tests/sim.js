@@ -13,7 +13,7 @@ async function partida(n,opts,lvls){const {w,errs}=abrir(),d=w.document;const cl
   // se avanza en bucle directo, sin esperar al reloj
   while(G.phase==='order'&&Date.now()-t0<8000)await sleep(3);
   while(G.phase==='play'&&pasos<60000&&!errs.length){w.eval(`(()=>{for(let i=0;i<40&&G.phase==='play';i++){const id=GAME.ai(G,G.current,G.players[G.current].ai);if(!GAME.can(G,G.current,id))throw new Error('jugada ilegal del bot '+id+' '+G.s.sub);doAct(G.current,id);}})()`);pasos+=40;errs.push(...legal(w,G));}
-  const s=G.s,r={n,...opts,fase:G.phase,gana:G.winner,nivel:G.winner>=0?G.players[G.winner].ai:0,rondas:Math.max(...s.tc),mis:s.mis&&G.winner>=0?s.mis[G.winner].k:'',caidos:s.out.length,puesto:G.order&&G.order.indexOf(G.winner),errs};
+  if(new Set(G.players.map(p=>p.color)).size!==n)errs.push('colores repetidos');const s=G.s,r={n,...opts,fase:G.phase,gana:G.winner,nivel:G.winner>=0?G.players[G.winner].ai:0,rondas:Math.max(...s.tc),mis:s.mis&&G.winner>=0?s.mis[G.winner].k:'',caidos:s.out.length,puesto:G.order&&G.order.indexOf(G.winner),errs};
   if(G.phase==='over')w.eval('UI.modal="over";overHTML()');w.close();return r;}
 (async()=>{const {w}=abrir();await sleep(10);let mal=0;const ck=(q,b)=>{console.log(b?'✔':'✘',q);if(!b)mal++;};
   // --- reglas delicadas ---

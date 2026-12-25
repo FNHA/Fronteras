@@ -20,7 +20,7 @@ function readMenu(){const m=UI.menu;for(let i=0;i<m.n;i++){const a=document.getE
   (GAME.options||[]).forEach(o=>{const e=document.getElementById('op_'+o.id);if(e)m.opts[o.id]=isNaN(+e.value)?e.value:+e.value;});const t=document.getElementById('op_tlim');if(t)m.tlim=+t.value;menuSave();}
 function hasSave(){try{const s=JSON.parse(localStorage.getItem(KEY())||'null');return s&&s.phase&&s.phase!=='over'?s:null;}catch(e){return null;}}
 function menuHTML(){const m=UI.menu;const taken=takenSeats();
-  const rows=Array.from({length:m.n},(_,i)=>`<div class="prow"><i class="dot" style="--pc:${COLORS[i]}"></i><input id="nm${i}" value="${esc(m.names[i])}" maxlength="18">${taken.includes(i)?'<span class="ptag">📱</span>':''}<select id="ai${i}">${AIL.map(([v,l])=>`<option value="${v}"${+v===m.ai[i]?' selected':''}>${l}</option>`).join('')}</select></div>`).join('');
+  const rows=Array.from({length:m.n},(_,i)=>`<div class="prow"><i class="dot" style="--pc:${GAME.pickColors?NOCOL:COLORS[i]}"></i><input id="nm${i}" value="${esc(m.names[i])}" maxlength="18">${taken.includes(i)?'<span class="ptag">📱</span>':''}<select id="ai${i}">${AIL.map(([v,l])=>`<option value="${v}"${+v===m.ai[i]?' selected':''}>${l}</option>`).join('')}</select></div>`).join('');
   const ops=(GAME.options||[]).map(o=>`<label class="mopt"><span>${o.label}</span><select id="op_${o.id}">${o.vals.map(([v,l])=>`<option value="${v}"${String(v)===String(m.opts[o.id])?' selected':''}>${l}</option>`).join('')}</select></label>`).join('')
     +`<label class="mopt"><span>⏳ Límite de turno</span><select id="op_tlim">${[[0,'sin límite'],[60,'60 segundos'],[90,'90 segundos'],[120,'2 minutos']].map(([v,l])=>`<option value="${v}"${v===m.tlim?' selected':''}>${l}</option>`).join('')}</select></label>`;
   const nb=[];for(let n=GAME.minP;n<=GAME.maxP;n++)nb.push(`<button class="chip${n===m.n?' on':''}" data-act="mn" data-n="${n}">${n}</button>`);
@@ -33,11 +33,11 @@ function qrOf(text){try{const q=qrcode(0,'L');q.addData(text);q.make();const n=q
   return `<svg viewBox="0 0 ${n+8} ${n+8}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;}catch(e){return '';}}
 function qrStatus(){if(navigator.onLine===false)return '<span class="warn">📴 Sin internet: los móviles no pueden conectarse</span>';const up=NET.links.some(x=>x==='up');return !up?'<span class="warn">⏳ Conectando…</span>':NET.phones?`✅ ${NET.phones} móvil${NET.phones>1?'es':''} conectado${NET.phones>1?'s':''}`:'✅ Listo: escanead el QR';}
 function takenSeats(){return ROOM?ROOM.phones().map(p=>p.presence.seat).filter(x=>typeof x==='number'&&x>=0):[];}
-function lobbySnap(){const m=UI.menu;return {title:GAME.title,names:m.names.slice(0,m.n),colors:COLORS.slice(0,m.n),ai:m.ai.slice(0,m.n),taken:takenSeats()};}
+function lobbySnap(){const m=UI.menu;return {title:GAME.title,names:m.names.slice(0,m.n),colors:GAME.pickColors?m.names.slice(0,m.n).map(()=>NOCOL):COLORS.slice(0,m.n),ai:m.ai.slice(0,m.n),taken:takenSeats()};}
 
 /* ---------- partida ---------- */
 function newGame(){const m=UI.menu;
-  G={id:rndId(8),game:GAME.id,players:Array.from({length:m.n},(_,i)=>({name:m.names[i],color:COLORS[i],ai:m.ai[i]})),opts:Object.assign({},m.opts),tlim:m.tlim||0,
+  G={id:rndId(8),game:GAME.id,players:Array.from({length:m.n},(_,i)=>({name:m.names[i],color:GAME.pickColors?NOCOL:COLORS[i],ai:m.ai[i]})),opts:Object.assign({},m.opts),tlim:m.tlim||0,
     phase:'order',current:0,order:null,turnN:0,log:[],winner:-1};
   GAME.setup(G);log('¡Nueva partida! Primero se sortea quién empieza.');rollOff();}
 function startTurn(){G.tKey=null;if(GAME.onTurnStart)GAME.onTurnStart(G,G.current);UI.acts=0;UI.actAt=Date.now();if(!isAI(G.current))sfx('turn');}
@@ -72,7 +72,7 @@ function rollOff(){G.ro={groups:[G.players.map((_,i)=>i)],rounds:[],order:null};
 function roCurRound(){const R=G.ro;return R&&R.rounds.length?R.rounds[R.rounds.length-1]:null;}
 function roWho(){const r=roCurRound();if(!r||G.ro.order)return -1;const e=r.e.find(x=>!x.d);return e?e.p:-1;}
 function roNextRound(){const R=G.ro,gi=R.groups.findIndex(g=>g.length>1);
-  if(gi<0){const fin=R.groups.map(g=>g[0]);R.order=fin;R.doneAt=Date.now();G.order=fin;G.current=fin[0];sfx('good');changed();return;}
+  if(gi<0){const fin=R.groups.map(g=>g[0]);R.order=fin;R.doneAt=Date.now();if(GAME.pickColors)R.pickI=0;UI.roAt=Date.now();G.order=fin;G.current=fin[0];sfx('good');changed();return;}
   R.rounds.push({tie:R.rounds.length>0,gi,e:R.groups[gi].map(p=>({p,d:null}))});G.current=roWho();UI.roAt=Date.now();changed();}
 function roRoll(pi){
   if(!G||G.phase!=='order'||UI.busy||roWho()!==pi)return;
@@ -83,15 +83,21 @@ function roRoll(pi){
       setTimeout(()=>{if(G&&G.phase==='order')roNextRound();},window.__fast?0:(tie?1600:1100));}
     else{G.current=roWho();changed();}});
 }
-function roDone(){if(!G||G.phase!=='order'||!G.ro||!G.ro.order)return;G.phase='play';G.current=ORD()[0];G.turnN=0;
+/* elegir color: en el orden de los dados, desde la tele o el móvil; los bots eligen solos */
+function roPicker(){const R=G&&G.ro;return R&&R.order&&R.pickI!=null&&R.pickI<R.order.length?R.order[R.pickI]:-1;}
+const roFree=()=>COLORS.map((c,i)=>i).filter(i=>!G.players.some(p=>p.color===COLORS[i]));
+function roPick(pi,c){if(!G||G.phase!=='order'||roPicker()!==pi||!roFree().includes(c))return;const R=G.ro;G.players[pi].color=COLORS[c];R.pickI++;UI.roAt=Date.now();sfx('good');log(`🎨 ${G.players[pi].name} elige el ${COLNAMES[c].toLowerCase()}`);if(roPicker()<0){R.doneAt=Date.now();G.current=R.order[0];}else G.current=roPicker();changed();}
+function roDone(){if(!G||G.phase!=='order'||!G.ro||!G.ro.order||roPicker()>=0)return;G.phase='play';G.current=ORD()[0];G.turnN=0;
   log(`🎲 Orden de turno: ${ORD().map(i=>G.players[i].name).join(', ')}. Empieza ${cur().name}.`);startTurn();changed();}
 function roTick(){const R=G.ro;if(!R)return;
+  const pk=roPicker();if(pk>=0){if((isAI(pk)||window.__fast)&&Date.now()-(UI.roAt||0)>(window.__fast?0:800)){const f=roFree();roPick(pk,f[rnd(f.length)]);}return;}
   if(R.order){const left=Math.ceil((R.doneAt+RO_WAIT-Date.now())/1000);if(left<=0||window.__fast){roDone();return;}document.querySelectorAll('.rocd').forEach(c=>{if(c.textContent!=='('+left+')')c.textContent='('+left+')';});return;}
   const w=roWho();if(w>=0&&(isAI(w)||window.__fast)&&!UI.busy&&Date.now()-(UI.roAt||0)>(window.__fast?0:1100))roRoll(w);}
 function orderHTML(){const R=G.ro,who=roWho(),md=['🥇','🥈','🥉'];let h=`<div class="ropanel"><h3>🎲 Sorteo del turno</h3>`;
   if(!R.order){const p=G.players[who],r=roCurRound();h+=`<p class="sub">Cada uno tira sus dos dados: quien saque más empieza y los demás siguen de mayor a menor.</p>`;
     if(r&&r.tie)h+=`<div class="rot">⚖️ ¡Empate! Desempatan ${r.e.map(x=>esc(G.players[x.p].name)).join(' y ')}</div>`;
     if(p){h+=`<div class="rowho" style="--pc:${p.color}">Tira <b>${esc(p.name)}</b></div>`;h+=UI.busy?'<div class="roing">🎲 Rodando…</div>':isAI(who)?'<div class="roing">🤖 Va a tirar…</div>':'<button class="btn pri big" data-act="roroll">🎲 Tirar dados</button><p class="sub">También desde su móvil.</p>';}}
+  else if(roPicker()>=0){const k=roPicker(),p=G.players[k];h+=`<p class="sub">${R.order.map((i,q)=>`${q+1}º ${esc(G.players[i].name)}`).join(' · ')}</p><div class="rowho">🎨 Elige color <b>${esc(p.name)}</b></div>`+(isAI(k)?'<div class="roing">🤖 Está eligiendo…</div>':`<div class="cols">${roFree().map(c=>`<button data-act="ropick" data-c="${c}" style="--pc:${COLORS[c]}"><i></i>${COLNAMES[c]}</button>`).join('')}</div><p class="sub">También desde su móvil.</p>`);}
   else h+=`<div class="rowin" style="--pc:${G.players[R.order[0]].color}">🎉 Empieza <b>${esc(G.players[R.order[0]].name)}</b></div><button class="btn pri big" data-act="rogo">▶ ¡A jugar! <span class="rocd"></span></button><div class="rolist">${R.order.map((i,k)=>`<span style="--pc:${G.players[i].color}">${md[k]||(k+1)+'º'} ${esc(G.players[i].name)}</span>`).join('')}</div>`;
   R.rounds.forEach((r,ri)=>{h+=`<div class="ror">${ri?'<div class="rorh">Desempate</div>':''}`;r.e.forEach(x=>{const p=G.players[x.p],now=UI.roRoll===x.p;
     h+=`<div class="rorow${now||(!x.d&&x.p===who)?' act':''}" style="--pc:${p.color}"><i class="dot"></i><b>${esc(p.name)}</b><span class="rods">${x.d?dieHTML(x.d[0],'sm')+dieHTML(x.d[1],'sm'):now?'🎲':'…'}</span><span class="rosum">${x.d?x.d[0]+x.d[1]:''}</span></div>`;});h+='</div>';});
@@ -110,7 +116,7 @@ function render(){
   const M=$('#modal');
   if(UI.modal==='menu'||!G){M.innerHTML=menuHTML();M.className='on';$('#stage').classList.add('dim');return;}
   $('#stage').classList.remove('dim');
-  const p=cur(),ph=G.phase==='order'?(G.ro&&G.ro.order?'🎉 Orden decidido':'🎲 Sorteo del turno'):G.phase==='over'?'🏆 Fin de la partida':(isAI(G.current)?'🤖 pensando…':'su turno');
+  const p=cur(),ph=G.phase==='order'?(G.ro&&G.ro.order?(roPicker()>=0?'🎨 elige color':'🎉 Orden decidido'):'🎲 Sorteo del turno'):G.phase==='over'?'🏆 Fin de la partida':(isAI(G.current)?'🤖 pensando…':'su turno');
   $('#hdr').innerHTML=`<div class="htitle">${esc(GAME.title)}</div><div id="turn"><i class="dot" style="--pc:${p.color}"></i><b>${esc(p.name)}</b><span>${ph}</span><span id="ttime" class="ttime"></span></div><div class="hbtns"><button class="ib" data-act="rules" title="Reglas">❓</button><button class="ib" data-act="snd" title="Sonido">${SND.on?'🔊':'🔇'}</button>${STANDALONE?'<button class="ib" data-act="qr" title="Unir móviles">📱</button>':''}<button class="ib" data-act="full" title="Pantalla completa">⛶</button><button class="ib" data-act="menu" title="Menú">☰</button></div>`;
   $('#left').innerHTML=ORD().map(i=>{const q=G.players[i];const sc=GAME.score?GAME.score(G,i):'';const hid=GAME.hiddenBadge?GAME.hiddenBadge(G,i):'';
     return `<div class="pcard${i===G.current?' cur':''}${GAME.dead&&GAME.dead(G,i)?' out':''}" style="--pc:${q.color}"><i class="dot"></i><div class="pn">${esc(q.name)}${q.ai?' <small>🤖</small>':''}${phoneOf(i)?' <small>📱</small>':''}</div><div class="ps">${sc}</div>${hid?`<div class="ph">${hid}</div>`:''}</div>`;}).join('');
@@ -152,6 +158,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
     case 'full':try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>toast('Este navegador no deja poner la pantalla completa aquí'));}catch(x){}break;
     case 'gx':GAME.ui(t.dataset);break;
     case 'roroll':roRoll(roWho());break;
+    case 'ropick':roPick(roPicker(),+t.dataset.c);break;
     case 'rogo':roDone();break;
     case 'ga':doAct(G.current,t.dataset.id);break;
     case 'install':{const ev=UI.instEv;if(ev){UI.instEv=null;ev.prompt();}break;}
@@ -165,7 +172,7 @@ function snapshot(seat){
     scores:G.players.map((p,i)=>GAME.score?GAME.score(G,i):''),pub:GAME.publicOf?GAME.publicOf(G):null,me:seat>=0&&GAME.privateOf?GAME.privateOf(G,seat):null,
     acts:G.phase==='play'&&G.current===seat&&!isAI(seat)&&!UI.busy?(GAME.actions(G,seat)||[]):[],busy:UI.busy,tel:G.phase==='play'&&G.tT0?Math.round(turnSecs()):null,tlim:G.tlim,
     log:(G.log||[]).slice(-3),winner:G.winner,rules:GAME.rules,
-    ro:G.phase==='order'&&G.ro?{who:roWho(),busy:UI.busy,res:G.ro.rounds.map(r=>r.e.map(x=>[x.p,x.d?x.d[0]+x.d[1]:0])),ord:G.ro.order}:null};
+    ro:G.phase==='order'&&G.ro?{who:roWho(),busy:UI.busy,res:G.ro.rounds.map(r=>r.e.map(x=>[x.p,x.d?x.d[0]+x.d[1]:0])),ord:G.ro.order,pick:roPicker(),free:roPicker()>=0?roFree():[]}:null};
   return S;}
 function pushState(now){if(!ROOM||PAD.on||!G)return;clearTimeout(pushT);const go=()=>{try{ROOM.emit('state',seat=>snapshot(typeof seat==='number'?seat:-1));}catch(e){}};if(now||window.__fast)go();else pushT=setTimeout(go,120);}
 function lobbyAll(){if(!ROOM||PAD.on)return;if(!G)ROOM.emit('lobby',lobbySnap());}
@@ -176,6 +183,7 @@ function hostInit(){if(!STANDALONE)return;const r=netRoom();
   ROOM.on('cmd',({data,peer})=>{const seat=ROOM.seatOf(peer);if(!data||seat<0||!G)return;
     if(data.a==='act'&&G.phase==='play'&&G.current===seat&&!isAI(seat))doAct(seat,data.id);
     else if(data.a==='roll'&&G.phase==='order')roRoll(seat);
+    else if(data.a==='pick'&&G.phase==='order')roPick(seat,+data.c);
     else if(data.a==='go'&&G.phase==='order')roDone();
     else if(data.a==='sel'&&GAME.onCmd)GAME.onCmd(seat,data);
     else if(data.a==='emo')showEmo(seat,data.e);});
@@ -198,6 +206,7 @@ function padAct(a,t){
     case 'pact':padSend({a:'act',id:t.dataset.id});break;
     case 'gx':GAME.ui(t.dataset);break;
     case 'proll':padSend({a:'roll'});break;
+    case 'ppick':padSend({a:'pick',c:+t.dataset.c});break;
     case 'pgo':padSend({a:'go'});break;
     case 'pemo':PAD.emo=!PAD.emo;padRender();break;
     case 'pe':padSend({a:'emo',e:t.dataset.e});PAD.emo=false;padRender();break;
@@ -216,7 +225,7 @@ function padRender(){if(!PAD.on)return;const S=PAD.state,L=PAD.lobby;let h='';
       h+=`<div class="phead" style="--pc:${col}"><i class="dot"></i><b>${esc(S.names[me])}</b><button class="ib" data-act="pchange" title="Cambiar de jugador">🔁</button></div>`;
       const ph=S.phase==='order'?'🎲 Sorteo del turno':S.phase==='over'?'🏆 Fin de la partida':'';
       h+=`<div class="pturn${mine&&S.phase==='play'?' mine':''}">${S.phase==='over'?`🏆 Gana ${esc(S.names[S.winner])}`:S.phase==='order'?ph:mine?'¡Es tu turno!':'Turno de '+esc(S.names[S.cur])}${S.tel!=null?'<small id="pttime" class="pttime"></small>':''}</div>`;
-      if(S.ro){const R=S.ro;if(R.ord)h+=`<div class="pbox">🎉 Orden: ${R.ord.map((i,k)=>(k+1)+'º '+esc(S.names[i])).join(' · ')}<button class="btn pri big" data-act="pgo">▶ ¡A jugar!</button></div>`;
+      if(S.ro){const R=S.ro;if(R.ord&&R.pick>=0){h+=`<div class="pbox">${R.ord.map((i,k)=>`<span style="white-space:nowrap">${k+1}º ${esc(S.names[i])}</span>`).join(' · ')}</div>`;h+=R.pick===me?`<div class="pbox"><h2>🎨 Elige tu color</h2><div class="cols">${R.free.map(c=>`<button data-act="ppick" data-c="${c}" style="--pc:${COLORS[c]}"><i></i>${COLNAMES[c]}</button>`).join('')}</div></div>`:`<p class="sub">🎨 Elige color ${esc(S.names[R.pick])}…</p>`;}else if(R.ord)h+=`<div class="pbox">🎉 Orden: ${R.ord.map((i,k)=>(k+1)+'º '+esc(S.names[i])).join(' · ')}<button class="btn pri big" data-act="pgo">▶ ¡A jugar!</button></div>`;
         else{h+=`<div class="pbox">${R.res.map(r=>r.filter(x=>x[1]).map(x=>esc(S.names[x[0]])+' '+x[1]).join(' · ')).filter(x=>x).join('<br>')||'🎲 Nadie ha tirado todavía'}</div>`;
           if(R.who===me&&!R.busy)h+='<button class="btn pri big" data-act="proll">🎲 ¡Tira tus dados!</button><p class="sub">Mira la tele: los dados caen en el centro.</p>';else if(R.who===me)h+='<p class="sub">🎲 Rodando en la tele…</p>';}}
       if(GAME.padMount)h+='<!--J-->';else if(S.phase!=='order')h+=GAME.padHTML?GAME.padHTML(S,me):'';

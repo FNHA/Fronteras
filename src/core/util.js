@@ -2,7 +2,8 @@
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* colores de jugador con buen contraste sobre fondo oscuro (aquí lima en vez de gris: el gris parecía territorio sin dueño) */
-const COLORS=['#e11d48','#2f7bff','#b9cf2f','#b05cff','#f59e0b','#10b981','#ff6fb5','#22d3ee'];
+const COLORS=['#e11d48','#2f6bff','#1fa35b','#f4d02c','#f97b16','#9a4dff','#ff74bd','#25cfe8'];
+const COLNAMES=['Rojo','Azul','Verde','Amarillo','Naranja','Morado','Rosa','Turquesa'],NOCOL='#8592a8';
 const BOTNAMES=['Lobo Gris','Barbanegra','Lady Arquitecta','Mercader Lucio','Granjera Elsa','Viejo Sabio','Capitana Nora','Doctor Bit'];
 const AIL=[['0','👤 Humano'],['1','🤖 Bot fácil'],['2','🤖 Bot medio'],['3','🤖 Bot difícil']];
 /* el artefacto de Claude no permite conectar móviles (__ART lo pone build.py en dist/) */
