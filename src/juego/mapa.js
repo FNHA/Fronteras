@@ -23,7 +23,7 @@ function dpSimplify(P,eps){const n=P.length;if(n<3)return P;const keep=new Uint8
     if(m>eps*eps&&k>0){keep[k]=1;st.push([a,k],[k,b]);}}
   return P.filter((_,i)=>keep[i]);}
 /* rejilla de etiquetas -> arcos, anillos, centros y vecinos */
-function traceGrid(lab,gw,gh,N,eps){
+function traceGrid(lab,gw,gh,N,eps,minB){
   const VW=gw+1,L=(x,y)=>x<0||y<0||x>=gw||y>=gh?-1:lab[y*gw+x];
   // grado de cada vértice de la rejilla
   const deg=new Uint8Array(VW*(gh+1));
@@ -67,7 +67,7 @@ function traceGrid(lab,gw,gh,N,eps){
   for(let i=0;i<n;i++){const t=lab[i];if(t<0)continue;const x=i%gw,y=(i-x)/gw,cx=sx[t]/area[t],cy=sy[t]/area[t],v=Math.min(dist[i],15/S)-.02*hy(x-cx,y-cy);if(bi[t]<0||v>best[t]){best[t]=v;bi[t]=i;}}
   const cen=[...bi].map(i=>i<0?[0,0,0]:[Math.round((i%gw+.5)*S),Math.round((Math.floor(i/gw)+.5)*S),Math.round(dist[i]*S*10)/10]);
   const cnt=new Map();for(let i=0;i<n;i++){const a=lab[i];if(a<0)continue;for(const j of [(i%gw<gw-1)?i+1:-1,i+gw<n?i+gw:-1]){if(j<0)continue;const b=lab[j];if(b>=0&&b!==a){const k=Math.min(a,b)*1000+Math.max(a,b);cnt.set(k,(cnt.get(k)||0)+1);}}}
-  const adj=[...cnt].filter(([,c])=>c*S>=5).map(([k])=>[Math.floor(k/1000),k%1000]);
+  const adj=[...cnt].filter(([,c])=>c*S>=(minB||5)).map(([k])=>[Math.floor(k/1000),k%1000]);
   return {arcs,rings,cen,adj,area:[...area].map(a=>a*S*S)};}
 /* enlace marítimo: puntos de costa más cercanos entre dos territorios */
 function coastPts(arcs,t){const o=[];arcs.forEach(a=>{if(a.a<0&&a.b===t)a.p.forEach((p,i)=>{if(i%2===0||a.p.length<12)o.push(p);});});return o;}
@@ -77,6 +77,9 @@ function finishMap(M){const N=M.names.length;M.N=N;M.nb=Array.from({length:N},()
   const add=(a,b)=>{if(!M.nb[a].includes(b))M.nb[a].push(b);if(!M.nb[b].includes(a))M.nb[b].push(a);};M.adj.forEach(([a,b])=>add(a,b));M.sea.forEach(l=>add(l.a,l.b));
   M.regs.forEach((r,ri)=>{r.t=[];M.reg.forEach((x,t)=>{if(x===ri)r.t.push(t);});const bo=r.t.filter(t=>M.nb[t].some(u=>M.reg[u]!==ri)).length;if(r.bonus==null)r.bonus=Math.max(2,Math.round((r.t.length+bo)/2.6));});
   const f=v=>Math.round(v*10)/10;
+  /* rótulos: los largos en dos líneas; el mapa puede traer posición y tamaño a mano */
+  M.lab=M.names.map((nm,i)=>{const o=M.lb&&M.lb[i],z=o?o[3]:M.tr?8.4:9.5,c=M.cen[i];let L=[nm];if(nm.length>11&&nm.includes(' ')&&!(o&&o[4])){let b=null,bd=99;for(let k=0;k<nm.length;k++)if(nm[k]===' '){const d=Math.abs(k-nm.length/2)-(/^(de|y|del)$/.test(nm.slice(0,k).split(' ').pop())?-3:0);if(d<bd){bd=d;b=k;}}L=[nm.slice(0,b),nm.slice(b+1)];}
+    const up=o&&o[1]<-10&&o[2]==='m',mid=o&&o[2]!=='m';return {x:c[0]+(o?o[0]:0),y:c[1]+(o?o[1]:22)-(mid&&L.length>1?z*.35:0)+(up&&L.length<2?z:0),a:o?{m:'middle',e:'end',s:'start'}[o[2]]:'middle',z,L};});
   M.d=M.rings.map(rs=>rs.map(ring=>{let s='',first=true;ring.forEach(k=>{const a=k>=0?M.arcs[k].p:M.arcs[-k-1].p.slice().reverse();a.forEach((p,i)=>{if(i===0&&!first)return;s+=(first?'M':'L')+f(p[0])+' '+f(p[1]);first=false;});});return s+'Z';}).join(''));
   const ad=a=>'M'+a.p.map(p=>f(p[0])+' '+f(p[1])).join('L');M.lines={coast:'',reg:'',in:''};
   M.arcs.forEach(a=>{const k=a.a<0?'coast':M.reg[a.a]!==M.reg[a.b]?'reg':'in';M.lines[k]+=ad(a);});
@@ -121,8 +124,9 @@ function tryMap(seed,nT){const R=mulb(seed),gw=344,gh=187,n=gw*gh,nR=Math.max(4,
   M.regs=quota.map((_,i)=>({name:pre[i%9]+nm(),color:RCOL[i]}));M.seed=seed;M.ridge=null;
   return finishMap(M);}
 function shuf(a,R){for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-let WMAP=null;
-function worldMap(){if(WMAP)return WMAP;const w=WORLD;const arcs=w.arcs.map(a=>{let x=0,y=0;const p=[];for(let i=2;i<a.length;i+=2){x+=a[i];y+=a[i+1];p.push([x/10,y/10]);}return {a:a[0],b:a[1],p};});
-  return WMAP=finishMap({arcs,rings:w.rings,cen:w.cen,adj:w.adj,sea:w.sea,names:w.names,reg:w.reg,regs:w.regs.map(r=>({...r})),ridge:w.ridge,seed:0});}
-const MAPS={};
-function getMap(id){id=String(id);if(MAPS[id])return MAPS[id];const m=id==='mundo'?worldMap():randomMap(+id.split('-')[0],+id.split('-')[1]);return MAPS[id]=m;}
+const WM=new Map();
+function worldMap(w){w=w||WORLD;if(WM.has(w))return WM.get(w);const arcs=w.arcs.map(a=>{let x=0,y=0;const p=[];for(let i=2;i<a.length;i+=2){x+=a[i];y+=a[i+1];p.push([x/10,y/10]);}return {a:a[0],b:a[1],p};});
+  const m=finishMap({arcs,rings:w.rings,cen:w.cen,adj:w.adj,sea:w.sea,names:w.names,reg:w.reg,regs:w.regs.map(r=>({...r})),ridge:w.ridge,lb:w.lb,tr:w.tr,inner:w.inner||'',seed:0});WM.set(w,m);return m;}
+/* 'mundo2' es el mapa actual; 'mundo', el de la primera versión (partidas guardadas) */
+const MAPS={},WID='mundo2';
+function getMap(id){id=String(id);if(MAPS[id])return MAPS[id];const m=id===WID?worldMap():id==='mundo'?worldMap(WORLD1):randomMap(+id.split('-')[0],+id.split('-')[1]);return MAPS[id]=m;}

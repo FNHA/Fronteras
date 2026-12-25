@@ -1,54 +1,62 @@
-// Genera src/juego/mundo.js a partir de Natural Earth (dominio público, paquete world-atlas).
-// Uso: node herramientas/mundo.js <carpeta node_modules con world-atlas y topojson-client>
-const fs=require('fs'),path=require('path'),vm=require('vm');const nm=path.resolve(process.argv[2]);
-const topo=require(path.join(nm,'topojson-client')),W=JSON.parse(fs.readFileSync(path.join(nm,'world-atlas/land-50m.json')));
+// Genera src/juego/mundo.js: países y provincias reales de Natural Earth 1:50m (dominio público) en proyección de Mercator.
+// Uso: node herramientas/mundo.js <carpeta con ne_50m_admin_0_countries.geojson y ne_50m_admin_1_states_provinces.geojson>
+// (https://github.com/nvkelso/natural-earth-vector/tree/master/geojson)
+const fs=require('fs'),path=require('path'),vm=require('vm');const D=path.resolve(process.argv[2]),rd=f=>JSON.parse(fs.readFileSync(path.join(D,f+'.geojson'))).features;
+const C0=rd('ne_50m_admin_0_countries'),A1=rd('ne_50m_admin_1_states_provinces');
 const ctx={Math,console,Map,Set,Object,Array,Int32Array,Int16Array,Int8Array,Uint8Array,Float32Array,Float64Array,Number,String};vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(path.join(__dirname,'../src/juego/mapa.js'),'utf8')+';this.X={comps,traceGrid,fbm,seaLink,MW,MH};',ctx);const X=ctx.X;
-const G=2,gw=X.MW*G,gh=X.MH*G,n=gw*gh;
-// ----- proyección propia: Europa ensanchada, océanos encogidos -----
-const wl=l=>l<-132?.62:l<-62?.98:l<-36?.98:l<-13?.42:l<42?1.62:l<62?1.15:l<146?.98:.62, wt=l=>l>72?.32:l>62?.72:l>34?1.32:l>-36?1.02:.85;
-const smooth=(f,a,b,s)=>{const o=[];for(let l=a;l<=b;l+=.25){let v=0,w=0;for(let d=-3*s;d<=3*s;d+=.5){const g=Math.exp(-d*d/(2*s*s));v+=g*f(l+d);w+=g;}o.push(v/w);}const c=[0];o.forEach((v,i)=>c.push(c[i]+v*.25));return l=>{const t=(l-a)/.25;if(t<=0)return t*.25*o[0];const i=Math.min(o.length-1,Math.floor(t));return c[i]+(t-i)*.25*o[i];};};
-const XA=-170,XB=190,fx=smooth(wl,XA,XB,3),fxE=fx(XB),YA=-55.5,YB=82;
-const wy=l=>wt(l)/Math.cos(Math.min(72,Math.abs(l))*Math.PI/180),fy=smooth(wy,YA,YB,2),fyE=fy(YB);
-const proj=(lo,la)=>{const s=Math.max(0,Math.min(1,(la-8)/28)),k=.45+.55*s*s*(3-2*s),u=(lo-XA)/(XB-XA);return [((1-k)*u+k*fx(lo)/fxE)*gw,(1-fy(Math.max(-60,Math.min(84,la)))/fyE)*gh];};
-// ----- máscara de tierra (relleno par-impar por líneas) -----
-const land=new Uint8Array(n),rows=Array.from({length:gh},()=>[]);
-topo.feature(W,W.objects.land).features.forEach(f=>{const P=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;P.forEach(poly=>poly.forEach(ring=>{{let k=0;ring=ring.map((c,i)=>{if(i){const d=c[0]-ring[i-1][0];if(d>180)k-=360;else if(d<-180)k+=360;}return [c[0]+k,c[1]];});}
-  for(const off of [-360,0,360]){
-  const q=ring.map(([a,b])=>proj(a+off,b));if(Math.max(...q.map(p=>p[0]))<0||Math.min(...q.map(p=>p[0]))>gw)continue;
-  if(Math.min(...ring.map(p=>p[1]))<-60)continue;
-  for(let i=0;i<q.length;i++){const a=q[i],b=q[(i+1)%q.length];if(a[1]===b[1])continue;const lo=a[1]<b[1]?a:b,hi=a[1]<b[1]?b:a;for(let y=Math.max(0,Math.ceil(lo[1]-.5));y<gh&&y+.5<hi[1];y++)rows[y].push(lo[0]+(y+.5-lo[1])/(hi[1]-lo[1])*(hi[0]-lo[0]));}}}));});
-rows.forEach((r,y)=>{r.sort((a,b)=>a-b);for(let i=0;i+1<r.length;i+=2)for(let x=Math.max(0,Math.ceil(r[i]-.5));x<gw&&x+.5<r[i+1];x++)land[y*gw+x]=1;});
-// ----- territorios: semillas [lon,lat] -----
+vm.runInContext(fs.readFileSync(path.join(__dirname,'../src/juego/mapa.js'),'utf8')+';this.X={comps,traceGrid,seaLink,MW,MH};',ctx);const X=ctx.X;
+const G=3,gw=X.MW*G,gh=X.MH*G,n=gw*gh,S=1/G;
+// ----- Mercator, como los mapas de siempre. Corte en el estrecho de Bering -----
+const L0=-169.6,merc=l=>Math.log(Math.tan(Math.PI/4+Math.min(84.5,Math.max(-80,l))*Math.PI/360)),pr=gw/(2*Math.PI),yS=merc(-56.2);
+const proj=(lo,la)=>[(lo-L0)*Math.PI/180*pr,gh-(merc(la)-yS)*pr];
+function fill(grid,polys,v){const rows=new Map();polys.forEach(ring0=>{let k=0;const ring=ring0.map(c=>c.slice());ring.forEach((c,i)=>{if(i){const d=ring0[i][0]-ring0[i-1][0];if(d>180)k-=360;else if(d<-180)k+=360;}c[0]=ring0[i][0]+k;});
+  for(const off of [-360,0,360]){const q=ring.map(([a,b])=>proj(a+off,b));let lo=1e9,hi=-1e9;q.forEach(p=>{lo=Math.min(lo,p[0]);hi=Math.max(hi,p[0]);});if(hi<0||lo>gw)continue;
+    for(let i=0;i<q.length;i++){const a=q[i],b=q[(i+1)%q.length];if(a[1]===b[1])continue;const s=a[1]<b[1]?a:b,e=a[1]<b[1]?b:a;for(let y=Math.max(0,Math.ceil(s[1]-.5));y<gh&&y+.5<e[1];y++){if(!rows.has(y))rows.set(y,[]);rows.get(y).push(s[0]+(y+.5-s[1])/(e[1]-s[1])*(e[0]-s[0]));}}}});
+  rows.forEach((r,y)=>{r.sort((a,b)=>a-b);for(let i=0;i+1<r.length;i+=2)for(let x=Math.max(0,Math.ceil(r[i]-.5));x<gw&&x+.5<r[i+1];x++)grid[y*gw+x]=v;});}
+const polysOf=f=>f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;
+// ----- territorios: países (código de 3 letras) o provincias (código ISO) reales -----
+const W=s=>s.split(' ');
 const RG=[
- ['Norteamérica','#e8b04a',{Alaska:[[-152,65],[-160,60]],'Gran Norte':[[-122,66],[-105,68],[-95,72],[-112,63]],Groenlandia:[[-42,72],[-45,64]],Rocosas:[[-120,54],[-118,45],[-116,38],[-112,34]],Praderas:[[-100,56],[-100,49],[-100,42],[-99,34]],Labrador:[[-77,58],[-74,50],[-64,53],[-84,51]],Apalaches:[[-84,42],[-78,41],[-82,34],[-88,36]]}],
- ['Mesoamérica','#d88ab0',{México:[[-104,25],[-99,19],[-111,28]],Istmo:[[-89,17],[-85,12],[-80,8.6]],Antillas:[[-78,21.6],[-71,19]]}],
- ['Sudamérica','#59b36b',{Orinoco:[[-72,6],[-64,7],[-57,4]],Andes:[[-77,-5],[-75,-12],[-67,-18],[-78,-1]],Amazonia:[[-60,-6],[-47,-7],[-42,-9],[-55,-10]],Pampa:[[-50,-20],[-58,-27],[-52,-29],[-62,-31]],Patagonia:[[-69,-42],[-70,-50],[-71,-34]]}],
- ['Europa','#5a9bd8',{Islandia:[[-18.5,65]],Britania:[[-2,53],[-4,57],[-8,53]],Escandinavia:[[15,62],[24,66],[9,60],[27,62]],Iberia:[[-4,40]],Galia:[[2,47],[5,45]],Centroeuropa:[[11,51],[19,51.5],[15,48]],Adriático:[[12,43],[20,43],[25,43],[23,40]],Volga:[[31,51],[37,56],[45,55],[42,62],[45,49],[28,56]]}],
- ['África','#d9694f',{Atlas:[[-6,31],[3,33],[2,26],[-8,22]],Nilo:[[28,27],[31,18],[18,26],[20,17]],Guinea:[[-8,12],[2,12],[10,10],[-12,16]],Congo:[[23,-3],[17,3],[16,-8],[27,3]],Cuerno:[[40,8],[45,7],[37,-2],[35,-7]],Cabo:[[24,-28],[22,-20],[30,-19],[34,-14]],Madagascar:[[47,-19]]}],
- ['Oriente Medio','#a8a24a',{Anatolia:[[34,39],[39,39.5],[29,39]],Mesopotamia:[[38,34.5],[43.5,33]],Arabia:[[45,24],[50,19],[56,22]],Persia:[[54,33],[60,32],[67,33],[66,28]]}],
- ['Siberia','#8c93a8',{Urales:[[60,58],[64,65],[70,60]],Taimir:[[88,62],[97,68],[88,70],[95,56]],Lena:[[125,66],[118,60],[130,60]],Kamchatka:[[158,64],[160,56],[172,66],[148,64],[140,54]],Estepas:[[62,48],[72,48],[80,47],[62,41]]}],
- ['Asia Oriental','#a77bd1',{Gobi:[[103,46],[112,43],[94,46],[123,47],[128,49]],Tíbet:[[88,32],[96,33],[82,38],[92,38]],Yangtsé:[[113,30],[107,27],[117,35],[108,35]],Japón:[[138,36],[142,43]],Decán:[[78,18],[78,26],[74,24],[86,24]],Mekong:[[102,17],[106,14],[97,20]]}],
- ['Oceanía','#4fb8ae',{Insulindia:[[102,0],[110,-7],[114,1],[121,-3],[121,14],[125,7]],Papúa:[[141,-5]],Outback:[[122,-26],[130,-20]],'Gran Barrera':[[146,-23],[145,-33],[140,-20],[147,-42]],'Nueva Zelanda':[[172,-43],[176,-38.5]]}]];
-const names=[],reg=[],regs=[],seeds=[];RG.forEach(([nme,col,T],ri)=>{regs.push({name:nme,color:col});Object.entries(T).forEach(([k,ss])=>{const t=names.length;names.push(k);reg.push(ri);ss.forEach(s=>{const p=proj(s[0]<XA?s[0]+360:s[0],s[1]);seeds.push({t,x:p[0],y:p[1],c:-1,n:k});});});});
-const N=names.length,C=X.comps(n,gw,i=>land[i]);
-seeds.forEach(s=>{let m=1e9;const x0=Math.round(s.x),y0=Math.round(s.y);for(let r=0;r<40&&m===1e9;r+=1)for(let a=0;a<32;a++){const x=Math.round(x0+r*Math.cos(a/5.1)),y=Math.round(y0+r*Math.sin(a/5.1));if(x>=0&&y>=0&&x<gw&&y<gh&&land[y*gw+x]&&C.size[C.c[y*gw+x]]>60){s.c=C.c[y*gw+x];m=r;break;}}if(s.c<0)console.log('semilla en el mar',s.n);});
-const by={};seeds.forEach(s=>(by[s.c]=by[s.c]||[]).push(s));const lab=new Int16Array(n).fill(-1);
-// islas sin semilla: enteras al territorio más cercano (si está cerca) o fuera
-const cx=new Float64Array(C.size.length),cy=new Float64Array(C.size.length);for(let i=0;i<n;i++)if(C.c[i]>=0){cx[C.c[i]]+=i%gw;cy[C.c[i]]+=Math.floor(i/gw);}
-const isl=C.size.map((z,k)=>{if(by[k])return -2;if(z<110)return -1;const x=cx[k]/z,y=cy[k]/z;let m=1e9,t=-1;seeds.forEach(s=>{const d=Math.hypot(s.x-x,s.y-y);if(d<m){m=d;t=s.t;}});return m<190?t:-1;});
-for(let i=0;i<n;i++){const k=C.c[i];if(k<0)continue;if(isl[k]!==-2){lab[i]=isl[k];continue;}const x=i%gw,y=Math.floor(i/gw),S=by[k];if(S.every(s=>s.t===S[0].t)){lab[i]=S[0].t;continue;}
-  const wx=x+(X.fbm(x/46,y/46,5,4)-.5)*46,wy=y+(X.fbm(x/46+90,y/46,9,4)-.5)*46;let m=1e18,t=-1;for(const s of S){const d=(wx-s.x)**2+(wy-s.y)**2;if(d<m){m=d;t=s.t;}}lab[i]=t;}
-// trozos sueltos en tierra firme: al vecino
-for(let it=0;it<3;it++){for(let t=0;t<N;t++){const c=X.comps(n,gw,i=>lab[i]===t);const mx=Math.max(...c.size);c.size.forEach((z,k)=>{if(z>=mx||z>2500)return;const cells=[];const nb={};for(let i=0;i<n;i++)if(c.c[i]===k){cells.push(i);for(const j of [i-1,i+1,i-gw,i+gw])if(lab[j]>=0&&lab[j]!==t)nb[lab[j]]=(nb[lab[j]]||0)+1;}const e=Object.entries(nb).sort((a,b)=>b[1]-a[1])[0];if(e)cells.forEach(i=>lab[i]=+e[0]);});}}
-const M=X.traceGrid(lab,gw,gh,N,.45),ix=k=>{const i=names.indexOf(k);if(i<0)throw k;return i;};
-const LK=[['Gran Norte','Groenlandia'],['Labrador','Groenlandia'],['Groenlandia','Islandia'],['Islandia','Britania'],['Islandia','Escandinavia'],['Britania','Galia'],['Britania','Escandinavia'],['Iberia','Atlas'],['Adriático','Atlas'],['Adriático','Anatolia'],['Escandinavia','Centroeuropa'],['Guinea','Amazonia'],['Cabo','Madagascar'],['Cuerno','Madagascar'],['Cuerno','Arabia'],['Decán','Insulindia'],['Mekong','Insulindia'],['Insulindia','Papúa'],['Insulindia','Outback'],['Papúa','Gran Barrera'],['Gran Barrera','Nueva Zelanda'],['Yangtsé','Japón'],['Kamchatka','Japón'],['Apalaches','Antillas'],['Istmo','Antillas'],['Antillas','Orinoco']];
-const has=(a,b)=>M.adj.some(([p,q])=>(p===a&&q===b)||(p===b&&q===a));
-const sea=[];LK.forEach(([a,b])=>{a=ix(a);b=ix(b);if(has(a,b)){console.log('ya vecinos',names[a],names[b]);return;}const l=X.seaLink(M,a,b);sea.push({a,b,p:l.p});});
-{const a=ix('Alaska'),b=ix('Kamchatka'),A=M.arcs.filter(z=>z.a<0&&z.b===a).flatMap(z=>z.p).sort((p,q)=>p[0]-q[0])[0],B=M.arcs.filter(z=>z.a<0&&z.b===b).flatMap(z=>z.p).sort((p,q)=>q[0]-p[0])[0];sea.push({a,b,p:[...A,...B],wrap:1,wy:Math.round((A[1]+B[1])/2)});}
-const RL=[[[-150,63],[-135,60],[-122,52],[-114,46],[-108,40],[-106,33]],[[-105,28],[-99,18]],[[-83,35],[-75,42]],[[-76,8],[-78,-2],[-76,-10],[-68,-17],[-69,-28],[-71,-38],[-72,-48]],[[-1,42.7],[2,42.5]],[[6,45],[10,46.5],[14,47]],[[20,49],[25,46],[22,43]],[[7,60],[14,65],[19,68]],[[59,52],[59,60],[64,67]],[[-8,31],[0,33.5],[8,35.5]],[[38,12],[39,7],[36,0],[34,-8]],[[29,-29],[31,-26]],[[36,38],[43,41],[48,38],[52,33],[57,29]],[[67,35],[74,36],[80,31],[88,28],[96,29]],[[78,42],[88,43],[92,48],[100,51]],[[88,35],[98,36]],[[115,55],[128,56]],[[133,66],[145,64],[160,66]],[[158,54],[162,58]],[[137,36],[140,38]],[[148,-22],[150,-30],[147,-37]],[[137,-4],[145,-6]],[[169,-44.5],[172,-42]],[[-44,67],[-40,76]],[[14,43],[16,40.5]],[[110,31],[104,27]]];
-const ridge=RL.map(l=>l.map(p=>{const q=proj(...p);return [Math.round(q[0]/G),Math.round(q[1]/G)];}));
-const out={names,reg,regs,cen:M.cen,adj:M.adj,sea,rings:M.rings,ridge,arcs:M.arcs.map(a=>{const o=[a.a,a.b];let x=0,y=0;a.p.forEach(p=>{const X=Math.round(p[0]*10),Y=Math.round(p[1]*10);o.push(X-x,Y-y);x=X;y=Y;});return o;})};
-const js='/* Generado por herramientas/mundo.js con datos de Natural Earth (dominio público). No editar a mano. */\nconst WORLD='+JSON.stringify(out)+';\n';
-fs.writeFileSync(path.join(__dirname,'../src/juego/mundo.js'),js);console.log(N,'territorios',Math.round(js.length/1024)+'KB');
-names.forEach((k,i)=>console.log(k,M.cen[i].join(','),'área',Math.round(M.area[i]),'→',M.adj.filter(a=>a.includes(i)).map(a=>names[a[0]===i?a[1]:a[0]]).join(', ')));
+ ['Norteamérica','#e8b04a',{Alaska:W('US-AK'),'Norte de Canadá':W('CA-YT CA-NT CA-NU'),'Oeste de Canadá':W('CA-BC CA-AB CA-SK CA-MB'),'Este de Canadá':W('CA-ON CA-QC CA-NB CA-NS CA-PE CA-NL'),Groenlandia:W('GRL'),
+  'Oeste de EE. UU.':W('US-WA US-OR US-CA US-NV US-ID US-MT US-WY US-UT US-CO US-AZ US-NM US-HI'),'Centro de EE. UU.':W('US-ND US-SD US-NE US-KS US-OK US-TX US-MN US-IA US-MO US-AR US-LA'),'Este de EE. UU.':['US-*']}],
+ ['Centroamérica','#d88ab0',{México:W('MEX'),Centroamérica:W('GTM BLZ SLV HND NIC CRI PAN'),Caribe:W('CUB JAM HTI DOM PRI BHS TTO')}],
+ ['Sudamérica','#59b36b',{'Colombia y Venezuela':W('COL VEN GUY SUR GUF'),'Perú y Bolivia':W('PER BOL ECU'),Amazonia:W('BR-AC BR-RO BR-RR BR-AM BR-PA BR-AP BR-MT BR-TO'),Brasil:['BR-*'],'Argentina y Chile':W('ARG CHL URY PRY')}],
+ ['Europa','#5a9bd8',{Islandia:W('ISL'),'Islas Británicas':W('GBR IRL IMN'),'Países Nórdicos':W('NOR SWE FIN DNK ALD FRO'),'España y Portugal':W('ESP PRT AND'),'Francia y Benelux':W('FRA BEL NLD LUX MCO'),'Europa Central':W('DEU AUT CHE CZE LIE SVK HUN'),Italia:W('ITA SMR VAT MLT'),
+  'Polonia y Bálticos':W('POL LTU LVA EST'),Balcanes:W('SVN HRV BIH SRB MNE KOS ALB MKD GRC BGR ROU'),'Ucrania y Bielorrusia':W('UKR BLR MDA UA-43 UA-40'),'Rusia Europea':['RU-*']}],
+ ['África','#d9694f',{Magreb:W('MAR SAH DZA TUN'),'Libia y Egipto':W('LBY EGY'),'África Occidental':W('MRT MLI SEN GMB GNB GIN SLE LBR CIV GHA BFA TGO BEN NER NGA'),'Sudán y Chad':W('SDN SDS TCD'),'África Oriental':W('ETH ERI DJI SOM SOL KEN UGA TZA RWA BDI'),'Cuenca del Congo':W('COD COG GAB GNQ CMR CAF'),'Angola y Mozambique':W('AGO ZMB ZWE MWI MOZ'),Sudáfrica:W('ZAF NAM BWA LSO SWZ'),Madagascar:W('MDG')}],
+ ['Oriente Medio','#a8a24a',{'Turquía y Cáucaso':W('TUR GEO ARM AZE'),'Oriente Próximo':W('SYR LBN ISR PSX JOR IRQ CYP CYN'),'Península Arábiga':W('SAU YEM OMN ARE QAT BHR KWT'),Irán:W('IRN')}],
+ ['Rusia y Asia Central','#8c93a8',{Urales:['@Urals'],Siberia:['@Siberian'],Yakutia:W('RU-SA'),'Extremo Oriente Ruso':['@Far Eastern'],'Asia Central':W('KAZ UZB TKM KGZ TJK')}],
+ ['Asia Oriental','#a77bd1',{Mongolia:W('MNG'),'Oeste de China':W('CN-XJ CN-XZ CN-QH CN-GS CN-NX'),'Norte de China':W('CN-BJ CN-TJ CN-HE CN-SX CN-NM CN-LN CN-JL CN-HL CN-SD CN-HA CN-SN'),'Sur de China':['CN-*','HKG','MAC'],Corea:W('KOR PRK'),Japón:W('JPN')}],
+ ['Sur de Asia','#e07b8a',{'Afganistán y Pakistán':W('AFG PAK'),India:W('IND NPL BTN BGD LKA'),'Sudeste Asiático':W('MMR THA LAO KHM VNM'),'Filipinas y Taiwán':W('PHL TWN')}],
+ ['Oceanía','#4fb8ae',{Indonesia:W('IDN MYS BRN TLS SGP'),'Papúa Nueva Guinea':W('PNG SLB'),'Oeste de Australia':W('AU-WA AU-NT AU-SA'),'Este de Australia':['AU-*'],'Nueva Zelanda':W('NZL')}]];
+const names=[],reg=[],regs=[],K={};RG.forEach(([nm,col,T],r)=>{regs.push({name:nm,color:col});Object.entries(T).forEach(([k,cs])=>{cs.forEach(c=>{if(K[c]!=null)throw 'repetido '+c;K[c]=names.length;});names.push(k);reg.push(r);});});const N=names.length;
+// ----- relleno -----
+const lab=new Int16Array(n).fill(-1),cty=new Int16Array(n).fill(-1),SPLIT={USA:'US',CAN:'CA',BRA:'BR',RUS:'RU',CHN:'CN',AUS:'AU'},ctyT=[];
+const cen0=r=>{let a=0,b=0;r.forEach(p=>{a+=p[0];b+=p[1];});return [a/r.length,b/r.length];};
+C0.forEach(f=>{const c=f.properties.ADM0_A3;if(!SPLIT[c]&&K[c]==null&&c!=='KAS')return;polysOf(f).forEach(P=>{const [x,y]=cen0(P[0]);let cc=c;if(c==='FRA'&&(x<-6||x>10||y<40)){if(x<-50&&x>-55&&y<7)cc='GUF';else return;}if(c==='NLD'&&x<0)return;
+    let id=ctyT.indexOf(cc);if(id<0){id=ctyT.length;ctyT.push(cc);}fill(cty,P,id);fill(lab,P,SPLIT[c]||c==='KAS'?-2:K[cc]);});});
+const A1L=new Int16Array(n).fill(-1);A1.forEach(f=>{const p=f.properties,iso=p.iso_3166_2;let t=K[iso];if(t==null&&!SPLIT[p.adm0_a3])return;if(t==null&&p.adm0_a3==='RUS')t=K['@'+p.region];if(t==null)t=K[iso.slice(0,2)+'-*'];if(t==null)throw 'sin territorio '+iso+' '+p.name;polysOf(f).forEach(P=>fill(A1L,P,t));});
+const CR=[K['UA-43']];const ukr=ctyT.indexOf('UKR'),rus=ctyT.indexOf('RUS');
+for(let i=0;i<n;i++){if(lab[i]===-1)continue;if(lab[i]===-2&&A1L[i]>=0)lab[i]=A1L[i];if(cty[i]===rus&&lab[i]===CR[0])cty[i]=ukr;}
+// rendijas entre los dos conjuntos de datos: al territorio más próximo
+{let q=[];for(let i=0;i<n;i++)if(lab[i]>=0)q.push(i);while(q.length){const z=[];for(const i of q){const x=i%gw;for(const j of [x?i-1:-1,x<gw-1?i+1:-1,i-gw,i+gw])if(j>=0&&j<n&&lab[j]===-2){lab[j]=lab[i];z.push(j);}}q=z;}for(let i=0;i<n;i++)if(lab[i]===-2)lab[i]=-1;}
+{const C=X.comps(n,gw,i=>lab[i]>=0);for(let i=0;i<n;i++)if(lab[i]>=0&&C.size[C.c[i]]<34)lab[i]=-1;}
+// motas de un territorio dentro de otro (por debajo de lo visible)
+for(let t=0;t<N;t++){const C=X.comps(n,gw,i=>lab[i]===t);if(C.size.length<2)continue;const cs=C.size.map(z=>z<40?[]:null);for(let i=0;i<n;i++)if(C.c[i]>=0&&cs[C.c[i]])cs[C.c[i]].push(i);cs.forEach(c=>{if(!c)return;const nb={};c.forEach(i=>[i-1,i+1,i-gw,i+gw].forEach(j=>{if(lab[j]>=0&&lab[j]!==t)nb[lab[j]]=(nb[lab[j]]||0)+1;}));const e=Object.entries(nb).sort((a,b)=>b[1]-a[1])[0];if(e)c.forEach(i=>lab[i]=+e[0]);});}
+const M=X.traceGrid(lab,gw,gh,N,.3,3),ix=k=>{const i=names.indexOf(k);if(i<0)throw 'no existe '+k;return i;};
+// fronteras entre países dentro de un mismo territorio (solo dibujo)
+for(let i=0;i<n;i++)if(lab[i]<0)cty[i]=-1;const Q=X.traceGrid(cty,gw,gh,ctyT.length,.4),r1=v=>Math.round(v*10)/10;
+const inner=Q.arcs.filter(a=>{if(a.a<0||a.p.length<2)return false;const c1=ctyT[a.a],c2=ctyT[a.b];if(SPLIT[c1]||SPLIT[c2])return false;return K[c1]===K[c2];}).map(a=>{let s='M'+a.p[0].join(' ');for(let i=1;i<a.p.length;i++)s+='l'+r1(a.p[i][0]-a.p[i-1][0])+' '+r1(a.p[i][1]-a.p[i-1][1]);return s;}).join('');
+const LK=[['Norte de Canadá','Groenlandia'],['Este de Canadá','Groenlandia'],['Groenlandia','Islandia'],['Islandia','Islas Británicas'],['Islandia','Países Nórdicos'],['Islas Británicas','Francia y Benelux'],['Islas Británicas','Países Nórdicos'],['Países Nórdicos','Europa Central'],['Países Nórdicos','Polonia y Bálticos'],['España y Portugal','Magreb'],['Italia','Magreb'],['Italia','Balcanes'],['Balcanes','Libia y Egipto'],['Balcanes','Turquía y Cáucaso'],['Libia y Egipto','Oriente Próximo'],['África Oriental','Península Arábiga'],['África Occidental','Brasil'],['Angola y Mozambique','Madagascar'],['Sudeste Asiático','Indonesia'],['Filipinas y Taiwán','Sur de China'],['Filipinas y Taiwán','Indonesia'],['Filipinas y Taiwán','Japón'],['Corea','Japón'],['Extremo Oriente Ruso','Japón'],['Indonesia','Papúa Nueva Guinea'],['Indonesia','Oeste de Australia'],['Papúa Nueva Guinea','Este de Australia'],['Este de Australia','Nueva Zelanda'],['Este de EE. UU.','Caribe'],['México','Caribe'],['Colombia y Venezuela','Caribe'],['Centroamérica','Colombia y Venezuela']];
+const has=(a,b)=>M.adj.some(([p,q])=>(p===a&&q===b)||(p===b&&q===a)),sea=[];
+LK.forEach(([a,b])=>{a=ix(a);b=ix(b);if(has(a,b)){console.log('ya vecinos',names[a],names[b]);return;}sea.push({a,b,p:X.seaLink(M,a,b).p});});
+{const a=ix('Alaska'),b=ix('Extremo Oriente Ruso'),pt=(t,s)=>M.arcs.filter(z=>z.a<0&&z.b===t).flatMap(z=>z.p).filter(p=>p[1]>20).sort((p,q)=>s*(p[0]-q[0]))[0],A=pt(a,1),B=pt(b,-1);sea.push({a,b,p:[...A,...B],wrap:1,wy:Math.round((A[1]+B[1])/2)});}
+const RL=[[[-150,63],[-135,60],[-122,52],[-114,46],[-108,40],[-106,33]],[[-122,47],[-119,37]],[[-105,28],[-99,18]],[[-83,35],[-75,42]],[[-74,8],[-78,-2],[-76,-10],[-68,-17],[-69,-28],[-71,-38],[-73,-50]],[[-1,42.7],[2,42.5]],[[6,45],[10,46.5],[14,47]],[[20,49],[25,46],[22,43]],[[7,60],[14,65],[19,68]],[[59,52],[59,60],[64,67]],[[-8,31],[0,33.5],[8,35.5]],[[38,12],[39,7],[36,0],[34,-8]],[[29,-29],[31,-26]],[[36,38],[43,41],[48,38],[52,33],[57,29]],[[67,35],[74,36],[80,31],[88,28],[96,29]],[[78,42],[88,43],[92,48],[100,51]],[[88,35],[98,36]],[[115,55],[128,56]],[[133,66],[145,64],[160,66]],[[158,54],[162,58]],[[137,36],[140,38]],[[148,-22],[150,-30],[147,-37]],[[137,-4],[145,-6]],[[169,-44.5],[172,-42]],[[-44,67],[-40,76]],[[14,43],[16,40.5]],[[110,31],[104,27]]];
+const ridge=RL.map(l=>l.map(p=>proj(...p).map(v=>Math.round(v/G))));
+// ajustes a mano para que se lea: [ficha x,y,radio] y [rótulo dx,dy,ancla,tamaño] (ancla: m centro, e a la izquierda, s a la derecha)
+const TK={Islandia:[432,120,11],'Islas Británicas':[482,186,9],'España y Portugal':[471,240,10],'Francia y Benelux':[493,212,9.5],'Europa Central':[518,194,9.5],Italia:[519,221,8.5],'Polonia y Bálticos':[544,188,9.5],Balcanes:[551,223,9.5],'Ucrania y Bielorrusia':[574,200,10],'Turquía y Cáucaso':[585,243,9.5],'Oriente Próximo':[609,261,9.5],Irán:[640,265,11],Corea:[851,250,9.5],Japón:[883,248,9.5],'Filipinas y Taiwán':[833,322,10],'Libia y Egipto':[546,276,11.5],'Sudán y Chad':[563,322,11],'Cuenca del Congo':[546,369,11],'Angola y Mozambique':[565,409,11],Sudáfrica:[550,451,11.5],'Norte de China':[824,215,11.5],'Sur de China':[806,284,11.5],Amazonia:[330,380,12],'Perú y Bolivia':[295,418,11.5],'Este de EE. UU.':[250,240,12],Caribe:[281,310,10],Centroamérica:[241,325,10],Madagascar:[619,418,10.5],'Papúa Nueva Guinea':[896,380,10],Indonesia:[812,364,11],'Nueva Zelanda':[970,508,10.5],Magreb:[487,276,12]};
+const LB={'Norte de China':[-5,21,'m',8.2],'Sur de China':[14,3,'s',8,1],'Islas Británicas':[-12,1,'e',7.6],'Francia y Benelux':[-12,-1,'e',7.6],'España y Portugal':[-13,1,'e',7.6],'Europa Central':[-4,-19,'m',7],'Polonia y Bálticos':[4,-19,'m',7],Italia:[-1,15.5,'m',7.4],Balcanes:[0,16.5,'m',7.4],'Ucrania y Bielorrusia':[13,-1,'s',7.2],'Turquía y Cáucaso':[-9,-13,'s',7.2,1],'Oriente Próximo':[-2,17,'m',7.4],Irán:[0,19,'m',8],Corea:[0,17,'m',7.8],Japón:[12,3,'s',8],'Filipinas y Taiwán':[13,0,'s',7.8],Caribe:[14,-2,'s',8.2],Centroamérica:[-13,5,'e',8],Madagascar:[13,3,'s',7.8],Islandia:[0,19.5,'m',8.2]};
+names.forEach((k,i)=>{if(TK[k])M.cen[i]=TK[k];else M.cen[i][2]=12;});const lb=names.map(k=>LB[k]||0);
+const out={lb,tr:1,names,reg,regs,cen:M.cen,adj:M.adj,sea,rings:M.rings,ridge,inner,arcs:M.arcs.map(a=>{const o=[a.a,a.b];let x=0,y=0;a.p.forEach(p=>{const X=Math.round(p[0]*10),Y=Math.round(p[1]*10);o.push(X-x,Y-y);x=X;y=Y;});return o;})};
+const js='/* Generado por herramientas/mundo.js con datos de Natural Earth (dominio público). No editar a mano. */\nconst WORLD='+JSON.stringify(out)+';\n';fs.writeFileSync(path.join(__dirname,'../src/juego/mundo.js'),js);
+console.log(N,'territorios',Math.round(js.length/1024)+'KB, interior',Math.round(inner.length/1024)+'KB');names.forEach((k,i)=>console.log(k,M.cen[i].join(','),Math.round(M.area[i]),'→',M.adj.filter(a=>a.includes(i)).map(a=>names[a[0]===i?a[1]:a[0]]).join(', ')));

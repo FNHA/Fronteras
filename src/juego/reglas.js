@@ -37,8 +37,8 @@ function misProg(s,pi,m){const T=terrs(s,pi);if(m.k==='reg'){const M=mapOf(s),al
   if(m.k==='cnt')return [T.length,m.n];if(m.k==='two')return [T.filter(t=>s.n[t]>=2).length,m.n];return [s.killer[m.p]===pi?1:0,1];}
 function misText(s,m,names){const M=mapOf(s);if(!m)return '';if(m.k==='reg')return `Conquista por completo ${M.regs[m.r[0]].name} y ${M.regs[m.r[1]].name}`;if(m.k==='cnt')return `Controla ${m.n} territorios${m.alt!=null?` (${names[m.alt]} ya cayó a manos de otro)`:''}`;if(m.k==='two')return `Controla ${m.n} territorios con 2 tropas o más en cada uno`;return `Elimina a ${names[m.p]} (tú le quitas su último territorio)`;}
 /* ---------- preparación ---------- */
-function newState(P,o){const nT=Math.max(26,Math.min(46,20+P*4));let id='mundo';
-  if(o.mapa!=='mundo'){const m=randomMap(1+rnd(2000000000),nT);id=m.seed?m.seed+'-'+nT:'mundo';if(m.seed)MAPS[id]=m;}
+function newState(P,o){const nT=Math.max(26,Math.min(46,20+P*4));let id=WID;
+  if(o.mapa!=='mundo'){const m=randomMap(1+rnd(2000000000),nT);id=m.seed?m.seed+'-'+nT:WID;if(m.seed)MAPS[id]=m;}
   const M=getMap(id),N=M.N,s={map:id,P,own:new Array(N).fill(-1),n:new Array(N).fill(1),sub:'ref',res:0,occ:null,cards:Array.from({length:P},()=>[]),deck:shuffle(Array.from({length:N+2},(_,i)=>i)),disc:[],tradeN:0,
     fix:o.cartas==='fijas',goal:o.obj,lim:+o.rondas||0,won:false,ended:false,killer:{},out:[],tc:new Array(P).fill(0),undo:[],st:Array.from({length:P},()=>({con:0,ba:0,ko:0})),ini:new Array(P).fill(0)};
   const sh=shuffle(Array.from({length:N},(_,i)=>i)),K=P===2?3:P;sh.forEach((t,i)=>{const p=i%K;s.own[t]=p<P?p:-1;});
@@ -64,7 +64,7 @@ function canDo(s,pi,id){const a=String(id).split(':'),n=a.slice(1).map(Number),m
     case 'undo':return (s.sub==='ref'||s.sub==='ini')&&s.undo.length>0;
     case 'cards':return s.sub==='ref'&&!!bestSet(s,H,pi);
     case 'go':return s.sub==='ref'&&s.res===0&&H.length<5;
-    case 'atk':return s.sub==='atk'&&mine(n[0])&&s.own[n[1]]!=null&&!mine(n[1])&&s.n[n[0]]>1&&mapOf(s).nb[n[0]].includes(n[1])&&n[2]<=2;
+    case 'atk':return s.sub==='atk'&&mine(n[0])&&s.own[n[1]]!=null&&!mine(n[1])&&s.n[n[0]]>1&&mapOf(s).nb[n[0]].includes(n[1])&&n[2]<=3;
     case 'occ':return s.sub==='occ'&&n[0]>=s.occ.min&&n[0]<=s.occ.max;
     case 'mov':return s.sub==='atk';
     case 'back':return s.sub==='fort';

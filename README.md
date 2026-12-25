@@ -3,14 +3,15 @@
 Juego de conquista de territorios para la tele, con cada móvil como mando privado (2 a 8 jugadores, con bots).
 Hecho sobre la plantilla `FNHA/plantilla-juegos`. Web: https://fnha.github.io/Fronteras/
 
-- **Mapas:** el mundo (50 territorios, 9 regiones) o un archipiélago nuevo en cada partida.
+- **Mapas:** el mundo real con países y provincias (60 territorios, 10 regiones) o un archipiélago nuevo en cada partida.
 - **Objetivos:** misión secreta, dominar el 60% o conquista total. Rondas máximas opcionales.
-- **Móvil:** mapa propio con zoom, refuerzos, ataques con probabilidad exacta, misión y cartas en privado.
+- **Móvil:** mapa propio con zoom, refuerzos, ataques con probabilidad exacta (con dados o bombardeo directo), misión y cartas en privado.
 
 ## Archivos del juego (`src/juego/`)
 | Archivo | Qué hace |
 |---|---|
 | `mundo.js` | Mapa del mundo ya calculado. Lo genera `herramientas/mundo.js` con Natural Earth (dominio público). |
+| `mundo_v1.js` | Mapa de la primera versión, para terminar partidas ya empezadas. |
 | `mapa.js` | Trazado de fronteras y generador de archipiélagos a partir de una semilla (tele y móviles dibujan el mismo). |
 | `reglas.js` | Reglas, probabilidades, misiones, validación de jugadas y bots. |
 | `vista.js` | Relieve, fichas, flechas, batalla y carteles. |

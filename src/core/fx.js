@@ -10,6 +10,7 @@ function knock(t,v){const C=SND.ctx;if(!C||!SND.on)return;const n=Math.floor(C.s
   const s=C.createBufferSource();s.buffer=b;const f=C.createBiquadFilter();f.type='bandpass';f.frequency.value=1800+Math.random()*900;f.Q.value=1.4;const g=C.createGain();g.gain.value=v||.5;s.connect(f);f.connect(g);g.connect(SND.g);s.start(C.currentTime+(t||0));}
 function sfx(k){try{
   if(k==='dice'){for(let i=0;i<7;i++)knock(i*.06+Math.random()*.03,.35+Math.random()*.3);}
+  else if(k==='boom'){tone(150,0,.5,'sine',.5,38);knock(0,.9);knock(.05,.6);knock(.12,.35);}
   else if(k==='land')knock(0,.5);
   else if(k==='click')tone(880,0,.06,'triangle',.08);
   else if(k==='turn'){tone(660,0,.12,'sine',.12);tone(990,.1,.18,'sine',.1);}
