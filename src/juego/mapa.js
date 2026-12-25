@@ -83,6 +83,8 @@ function finishMap(M){const N=M.names.length;M.N=N;M.nb=Array.from({length:N},()
   M.d=M.rings.map(rs=>rs.map(ring=>{let s='',first=true;ring.forEach(k=>{const a=k>=0?M.arcs[k].p:M.arcs[-k-1].p.slice().reverse();a.forEach((p,i)=>{if(i===0&&!first)return;s+=(first?'M':'L')+f(p[0])+' '+f(p[1]);first=false;});});return s+'Z';}).join(''));
   const ad=a=>'M'+a.p.map(p=>f(p[0])+' '+f(p[1])).join('L');M.lines={coast:'',reg:'',in:''};
   M.arcs.forEach(a=>{const k=a.a<0?'coast':M.reg[a.a]!==M.reg[a.b]?'reg':'in';M.lines[k]+=ad(a);});
+  // contorno completo de cada región (costa incluida): se dibuja en dorado cuando alguien la controla entera
+  M.regs.forEach((r,ri)=>{r.out=M.arcs.filter(a=>(a.a>=0&&M.reg[a.a]===ri)!==(a.b>=0&&M.reg[a.b]===ri)).map(ad).join('');});
   /* cartel de cada región: el hueco libre de fichas y rótulos más cercano a su centro */
   const bx=[];M.cen.forEach((c,i)=>{const l=M.lab[i],w=Math.max(...l.L.map(t=>t.length))*l.z*.56,x0=l.a==='middle'?l.x-w/2:l.a==='end'?l.x-w:l.x;bx.push([c[0]-13,c[1]-13,c[0]+13,c[1]+13],[x0,l.y-l.z,x0+w,l.y+(l.L.length-1)*l.z+2]);});
   M.regs.forEach((r,ri)=>{const T=r.name.toUpperCase()+' +'+r.bonus,w=T.length*5.9+10,h=15,mx=r.t.reduce((a,t)=>a+M.cen[t][0],0)/r.t.length,my=r.t.reduce((a,t)=>a+M.cen[t][1],0)/r.t.length;let b=null,bv=1e9;
