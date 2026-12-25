@@ -24,8 +24,8 @@ def main():
     emb, url = {}, {}
     for f in sorted(os.listdir(rec)):
         b = open(os.path.join(rec, f), 'rb').read(); k = f[:-4]
-        url[k] = 'a/%s.%s.ogg' % (k, hashlib.sha1(b).hexdigest()[:8]); open(os.path.join(ROOT, 'docs', url[k]), 'wb').write(b)
-        emb[k] = 'data:audio/ogg;base64,' + base64.b64encode(b).decode()
+        url[k] = 'a/%s.%s.mp3' % (k, hashlib.sha1(b).hexdigest()[:8]); open(os.path.join(ROOT, 'docs', url[k]), 'wb').write(b)
+        emb[k] = 'data:audio/mpeg;base64,' + base64.b64encode(b).decode()
     snd = lambda d: '<script>window.__SND=%s</script>' % json.dumps(d)
     os.makedirs(os.path.join(ROOT, 'dist'), exist_ok=True)
     open(os.path.join(ROOT, 'dist/index.html'), 'w', encoding='utf-8').write(html.replace('<head>', '<head><script>window.__ART=1</script>' + snd(emb), 1))

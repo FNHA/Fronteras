@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Genera recursos/*.ogg: música propia en tres capas (misma duración, se suman según la tensión) y efectos.
+"""Genera recursos/*.mp3: música propia en tres capas (misma duración, se suman según la tensión) y efectos.
 Muestras CC0 (dominio público): VSCO 2 Community Edition (Versilian Studios) y paquetes de Kenney, rubberduck, rpg y starninjas.
 Uso: python3 herramientas/sonidos.py <carpeta con VSCO-2-CE y atomcut-library>"""
 import sys,os,re,glob,subprocess,tempfile,random
@@ -87,8 +87,10 @@ for b,h in enumerate(PR):
     if b%4==0:e.add(bar(b),dr('varMetal/Cymbals/clash/crash_hit_ff_loose.wav',.35))
 for b,q,m,dd in MEL:e.add(bar(b,q),note(tp,m,dd*BEAT*.92,.85,.01,.25,.1))
 def save(n,a,br,peak=.89):
-    a=np.asarray(a,np.float32);mx=np.abs(a).max();a=np.tanh(a/mx*1.35)/np.tanh(1.35)*peak
-    f=tempfile.mktemp('.wav');wavfile.write(f,R,(a*32767).astype(np.int16));o=os.path.join(OUT,n+'.ogg');subprocess.run(['ffmpeg','-v','error','-y','-i',f,'-c:a','libopus','-b:a',br,'-ar','48000','-map_metadata','-1',o],check=True);os.remove(f);print(n,round(len(a)/R,2),'s',os.path.getsize(o)//1024,'KB')
+    a=np.asarray(a,np.float32)
+    if n in('m1','m2','m3'):a=np.concatenate([a,a[:int(.4*R)]])  # sobra un trozo repetido: el bucle se cierra igual aunque el navegador añada silencio al principio
+    mx=np.abs(a).max();a=np.tanh(a/mx*1.35)/np.tanh(1.35)*peak
+    f=tempfile.mktemp('.wav');wavfile.write(f,R,(a*32767).astype(np.int16));o=os.path.join(OUT,n+'.mp3');subprocess.run(['ffmpeg','-v','error','-y','-i',f,'-c:a','libmp3lame','-b:a',{'48k':'80k','56k':'96k','64k':'112k'}[br],'-ar','44100','-map_metadata','-1',o],check=True);os.remove(f);print(n,round(len(a)/R,2),'s',os.path.getsize(o)//1024,'KB')
 save('m1',c.out(.35),'56k');save('m2',d.out(.22),'64k');save('m3',e.out(.25),'64k')
 # --- efectos ---
 def fx(n,parts,dur,wet=.0,br='56k',peak=.89):

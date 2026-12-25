@@ -11,6 +11,7 @@ jobs:
         with: {node-version: 20}
       - run: cd tests && npm i playwright@1.49 && npx playwright install --with-deps chromium
       - run: cd tests && URL=https://fnha.github.io/${{ github.event.repository.name }}/ node moviles.mjs
+      - run: cd tests && URL=https://fnha.github.io/${{ github.event.repository.name }}/ node sonido.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: capturas, path: tests/*.png}

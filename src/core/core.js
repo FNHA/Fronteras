@@ -155,8 +155,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
     case 'rules':UI.prevModal=UI.modal;UI.modal='rules';render();break;
     case 'qr':UI.modal='qr';render();break;
     case 'close':UI.modal=UI.prevModal==='menu'?'menu':null;UI.prevModal=null;render();break;
-    case 'snd':SND.on=!SND.on;try{localStorage.setItem('juegos-snd',SND.on?'1':'0');}catch(x){}render();break;
-    case 'mus':MUS.on=!MUS.on;if(MUS.on)SND.on=true;try{localStorage.setItem('juegos-mus',MUS.on?'1':'0');localStorage.setItem('juegos-snd',SND.on?'1':'0');}catch(x){}render();break;
+    case 'snd':SND.on=!SND.on;try{localStorage.setItem(SND.key,SND.on?'1':'0');}catch(x){}render();break;
+    case 'sndtest':sndTest();break;
+    case 'mus':MUS.on=!MUS.on;if(MUS.on)SND.on=true;try{localStorage.setItem('juegos-mus',MUS.on?'1':'0');localStorage.setItem(SND.key,SND.on?'1':'0');}catch(x){}render();break;
     case 'full':try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>toast('Este navegador no deja poner la pantalla completa aquí'));}catch(x){}break;
     case 'gx':GAME.ui(t.dataset);break;
     case 'roroll':roRoll(roWho());break;
@@ -197,7 +198,7 @@ function padInit(){const m=/^#j=([a-z0-9]+)\.([A-Za-z0-9_-]+)/.exec(location.has
   PAD.on=true;document.body.classList.add('padmode');try{const s=sessionStorage.getItem(GAME.id+'-seat');if(s!==null)PAD.seat=+s;}catch(e){}
   ROOM=relayRoom(false,m[1],m[2],{net:padRender});
   ROOM.on('lobby',({data})=>{PAD.lobby=data;if(!PAD.state)padRender();});
-  ROOM.on('state',({data})=>{PAD.state=data;PAD.tRecv=Date.now();if(data&&data.cur===PAD.seat&&data.phase==='play'&&PAD.lastCur!==data.cur+'-'+data.tel){try{if(PAD.lastTurn!==data.id+data.cur&&navigator.vibrate)navigator.vibrate(80);}catch(e){}PAD.lastTurn=data.id+data.cur;}if(data&&data.cur!==PAD.seat)PAD.lastTurn=null;padRender();});
+  ROOM.on('state',({data})=>{PAD.state=data;PAD.tRecv=Date.now();if(data&&data.cur===PAD.seat&&data.phase==='play'&&PAD.lastCur!==data.cur+'-'+data.tel){try{if(PAD.lastTurn!==data.id+data.cur){padBeep(1);navigator.vibrate&&navigator.vibrate(80);}}catch(e){}PAD.lastTurn=data.id+data.cur;}if(data&&data.cur!==PAD.seat)PAD.lastTurn=null;padRender();});
   if(PAD.seat>=0)ROOM.presence({seat:PAD.seat});
   padRender();return true;}
 function padSend(c){if(!ROOM)return;ROOM.emit('cmd',c);try{navigator.vibrate&&navigator.vibrate(15);}catch(e){}}

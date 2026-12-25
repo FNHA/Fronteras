@@ -1,5 +1,5 @@
 /* copia sin conexión del juego */
-const V='d14a78c7',ID='fronteras',CACHE=ID+'-'+V,FILES=["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-mask.png", "a/bad.91801169.ogg", "a/boom1.03b23f7c.ogg", "a/boom2.a260efa5.ogg", "a/clash.d2f524a9.ogg", "a/dice1.ddd3c273.ogg", "a/dice2.3b6fce72.ogg", "a/dice3.bb2e4bf5.ogg", "a/good.f007f55c.ogg", "a/ko.0cbeca52.ogg", "a/land.7c4883ab.ogg", "a/m1.deefb3fc.ogg", "a/m2.95172267.ogg", "a/m3.c09b4fb3.ogg", "a/roll.57443b54.ogg", "a/turn.efc3d290.ogg", "a/win.03945007.ogg"];
+const V='2f4cc022',ID='fronteras',CACHE=ID+'-'+V,FILES=["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-mask.png", "a/bad.eacb1e1f.mp3", "a/boom1.7ca222a6.mp3", "a/boom2.f948a5e4.mp3", "a/clash.6b5cdd25.mp3", "a/dice1.960974f6.mp3", "a/dice2.947482e5.mp3", "a/dice3.1f51a326.mp3", "a/good.9ef7c392.mp3", "a/ko.6d71e42c.mp3", "a/land.c9f7d4fe.mp3", "a/m1.bb0aaacf.mp3", "a/m2.99b699a4.mp3", "a/m3.6506bb4e.mp3", "a/roll.1ed50932.mp3", "a/turn.2a84f96c.mp3", "a/win.950f2dcb.mp3"];
 const tell=m=>self.clients.matchAll({includeUncontrolled:true,type:'window'}).then(cs=>cs.forEach(c=>c.postMessage(m)));
 let busy=null;
 const precache=()=>busy||(busy=(async()=>{
