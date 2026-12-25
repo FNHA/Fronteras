@@ -1,0 +1,16 @@
+name: pruebas
+# En cada cambio: compila y juega partidas simuladas, y prueba tele + móviles con un servidor local.
+on: [push, workflow_dispatch]
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - run: python3 build.py
+      - run: cd tests && npm install && npx playwright install --with-deps chromium
+      - run: cd tests && node sim.js
+      - run: cd tests && node moviles.mjs
+      - run: cd tests && node sinred.mjs

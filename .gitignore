@@ -1,0 +1,5 @@
+tests/node_modules/
+tests/*.png
+tests/*.jpg
+tests/package-lock.json
+__pycache__/

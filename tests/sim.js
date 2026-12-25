@@ -1,0 +1,37 @@
+// Partidas completas con bots en jsdom, comprobando en cada paso que el estado es legal.
+// Uso: node sim.js [rápido]   (compila antes con: python3 ../build.py)
+const {JSDOM}=require('jsdom');const fs=require('fs');const path=require('path');
+const html=fs.readFileSync(path.join(__dirname,'../dist/index.html'),'utf8');const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function abrir(){const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'https://prueba.local/',beforeParse(w){w.__fast=true;w.__MQTT=[];w.TextEncoder=require('util').TextEncoder;w.TextDecoder=require('util').TextDecoder;w.HTMLCanvasElement.prototype.getContext=()=>null;}});
+  const w=dom.window,errs=[];w.addEventListener('error',e=>errs.push(e.message));w.console.error=(...a)=>errs.push(a.map(String).join(' '));return {w,errs};}
+function legal(w,G){return w.eval(`(()=>{const s=G.s,N=mapOf(s).N,e=[];if(s.n.some(x=>!(x>=1)||x!==Math.floor(x)))e.push('territorio sin tropas');if(s.own.some(x=>x>=G.players.length||x<-1))e.push('dueño raro');
+  const c=[...s.deck,...s.disc,...s.cards.flat()];if(c.length!==N+2||new Set(c).size!==N+2)e.push('cartas perdidas o repetidas: '+c.length);if(s.res<0)e.push('refuerzo negativo');G.players.forEach((_,i)=>{const T=terrs(s,i).length;if(!T&&alive(s,i))e.push('sin territorios y vivo');if(T&&!alive(s,i))e.push('eliminado con territorios');});
+  if(!alive(s,G.current)&&G.phase==='play')e.push('juega un eliminado');return e;})()`);}
+async function partida(n,opts,lvls){const {w,errs}=abrir(),d=w.document;const click=s=>d.querySelector(s).dispatchEvent(new w.MouseEvent('click',{bubbles:true}));await sleep(10);click(`[data-act="mn"][data-n="${n}"]`);
+  for(let i=0;i<n;i++)d.getElementById('ai'+i).value=String(lvls[i%lvls.length]);for(const [k,v] of Object.entries(opts)){const e=d.getElementById('op_'+k);e.value=String(v);if(e.value!==String(v))throw new Error('opción '+k);}
+  w.eval('render=()=>{};');click('[data-act="start"]');const t0=Date.now();let G=w.eval('G'),pasos=0;
+  // se avanza en bucle directo, sin esperar al reloj
+  while(G.phase==='order'&&Date.now()-t0<8000)await sleep(3);
+  while(G.phase==='play'&&pasos<60000&&!errs.length){w.eval(`(()=>{for(let i=0;i<40&&G.phase==='play';i++){const id=GAME.ai(G,G.current,G.players[G.current].ai);if(!GAME.can(G,G.current,id))throw new Error('jugada ilegal del bot '+id+' '+G.s.sub);doAct(G.current,id);}})()`);pasos+=40;errs.push(...legal(w,G));}
+  const s=G.s,r={n,...opts,fase:G.phase,gana:G.winner,nivel:G.winner>=0?G.players[G.winner].ai:0,rondas:Math.max(...s.tc),mis:s.mis&&G.winner>=0?s.mis[G.winner].k:'',caidos:s.out.length,puesto:G.order&&G.order.indexOf(G.winner),errs};
+  if(G.phase==='over')w.eval('UI.modal="over";overHTML()');w.close();return r;}
+(async()=>{const {w}=abrir();await sleep(10);let mal=0;const ck=(q,b)=>{console.log(b?'✔':'✘',q);if(!b)mal++;};
+  // --- reglas delicadas ---
+  const P=w.eval('JSON.stringify(RP)');const R=JSON.parse(P);ck('probabilidades 3 contra 2 (37,2 / 33,6 / 29,3 %)',Math.abs(R['3-2'][0]-.37166)<1e-4&&Math.abs(R['3-2'][1]-.33578)<1e-4&&Math.abs(R['3-2'][2]-.29257)<1e-4);
+  ck('1 contra 1: gana el atacante el 41,7 %',Math.abs(R['1-1'][0]-15/36)<1e-9);
+  ck('la probabilidad mostrada coincide con 40.000 batallas simuladas',w.eval(`[[5,3],[10,8],[2,1],[4,6]].every(([a,d])=>{let k=0;for(let i=0;i<10000;i++){let A=a,D=d;while(A>1&&D>0){const x=Array.from({length:Math.min(3,A-1)},()=>rnd(6)).sort((p,q)=>q-p),y=Array.from({length:Math.min(2,D)},()=>rnd(6)).sort((p,q)=>q-p);for(let j=0;j<Math.min(x.length,y.length);j++)x[j]>y[j]?D--:A--;}if(!D)k++;}return Math.abs(k/10000-odds(a,d))<.025;})`));
+  ck('mapa del mundo: 50 territorios, vecinos simétricos y todo conectado',w.eval(`(()=>{const M=getMap('mundo');const v=new Set([0]),q=[0];while(q.length)M.nb[q.pop()].forEach(u=>{if(!v.has(u)){v.add(u);q.push(u);}});return M.N===50&&v.size===50&&M.nb.every((l,a)=>l.every(b=>M.nb[b].includes(a)));})()`));
+  ck('40 archipiélagos: conectados y con el tamaño pedido',w.eval(`(()=>{for(let i=0;i<40;i++){const nT=28+i%5*4,M=randomMap(1000+i*77,nT);if(!M.seed||Math.abs(M.N-nT)>5)return false;const v=new Set([0]),q=[0];while(q.length)M.nb[q.pop()].forEach(u=>{if(!v.has(u)){v.add(u);q.push(u);}});if(v.size!==M.N)return false;const M2=tryMap(M.seed,nT);if(!M2||M2.d.join()!==M.d.join())return false;}return true;})()`));
+  const st=`(()=>{G={players:[0,1,2].map(i=>({name:'J'+i,color:'#fff',ai:0})),opts:{},phase:'play',current:0,order:[0,1,2],turnN:0,log:[],winner:-1,id:'x',game:'fronteras'};G.s=newState(3,{mapa:'mundo',obj:'total',rondas:0,reparto:'auto',cartas:'crec'});const s=G.s;UI.modal=null;return s;})()`;
+  ck('última baja: elimina, hereda cartas, canjea a la fuerza y vuelve a atacar',w.eval(`(()=>{const s=${st};const M=mapOf(s);s.own.fill(0);s.n.fill(1);const t=5,f=M.nb[5][0];s.own[t]=1;s.own[40]=2;s.n[f]=60;s.sub='atk';s.deck=s.deck.concat(s.cards.flat());const tk=k=>{s.deck.splice(s.deck.indexOf(k),1);return k;};s.cards=[[tk(0),tk(1),tk(2)],[tk(3),tk(6),tk(9)],[]];doAct(0,'atk:'+f+':'+t+':1');
+     if(s.own[t]!==0||s.killer[1]!==0||s.cards[0].length!==6||s.sub!=='occ')return false;doAct(0,'occ:'+s.occ.max);if(s.sub!=='ref'||canDo(s,0,'go'))return false;doAct(0,'cards');if(s.cards[0].length!==3||s.res!==4)return false;doAct(0,'put:'+t+':4');doAct(0,'go');if(s.sub!=='atk')return false;const c=G.current;doAct(0,'fin');return c===0&&G.current===2&&s.cards[0].length===4;})()`));
+  ck('se rechazan jugadas ilegales',w.eval(`(()=>{const s=${st};const M=mapOf(s);s.sub='atk';const f=s.own.indexOf(0),e=s.own.findIndex((x,i)=>x!==0&&!M.nb[f].includes(i));s.n[f]=5;return !canDo(s,0,'atk:'+f+':'+e+':1')&&!canDo(s,0,'atk:'+f+':NaN:1')&&!canDo(s,0,'put:'+f+':1')&&!canDo(s,0,'atk:'+f+':999:0')&&!canDo(s,0,'atk')&&!canDo(s,0,'fort:1')&&!canDo(s,0,'zzz')&&!canDo(s,0,'atk:-1:0:0');})()`));
+  ck('misión de eliminar: cambia si lo elimina otro',w.eval(`(()=>{const s=${st};s.goal='mision';s.mis=[{k:'kill',p:1},{k:'cnt',n:49},{k:'cnt',n:49}];s.killer[1]=2;const a=misNow(s,0).k==='cnt';s.killer[1]=0;return a&&misDone(s,0);})()`));
+  ck('comodines y tríos',w.eval(`setKind([0,3,6],50)===0&&setKind([0,1,2],50)===3&&setKind([0,50,51],50)>=0&&setKind([0,3,1],50)===-1&&setKind([0,1,50],50)===3`));
+  w.close();
+  // --- partidas ---
+  const J=[];for(const n of [2,3,4,5,6,7,8])for(const mapa of ['mundo','azar'])for(const o of [{obj:'mision',rondas:0},{obj:'dom',rondas:0,reparto:'manual'},{obj:'total',rondas:0,cartas:'crec'},{obj:'mision',rondas:6,cartas:'fijas'}])J.push([n,{mapa,...o}]);
+  const R0=[];for(const [n,o] of J)for(let k=0;k<(o.obj==='mision'&&!o.rondas?(+process.env.REP||2):1);k++){const r=await partida(n,o,[1,2,3]);R0.push(r);if(r.fase!=='over'||r.errs.length){mal++;console.log('✘',JSON.stringify(r));}}
+  const av=l=>l.length?Math.round(l.reduce((a,b)=>a+b,0)/l.length*10)/10:'-';for(const o of ['mision','dom','total'])for(const n of [2,3,4,6,8]){const l=R0.filter(r=>r.obj===o&&!r.rondas0&&r.n===n&&!(r.cartas==='fijas'));console.log(o,n+'j','rondas',l.map(r=>r.rondas).join(' '),'media',av(l.map(r=>r.rondas)),'nivel ganador',l.map(r=>r.nivel).join(''));}
+  const m=R0.filter(r=>r.obj==='mision');console.log('misiones que ganan',JSON.stringify(m.reduce((a,r)=>(a[r.mis]=(a[r.mis]||0)+1,a),{})),'puesto de salida',JSON.stringify(R0.filter(r=>r.n===4).reduce((a,r)=>(a[r.puesto]=(a[r.puesto]||0)+1,a),{})));
+  console.log(mal?`❌ ${mal} problemas`:`✅ ${R0.length} partidas completas y reglas correctas`);process.exit(mal?1:0);})();

@@ -1,0 +1,44 @@
+/* ===== sonido y dados =====
+   Sonidos cortos sintetizados para la interfaz (clics, dados, avisos, fanfarria).
+   Lección aprendida: para ambientes largos (lluvia, mar…) usar grabaciones reales con licencia libre, no ruido sintético. */
+const SND={ctx:null,on:true,vol:.5};
+function sndUnlock(){if(SND.ctx){if(SND.ctx.state==='suspended')SND.ctx.resume();return;}try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;SND.ctx=new C();SND.g=SND.ctx.createGain();SND.g.gain.value=SND.vol;SND.g.connect(SND.ctx.destination);}catch(e){}}
+try{SND.on=localStorage.getItem('juegos-snd')!=='0';}catch(e){}
+function tone(f,t,d,type,v,slide){const C=SND.ctx;if(!C||!SND.on)return;const o=C.createOscillator(),g=C.createGain(),t0=C.currentTime+(t||0);o.type=type||'sine';o.frequency.setValueAtTime(f,t0);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t0+d);
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v||.2,t0+.01);g.gain.exponentialRampToValueAtTime(.0008,t0+d);o.connect(g);g.connect(SND.g);o.start(t0);o.stop(t0+d+.05);}
+function knock(t,v){const C=SND.ctx;if(!C||!SND.on)return;const n=Math.floor(C.sampleRate*.05),b=C.createBuffer(1,n,C.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(C.sampleRate*.006));
+  const s=C.createBufferSource();s.buffer=b;const f=C.createBiquadFilter();f.type='bandpass';f.frequency.value=1800+Math.random()*900;f.Q.value=1.4;const g=C.createGain();g.gain.value=v||.5;s.connect(f);f.connect(g);g.connect(SND.g);s.start(C.currentTime+(t||0));}
+function sfx(k){try{
+  if(k==='dice'){for(let i=0;i<7;i++)knock(i*.06+Math.random()*.03,.35+Math.random()*.3);}
+  else if(k==='land')knock(0,.5);
+  else if(k==='click')tone(880,0,.06,'triangle',.08);
+  else if(k==='turn'){tone(660,0,.12,'sine',.12);tone(990,.1,.18,'sine',.1);}
+  else if(k==='bad')tone(220,0,.25,'sawtooth',.08,140);
+  else if(k==='good'){tone(523,0,.12,'triangle',.12);tone(784,.08,.16,'triangle',.11);}
+  else if(k==='win'){[523,659,784,1047].forEach((f,i)=>tone(f,i*.13,.35,'triangle',.14));tone(1047,.55,.7,'sine',.1);}
+}catch(e){}}
+
+/* dados: cubos en CSS 3D que caen, ruedan y rebotan en el centro del tablero.
+   Funcionan siempre (no necesitan WebGL) y se ven igual en cualquier portátil. */
+function pips(v){const P={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[v]||[];let h='';for(let k=0;k<9;k++)h+=`<i${P.includes(k)?' class="on"':''}></i>`;return h;}
+function dieHTML(v,cls){return `<span class="die ${cls||''}">${pips(v)}</span>`;}
+const CDF={1:[0,0],6:[0,180],3:[0,-90],4:[0,90],2:[-90,0],5:[90,0]};
+function rollDice(vals,done){
+  if(window.__fast){done&&done();return;}
+  const host=document.getElementById('board')||document.body;let ov=document.getElementById('cdice');if(ov)ov.remove();
+  ov=document.createElement('div');ov.id='cdice';
+  const faces=()=>[[1,'translateZ(var(--h))'],[6,'rotateY(180deg) translateZ(var(--h))'],[3,'rotateY(90deg) translateZ(var(--h))'],[4,'rotateY(-90deg) translateZ(var(--h))'],[2,'rotateX(90deg) translateZ(var(--h))'],[5,'rotateX(-90deg) translateZ(var(--h))']].map(([n,t])=>`<div class="cf" style="transform:${t}">${pips(n)}</div>`).join('');
+  ov.innerHTML=vals.map(()=>`<div class="cdw"><div class="cdsh"></div><div class="cdc">${faces()}</div></div>`).join('');host.appendChild(ov);
+  const W=[...ov.querySelectorAll('.cdw')],t0=performance.now(),T=1350,n=vals.length,R=vals.map(()=>({sx:(Math.random()<.5?-1:1)*(300+Math.random()*160),sy:-360-Math.random()*80,rx:720+rnd(3)*360,ry:540+rnd(3)*360,rz:(Math.random()-.5)*40,land:0}));
+  sfx('dice');let fired=false;
+  const step=now=>{if(!ov.isConnected)return;const u=Math.min(1,(now-t0)/T);
+    W.forEach((w,i)=>{const r=R[i],e=1-Math.pow(1-u,2.4),ox=(i-(n-1)/2)*130,x=ox+r.sx*(1-e);let y;
+      if(u<.18)y=r.sy*(1-u/.18)-60*(u/.18);else{const v=(u-.18)/.82;y=-Math.abs(Math.cos(v*Math.PI*2.5))*Math.pow(1-v,1.7)*100;const bb=Math.floor(v*2.5+.5);if(bb>r.land){r.land=bb;if(bb>1)sfx('land');}}
+      const f=CDF[vals[i]],k=Math.pow(1-u,2.2);
+      w.style.transform=`translate(${x}px,${y}px)`;w.querySelector('.cdc').style.transform=`rotateX(${f[0]-18+r.rx*k}deg) rotateY(${f[1]+20+r.ry*k}deg) rotateZ(${r.rz*k}deg)`;
+      const sh=w.querySelector('.cdsh'),hk=Math.max(.3,1+y/240);sh.style.transform=`translate(-50%,${-y}px) scale(${hk})`;sh.style.opacity=hk;});
+    if(u<1){requestAnimationFrame(step);return;}
+    if(!fired){fired=true;try{done&&done();}catch(x){console.error(x);}}
+    setTimeout(()=>{ov.classList.add('out');setTimeout(()=>ov.remove(),450);},1400);};
+  requestAnimationFrame(step);
+}

@@ -1,0 +1,7 @@
+// Copia sin conexión: guardar, cortar la red, recargar y jugar.
+import {chromium} from 'playwright';import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
+const root=path.join(path.dirname(fileURLToPath(import.meta.url)),'../docs'),T={'.html':'text/html','.js':'text/javascript','.png':'image/png','.json':'application/json','.webmanifest':'application/manifest+json'};
+const sv=http.createServer((q,r)=>{let f=q.url.split('?')[0];if(f.endsWith('/'))f+='index.html';fs.readFile(path.join(root,f),(e,d)=>{if(e){r.writeHead(404);r.end();return;}r.writeHead(200,{'content-type':T[path.extname(f)]||'text/plain'});r.end(d);});}).listen(8091);
+const b=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--no-sandbox']}),c=await b.newContext(),p=await c.newPage();const err=[];p.on('pageerror',e=>err.push(e.message));await p.addInitScript('window.__MQTT=[]');
+await p.goto('http://127.0.0.1:8091/');await p.waitForSelector('.offok',{timeout:30000});sv.close();sv.closeAllConnections&&sv.closeAllConnections();await c.setOffline(true);await p.reload();
+await p.selectOption('#op_mapa','azar');await p.click('[data-act=start]');await p.waitForSelector('.tvm .tk');const n=await p.evaluate(()=>window.__G().s.own.length);console.log(n>20&&!err.length?`✅ sin red: carga y empieza partida (${n} territorios)`:'❌ '+err.join());await b.close();process.exit(n>20&&!err.length?0:1);
