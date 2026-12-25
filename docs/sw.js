@@ -1,5 +1,5 @@
 /* copia sin conexión del juego */
-const V='38bcfdbd',ID='fronteras',CACHE=ID+'-'+V,FILES=["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-mask.png"];
+const V='79a5473f',ID='fronteras',CACHE=ID+'-'+V,FILES=["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-mask.png"];
 const tell=m=>self.clients.matchAll({includeUncontrolled:true,type:'window'}).then(cs=>cs.forEach(c=>c.postMessage(m)));
 let busy=null;
 const precache=()=>busy||(busy=(async()=>{
