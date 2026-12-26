@@ -6,8 +6,13 @@ Hecho sobre la plantilla `FNHA/plantilla-juegos`. Web: https://fnha.github.io/Fr
 - **Mapas:** el mundo real con países y provincias (60 territorios, 6 continentes) España por provincias (51 territorios) o un archipiélago nuevo en cada partida.
 - **Expansiones:** 21 módulos combinables (`src/juego/expansiones.js`): capitales, castillo, ciudades, fortalezas, generales, cartas de mando, misiles, monedas, facciones, dioses, Luna, colonias submarinas, niebla, ventiscas, portales, peste, zombis, sucesos, caravana, alianzas y legado. Además, equipos.
 - **Experiencia** (`src/juego/extras.js`): dados del defensor y apuestas secretas desde el móvil, preparar el turno, sucesos del eliminado, cámara de batalla, resumen final con gráfica y premios, liga de amigos, campaña de 5 capítulos, partida exprés, explicaciones y tutorial.
+- **La mesa** (`src/core/mesa.js`): el primer móvil que entra dirige 👑 (jugadores, modo, empezar, pausa, ritmo, relevo por un bot, revancha) y puede pasar el mando; nombres desde el móvil; cada asiento es de quien se sentó; si alguien se levanta o pierde la conexión, un bot juega por él hasta que vuelva.
+- **Escena** (`src/juego/escena.js`): conquistas, tropas en marcha, barcos, nubes, humo, cambio de turno, bots que hablan, victoria con fuegos artificiales y repetición de la partida; modos de un toque; turno resumido de los bots y final rápido. `?diag` enseña los fotogramas por segundo.
+- **Notas secretas** (`src/juego/notas.js`): de móvil a móvil; se leen todas al final.
+- **Bots** (`src/juego/bots.js`): el difícil planea cadenas de conquistas con probabilidades exactas. Sus pesos salen de `herramientas/entrenar.js`.
+- **Narrador:** corresponsal de guerra con sonido de radio (`herramientas/voz.py`, voz Piper davefx, CC0). Frases en `src/juego/frases.json`.
 - **Sonido:** `herramientas/sonidos.py` compone la música en tres capas y los efectos en `recursos/`, con muestras CC0. `build.py` los copia a `docs/a/` y los incrusta en `dist/`.
-- **Objetivos:** misión secreta, dominar el 60% o conquista total. Rondas máximas opcionales.
+- **Objetivos:** misión secreta, dominar el 60%, capitales (hay que conservarlas hasta tu siguiente turno), objetivos públicos, asesino secreto o conquista total. Rondas máximas opcionales.
 - **Móvil:** mapa propio con zoom, refuerzos, ataques con probabilidad exacta (con dados o bombardeo directo), misión y cartas en privado.
 
 ## Archivos del juego (`src/juego/`)
@@ -26,6 +31,9 @@ Hecho sobre la plantilla `FNHA/plantilla-juegos`. Web: https://fnha.github.io/Fr
 python3 build.py
 cd tests && npm install
 node sim.js        # reglas delicadas y partidas completas con bots
+node bots.js       # ninguna partida eterna, niveles de los bots y regla de las capitales
+node mesa.mjs      # 3 móviles: anfitrión, nombres, asientos, pausa, notas, relevo y revancha (URL=... en directo)
+node ritmo.mjs     # turno resumido, final rápido, panel lateral, victoria y repetición
 node moviles.mjs   # tele + 2 móviles con servidor local (URL=... para probar en directo)
 node sinred.mjs    # copia sin conexión
 node zoom.mjs     # capturas del zoom y de la elección de color

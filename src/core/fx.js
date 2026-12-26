@@ -10,7 +10,7 @@ function sndLoad(){const F=window.__SND;if(!F||PAD.on||typeof fetch==='undefined
 function smp(k,v){const n=SMPN[k],b=SMP[n?k+(1+rnd(n)):k],C=SND.ctx;if(!b||!C)return false;if(!SND.on)return true;const s=C.createBufferSource(),g=C.createGain();s.buffer=b;g.gain.value=v||1;s.connect(g);g.connect(SND.g);s.start();return true;}
 /* música en tres capas sincronizadas: suenan siempre las tres y solo cambia el volumen de cada una según la tensión */
 function musTick(){const C=SND.ctx;if(!C||PAD.on||!(SMP.m1&&SMP.m2&&SMP.m3))return;const want=MUS.on&&SND.on&&G&&(G.phase==='play'||G.phase==='order')&&UI.modal!=='menu'&&!document.hidden;
-  if(!MUS.g.length){if(!want)return;const t=C.currentTime+.1;MUS.g=[1,2,3].map(i=>{const s=C.createBufferSource(),g=C.createGain();s.buffer=SMP['m'+i];s.loop=true;s.loopStart=.15;s.loopEnd=.15+64*60/84;g.gain.value=0;s.connect(g);g.connect(SND.g);s.start(t);return g;});}
+  if(!MUS.g.length){if(!want)return;const t=C.currentTime+.1;MUS.g=[1,2,3].map(i=>{const s=C.createBufferSource(),g=C.createGain();s.buffer=SMP['m'+i];s.loop=true;s.loopStart=.15;s.loopEnd=.15+64*60/84;g.gain.value=0;s.connect(g);if(!SND.mg){SND.mg=C.createGain();SND.mg.connect(SND.g);}g.connect(SND.mg);s.start(t);return g;});}
   const lv=want?(GAME.tension?GAME.tension(G):0):-1;if(lv===MUS.lv)return;MUS.lv=lv;const V=lv<0?[0,0,0]:[[.5,0,0],[.42,.4,0],[.36,.4,.42]][lv];MUS.g.forEach((g,i)=>g.gain.setTargetAtTime(V[i],C.currentTime,lv<0?.4:1.4));}
 setInterval(musTick,500);
 try{SND.on=localStorage.getItem(SND.key)!=='0';}catch(e){}
@@ -26,7 +26,7 @@ function knock(t,v){const C=SND.ctx;if(!C||!SND.on)return;const n=Math.floor(C.s
 function padBeep(n){try{for(let i=0;i<n;i++){tone(880,i*.16,.12,'triangle',.3);tone(1320,i*.16+.05,.1,'sine',.2);}}catch(e){}}
 /* botón «Probar sonido»: cañonazo y explicación de lo que pasa */
 function sndTest(){SND.on=MUS.on=true;try{localStorage.setItem(SND.key,'1');localStorage.setItem('juegos-mus','1');}catch(e){}sndUnlock();const t0=Date.now(),go=()=>{const r=SND.ctx&&SND.ctx.state==='running';if((!r||!SMP.boom1||!SMP.boom2)&&Date.now()-t0<4000){setTimeout(go,150);return;}if(!r){toast('⚠️ Este navegador está bloqueando el sonido',6000);return;}sfx('boom');setTimeout(()=>sfx('good'),1300);toast('🔊 Suenan un cañón y una fanfarria. Si no los oyes, sube el volumen o elige la tele como salida de sonido',7000);};go();}
-function sfx(k){try{if(PAD.on&&k!=='dice'&&k!=='land')return;if(smp(k,{land:.7,turn:.6,clash:.7,roll:.6,boom:1.1}[k]))return;if(k==='ko')k='bad';
+function sfx(k){try{if((PAD.on&&k!=='dice'&&k!=='land')||UI.mute)return;if(k==='fw'){smp('boom',.28);return;}if(smp(k,{land:.7,turn:.6,clash:.7,roll:.6,boom:1.1}[k]))return;if(k==='ko')k='bad';
   if(k==='dice'){for(let i=0;i<7;i++)knock(i*.06+Math.random()*.03,.35+Math.random()*.3);}
   else if(k==='boom'){tone(150,0,.5,'sine',.5,38);knock(0,.9);knock(.05,.6);knock(.12,.35);}
   else if(k==='land')knock(0,.5);

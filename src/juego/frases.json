@@ -1,0 +1,23 @@
+{
+ "inicio1": "Les habla el corresponsal. La guerra ha comenzado. Mucha suerte a todos.",
+ "inicio2": "Les habla su corresponsal. Los ejércitos están en posición. Que empiece la batalla.",
+ "region1": "¡Una región entera, bajo un solo mando!",
+ "region2": "Atención: hay una región completa en las mismas manos.",
+ "fuera1": "Un ejército menos. Su bandera desaparece del mapa.",
+ "fuera2": "Se confirma: uno de los contendientes ha caído.",
+ "capital1": "¡Atención! Ha caído una capital.",
+ "capital2": "Última hora: una capital cambia de dueño.",
+ "corona": "Atención. Si nadie lo impide, la guerra acaba en el próximo turno.",
+ "azar1": "¡Increíble! Lo ha conseguido contra todo pronóstico.",
+ "azar2": "Nadie daba un duro por ese ataque. Y ahí está.",
+ "batalla1": "Se avecina una gran batalla.",
+ "batalla2": "Todas las miradas, puestas en este frente.",
+ "ultima": "Última ronda. Es ahora o nunca.",
+ "tregua": "Se firma una tregua. Veremos cuánto dura.",
+ "traicion": "Atención: una traición. Alguien no ha cumplido su palabra.",
+ "tension": "El final se acerca. Alguien está a punto de lograrlo.",
+ "horda": "Los muertos avanzan. No es una metáfora.",
+ "pausa": "Alto el fuego. Partida en pausa.",
+ "final1": "La guerra ha terminado. Ya tenemos vencedor.",
+ "final2": "Fin de la guerra. El mundo tiene un nuevo dueño."
+}

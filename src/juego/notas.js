@@ -1,0 +1,23 @@
+/* ===== NOTAS SECRETAS =====
+   De móvil a móvil, sin que nadie más lo vea: la tele solo dice que alguien ha pasado una nota. No obligan a nada:
+   prometer y no cumplir también vale. Al acabar la partida, todas salen a la luz. */
+const NOTAS=[['tre','🕊️','¿Tregua? Si no me atacas, no te ataco.'],['ata','⚔️','Vamos los dos a por {j}.','j'],['cui','👀','Ojo con {j}, va lanzado.','j'],['reg','🗺️','Déjame {r} y no te molesto en otro sitio.','r'],['ok','🤝','Trato hecho.'],['no','🙅','Ni hablar.'],['gra','🙏','Gracias, te debo una.'],['ven','😈','Esto lo vas a pagar.']];
+const notaTx=(s,m,N)=>{const k=NOTAS.find(z=>z[0]===m.k);return k?`${k[1]} ${k[2].replace('{j}',N[m.x]||'').replace('{r}',(mapOf(s).regs[m.x]||{}).name||'')}`:'';};
+const notaMax=4;
+function notaSend(G,a,d){const s=G.s,b=+d.b,k=NOTAS.find(z=>z[0]===d.k),x=d.x==null?-1:+d.x;if(!k||G.phase!=='play'||!Number.isInteger(b)||b===a||!G.players[b]||isAI(b)||!phoneOf(b))return false;if(k[3]==='j'&&(!G.players[x]||x===a||x===b||!alive(s,x)))return false;if(k[3]==='r'&&!mapOf(s).regs[x])return false;
+  s.nts=s.nts||[];const rd=Math.max(...s.tc)+1;if(s.nts.filter(m=>m.a===a&&m.r===rd).length>=notaMax)return false;s.nts.push({a,b,k:d.k,x,r:rd,i:(s.ntn=(s.ntn||0)+1)});if(s.nts.length>80)s.nts.shift();if(d.k==='ok'){s.pal=s.pal||{};s.pal[a+'-'+b]=rd+1;}
+  note([`📨 ${G.players[a].name} pasa una nota secreta a ${G.players[b].name}`]);sfx('land');changed();return true;}
+/* palabra dada y rota: cuenta para el premio al traidor */
+function notaBreak(s,a,b){const k=a+'-'+b,rd=Math.max(...s.tc)+1;if(!s.pal||!(s.pal[k]>=rd))return;delete s.pal[k];hiOf(s).tr[a]++;s.rota=s.rota||[];s.rota.push([a,b,rd]);voz('traicion');}
+const notasOf=(s,p)=>(s.nts||[]).filter(m=>m.a===p||m.b===p).slice(-8);
+/* móvil */
+function notasHTML(V){const s=V.s,L=V.me.nts||[],T=(V.taken||[]).filter(i=>i!==V.pi&&!V.ai[i]);if(!T.length&&!L.length)return '';const N=SEL.nt||{},nw=L.filter(m=>m.b===V.pi&&m.i>(SEL.ntv||0)).length,left=notaMax-L.filter(m=>m.a===V.pi&&m.r===Math.max(...s.tc)+1).length,b=(a,l,c)=>`<button class="btn sm ${c||''}" data-act="gx" data-x="nota" ${a}>${l}</button>`;let h='';
+  h+=L.slice().reverse().slice(0,5).map(m=>`<div class="nta${m.b===V.pi?'':' mia'}" style="--pc:${V.colors[m.a]}"><small>${m.b===V.pi?'De '+esc(V.names[m.a]):'Para '+esc(V.names[m.b])} · ronda ${m.r}</small>${esc(notaTx(s,m,V.names))}</div>`).join('');
+  if(V.phase==='play'){if(left<1)h+='<p class="sub">Ya has escrito todas las notas de esta ronda.</p>';else if(N.to==null)h+=`<p class="sub">Escribir a (te quedan ${left}):</p><div class="nbt">${T.map(i=>b(`data-to="${i}"`,`<i class="dot" style="--pc:${V.colors[i]}"></i> ${esc(V.names[i])}`)).join('')||'<span class="sub">No hay más móviles conectados</span>'}</div>`;
+    else if(!N.k)h+=`<p class="sub">A <b style="color:${V.colors[N.to]}">${esc(V.names[N.to])}</b>, en secreto:</p>${NOTAS.map(k=>b(`data-k="${k[0]}"`,`${k[1]} ${k[2].replace('{j}','…').replace('{r}','…')}`,'nl')).join('')}${b('data-c="1"','✖ Cancelar')}`;
+    else{const k=NOTAS.find(z=>z[0]===N.k);h+=`<p class="sub">${k[1]} ${k[2].replace('{j}','…').replace('{r}','…')}</p><div class="nbt">${k[3]==='j'?V.names.map((n,i)=>i).filter(i=>i!==V.pi&&i!==N.to&&alive(s,i)).map(i=>b(`data-v="${i}"`,`<i class="dot" style="--pc:${V.colors[i]}"></i> ${esc(V.names[i])}`)).join(''):mapOf(s).regs.map((r,i)=>b(`data-v="${i}"`,esc(r.name))).join('')}</div>${b('data-c="1"','✖ Cancelar')}`;}}
+  return `<details class="nts"${SEL.nto||nw?' open':''}><summary data-act="gx" data-x="nota" data-o="1">📨 Notas secretas${nw?` <b class="nw">${nw} nueva${nw>1?'s':''}</b>`:''}</summary>${h}</details>`;}
+function notaUI(d,t){const V=env();if(!V)return;if(d.o){SEL.nto=!(SEL.nto||V.me.nts&&V.me.nts.some(m=>m.b===V.pi&&m.i>(SEL.ntv||0)));if(!SEL.nto)SEL.ntv=(V.me.nts||[]).reduce((a,m)=>Math.max(a,m.i),0);}
+  else if(d.c)SEL.nt=null;else if(d.to!=null){SEL.nto=true;SEL.nt={to:+d.to};}else if(d.k){SEL.nt.k=d.k;if(!NOTAS.find(z=>z[0]===d.k)[3]){padSend({a:'nota',b:SEL.nt.to,k:d.k});SEL.nt=null;}}else if(d.v!=null){padSend({a:'nota',b:SEL.nt.to,k:SEL.nt.k,x:+d.v});SEL.nt=null;}SEL.ntv=(V.me.nts||[]).reduce((a,m)=>Math.max(a,m.i),0);GAME.padUpdate();}
+/* panel final: lo que se decían */
+function notasOver(G){const s=G.s,L=(s.nts||[]).slice(-14);if(!L.length)return '';const N=G.players.map(p=>p.name),q=i=>`<b style="color:${G.players[i].color}">${esc(N[i])}</b>`;return `<details class="lgo" open><summary><b>📨 Las notas secretas, al descubierto</b></summary>${L.map(m=>`<div>R${m.r} · ${q(m.a)} a ${q(m.b)}: ${esc(notaTx(s,m,N))}</div>`).join('')}${(s.rota||[]).map(([a,b,r])=>`<div>💔 R${r} · ${q(a)} rompió su palabra con ${q(b)}</div>`).join('')}</details>`;}

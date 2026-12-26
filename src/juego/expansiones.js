@@ -3,7 +3,7 @@
    de conquista de territorios; nombres, textos y dibujos propios. El estado vive en s (G.s); s.x dice cuáles están activas. */
 const EXPS=[
   ['cap','👑','Capitales','Cada jugador tiene una capital que defiende con 3 dados. Cada capital enemiga que controles da +2 tropas por turno.'],
-  ['cast','🏯','Rey en su castillo','Si pierdes tu capital, quedas eliminado y tus demás territorios pasan a ser neutrales. En la primera ronda no se pueden atacar las capitales. Partidas rápidas.'],
+  ['cast','🏯','Rey en su castillo','Si pierdes tu capital, quedas eliminado y tus demás territorios pasan a ser neutrales. El castillo gana 3 guardias cada turno y no se puede atacar en las dos primeras rondas. Partidas rápidas.'],
   ['cit','🏙️','Ciudades','Territorios con ciudad: +1 tropa por turno a quien los controle.'],
   ['fort','🏰','Fortalezas y búnkeres','Territorios fortificados: +1 al dado más alto del defensor.'],
   ['gen','🎖️','Generales','Cada jugador tiene un general: +1 al dado más alto donde ataca o defiende. Avanza con tus tropas; si lo capturan, vuelve en tu próximo turno.'],
@@ -37,7 +37,7 @@ function nbs(s,t){const M=mapOf(s);let L=M.nb[t];if(s.storm)L=L.filter(u=>!M.sk.
 const isSea=(s,a,b)=>{const M=mapOf(s);return M.sk.has(Math.min(a,b)*1000+Math.max(a,b))||!M.nb[a].includes(b);};
 const mates=(s,a,b)=>a===b||(!!s.team&&a>=0&&b>=0&&s.team[a]===s.team[b]);
 const truce=(s,a,b)=>a>=0&&b>=0&&(mates(s,a,b)||(s.tru||[]).some(z=>(z.a===a&&z.b===b)||(z.a===b&&z.b===a)));
-function atkNb(s,t){const o=s.own[t];let L=nbs(s,t).filter(u=>s.own[u]!==o&&!truce(s,o,s.own[u]));if(s.buf&&s.buf.nav&&mapOf(s).coast[t]){const C=mapOf(s).coast;s.own.forEach((q,u)=>{if(C[u]&&q!==o&&q!==-2&&!truce(s,o,q)&&!L.includes(u))L.push(u);});}if(s.x&&s.x.cast&&s.rd===1&&s.cap)L=L.filter(u=>!(s.cap.includes(u)&&s.own[u]>=0));return L;}
+function atkNb(s,t){const o=s.own[t];let L=nbs(s,t).filter(u=>s.own[u]!==o&&!truce(s,o,s.own[u]));if(s.buf&&s.buf.nav&&mapOf(s).coast[t]){const C=mapOf(s).coast;s.own.forEach((q,u)=>{if(C[u]&&q!==o&&q!==-2&&!truce(s,o,q)&&!L.includes(u))L.push(u);});}if(s.x&&s.x.cast&&s.rd<=2&&s.cap)L=L.filter(u=>!(s.cap.includes(u)&&s.own[u]>=0));return L;}
 /* ---------- modificadores de una batalla ---------- */
 function ctx(s,f,t){const a=s.own[f],d=s.own[t],b=s.buf||{};let am=0,dm=0,dd=2,tw=0,rr=0;const L=[];if(!s.x)return {am,dm,dd,tw,rr,L};const add=(q,v,i)=>{q==='a'?am+=v:dm+=v;L.push([q,(v>0?'+':'')+v+' '+i]);};
   if(s.gen){if(s.gen[a]===f)add('a',1,'🎖️');if(d>=0&&s.gen[d]===t)add('d',1,'🎖️');}if(b.am)add('a',1,'⚔️');if(b.sg)add('a',1,'🏹');if(s.fac){if(s.fac[a]===2&&isSea(s,f,t))add('a',1,'🏴‍☠️');if(d>=0&&s.fac[d]===1&&s.n[t]>=4)add('d',1,'⛰️');}
@@ -48,7 +48,7 @@ function ctx(s,f,t){const a=s.own[f],d=s.own[t],b=s.buf||{};let am=0,dm=0,dd=2,t
 function xBlock(s,M){if(!xon(s,'vent'))return [];const N=M.N,want=Math.max(2,Math.round(N*.09)),B=new Set();for(const t of shuffle(Array.from({length:N},(_,i)=>i))){if(B.size>=want)break;B.add(t);const st=[...Array(N).keys()].find(i=>!B.has(i)),v=new Set([st]),q=[st];while(q.length)M.nb[q.pop()].forEach(u=>{if(!B.has(u)&&!v.has(u)){v.add(u);q.push(u);}});if(v.size!==N-B.size||M.regs.some(r=>r.t.every(z=>B.has(z))))B.delete(t);}return [...B];}
 const LEGK='fronteras-legado',legAll=()=>{try{return JSON.parse(localStorage.getItem(LEGK)||'{}')||{};}catch(e){return {};}};
 function xSetup(s,P){const M=mapOf(s),N=M.N,free=()=>shuffle(s.own.map((o,t)=>t).filter(t=>s.own[t]!==-2)),x=s.x;s.rd=1;s.ct=0;s.cr=[];s.buf={};s.bon=new Array(P).fill(0);s.bt={};
-  if(x.cap||x.cast||s.goal==='cap'){x.cap=true;s.cap=[];for(let p=0;p<P;p++){const T=terrs(s,p).sort((a,b)=>enemyNb(s,a).length-enemyNb(s,b).length);const t=T[rnd(Math.max(1,Math.ceil(T.length/3)))];s.cap.push(t);s.n[t]+=x.cast?6:3;}}
+  if(x.cap||x.cast||s.goal==='cap'){x.cap=true;s.cap=[];for(let p=0;p<P;p++){const T=terrs(s,p).sort((a,b)=>enemyNb(s,a).length-enemyNb(s,b).length);const t=T[rnd(Math.max(1,Math.ceil(T.length/3)))];s.cap.push(t);s.n[t]+=x.cast?10:3;}}
   if(x.cit||x.fort||x.eco||x.leg)s.fo=new Array(N).fill(0);if(x.cit||x.leg)s.cit=new Array(N).fill(0);
   if(x.cit)free().slice(0,Math.round(N/6)).forEach(t=>s.cit[t]=1);if(x.fort)free().slice(0,Math.round(N/8)).forEach(t=>s.fo[t]=1);
   if(x.leg&&/^(mundo|esp)/.test(s.map)){const L=(s.camp?(CAMP()||{}).leg:legAll()[s.map.split('+')[0]])||{};Object.entries(L).forEach(([k,v])=>{const t=M.names.indexOf(k);if(t<0||s.own[t]===-2)return;if(v.c)s.cit[t]=1;if(v.f)s.fo[t]=v.f;});}
@@ -59,7 +59,7 @@ function xSetup(s,P){const M=mapOf(s),N=M.N,free=()=>shuffle(s.own.map((o,t)=>t)
   if(s.goal==='log'){s.lg=[];}}
 /* ---------- ingresos y comienzo de turno ---------- */
 function xIncome(s,p){let k=0;const L=[];const a=(v,t)=>{if(v){k+=v;L.push(`${v} ${t}`);}};if(!s.x)return {k,L};if(s.cit)a(terrs(s,p).filter(t=>s.cit[t]).length,'por ciudades');if(s.cap)a(2*s.cap.filter((t,q)=>q!==p&&s.own[t]===p).length,'por capitales');if(s.fac&&s.fac[p]===0)a(2,'del Imperio');if(s.car&&s.own[s.car.t]===p)a(3,'de la caravana');if(s.bon&&s.bon[p])a(s.bon[p],'de premio');return {k,L};}
-function xTurn(G,pi){const s=G.s;if(!s.x)return;s.ct=0;s.cr=[];s.buf={};s.bon[pi]=0;s.spy=null;if(s.gen&&(s.gen[pi]<0||s.own[s.gen[pi]]!==pi))s.gen[pi]=terrs(s,pi).sort((a,b)=>s.n[b]-s.n[a])[0];if(s.dio){if(s.dio[pi]>=0)s.dp[pi]=s.dio[pi];s.dio[pi]=-1;}
+function xTurn(G,pi){const s=G.s;if(!s.x)return;if(s.x.cast&&s.cap&&s.own[s.cap[pi]]===pi)s.n[s.cap[pi]]+=3;s.ct=0;s.cr=[];s.buf={};s.bon[pi]=0;s.spy=null;if(s.gen&&(s.gen[pi]<0||s.own[s.gen[pi]]!==pi))s.gen[pi]=terrs(s,pi).sort((a,b)=>s.n[b]-s.n[a])[0];if(s.dio){if(s.dio[pi]>=0)s.dp[pi]=s.dio[pi];s.dio[pi]=-1;}
   if(s.tac&&s.tac[pi].length<4)s.tac[pi].push(rnd(7));if(s.oro)s.oro[pi]+=1+Math.floor(terrs(s,pi).length/5);}
 /* ---------- final de ronda: lo que ocurre en el mapa ---------- */
 function xRound(G){const s=G.s,M=mapOf(s),out=[];if(!s.x)return out;s.rd++;s.storm=false;const live=G.players.map((_,i)=>i).filter(i=>alive(s,i)),nm=i=>G.players[i].name,own=t=>s.own[t]>=0;
@@ -76,7 +76,7 @@ function xRound(G){const s=G.s,M=mapOf(s),out=[];if(!s.x)return out;s.rd++;s.sto
     else{live.forEach(p=>{if(!s.deck.length)s.deck=shuffle(s.disc.splice(0));if(s.deck.length)s.cards[p].push(s.deck.pop());});out.push('📜 Mercado: todos ganan una carta');}}
   if(s.x.zom){const Z=()=>s.own.map((o,t)=>t).filter(t=>s.own[t]===-1),tot=s.n.reduce((a,n,t)=>a+(s.own[t]>=0?n:0),0);if(!Z().length){const T=s.own.map((o,t)=>t).filter(t=>own(t)&&terrs(s,s.own[t]).length>3&&s.n[t]<=2&&!(s.cap&&s.cap.includes(t)));if(T.length){const t=T[rnd(T.length)];s.own[t]=-1;s.n[t]=3;out.push(`🧟 Los zombis resurgen en ${M.names[t]}`);}}
     let zt=Z().reduce((a,t)=>a+s.n[t],0);Z().forEach(t=>{if(zt<tot*.45){s.n[t]++;zt++;}});let k=1+Math.floor(s.rd/3);const done=new Set();
-    for(const z of shuffle(Z())){if(k<=0)break;const T=nbs(s,z).filter(t=>own(t)&&!done.has(t)&&s.n[z]>=2*s.n[t]+1&&terrs(s,s.own[t]).length>1);if(!T.length)continue;const t=T.sort((a,b)=>s.n[a]-s.n[b])[0],p=s.own[t],loss=s.n[t],mv=Math.max(1,s.n[z]-loss-1);if(s.cap&&s.x.cast&&s.cap[p]===t)continue;s.own[t]=-1;s.n[t]=mv;s.n[z]=1;done.add(t);k--;xLost(G,p,t);out.push(`🧟 Los zombis toman ${M.names[t]} a ${nm(p)}`);}}
+    for(const z of shuffle(Z())){if(k<=0)break;const T=nbs(s,z).filter(t=>own(t)&&!done.has(t)&&s.n[z]>=2*s.n[t]+1&&terrs(s,s.own[t]).length>1);if(!T.length)continue;const t=T.sort((a,b)=>s.n[a]-s.n[b])[0],p=s.own[t],loss=s.n[t],mv=Math.max(1,s.n[z]-loss-1);if(s.cap&&s.x.cast&&s.cap[p]===t)continue;s.own[t]=-1;s.n[t]=mv;s.n[z]=1;done.add(t);k--;xLost(G,p,t);voz('horda',60000);out.push(`🧟 Los zombis toman ${M.names[t]} a ${nm(p)}`);}}
   xFix(s);return out;}
 const xFix=s=>{if(s.gen)s.gen.forEach((t,p)=>{if(t>=0&&s.own[t]!==p)s.gen[p]=-1;});};
 function xLost(G,p,t){const s=G.s;if(p>=0&&s.gen&&s.gen[p]===t)s.gen[p]=-1;}
@@ -99,10 +99,10 @@ function xAct(G,pi,k,x,done){const s=G.s,n=G.players[pi].name,nm=i=>G.players[i]
   if(k==='mi'){s.mi[pi]--;s.buf.mi=1;done({msg:`🎯 ${n} prepara un misil: su próximo dado más alto será un 6`});return true;}
   if(k==='god'){s.dio[pi]=x[0];sfx('good');done({msg:`${GODS[x[0]][0]} ${n} invoca al dios de ${GODS[x[0]][1]==='Guerra'||GODS[x[0]][1]==='Magia'?'la '+GODS[x[0]][1]:'el '+GODS[x[0]][1]}`.replace('de el ','del ')});return true;}
   if(k==='buy'){const I=SHOP[x[0]];s.oro[pi]-=I[2];if(x[0]===0)s.res+=2;else if(x[0]===1)s.fo[x[1]]=1;else if(x[0]===2)s.tac[pi].push(rnd(7));else if(x[0]===3)s.mi[pi]++;else s.buf.sg=1;sfx('land');done({msg:`💰 ${n} compra: ${I[1]}${x[0]===1?' en '+tname(s,x[1]):''}`});return true;}
-  if(k==='pact'){s.pd[pi]=s.rd;const q=x[0];if(isAI(q)){const m=s.mis&&misNow(s,q),yes=!(m&&m.k==='kill'&&m.p===pi)&&Math.random()<.55;if(yes)s.tru.push({a:pi,b:q,r:s.rd+2});done({msg:yes?`🤝 ${n} y ${nm(q)} firman una tregua de 2 rondas`:`🙅 ${nm(q)} rechaza la tregua de ${n}`});}else{s.prop.push({a:pi,b:q,r:s.rd+1});done({msg:`🤝 ${n} propone una tregua a ${nm(q)}`});}return true;}
+  if(k==='pact'){s.pd[pi]=s.rd;const q=x[0];if(isAI(q)){const m=s.mis&&misNow(s,q),yes=!(m&&m.k==='kill'&&m.p===pi)&&Math.random()<.55;if(yes){s.tru.push({a:pi,b:q,r:s.rd+2});voz('tregua');}done({msg:yes?`🤝 ${n} y ${nm(q)} firman una tregua de 2 rondas`:`🙅 ${nm(q)} rechaza la tregua de ${n}`});}else{s.prop.push({a:pi,b:q,r:s.rd+1});done({msg:`🤝 ${n} propone una tregua a ${nm(q)}`});}return true;}
   return false;}
 /* respuesta a una tregua: puede llegar fuera de turno, desde el móvil o la tele */
-function xReply(a,b,ok){const s=G&&G.s;if(!s||!s.prop)return;const i=s.prop.findIndex(z=>z.a===a&&z.b===b);if(i<0)return;s.prop.splice(i,1);const A=G.players[a].name,B=G.players[b].name;if(ok&&!truce(s,a,b))s.tru.push({a,b,r:s.rd+2});const m=ok?`🤝 ${A} y ${B} firman una tregua de 2 rondas`:`🙅 ${B} rechaza la tregua de ${A}`;toast(esc(m));log(m);changed();}
+function xReply(a,b,ok){const s=G&&G.s;if(!s||!s.prop)return;const i=s.prop.findIndex(z=>z.a===a&&z.b===b);if(i<0)return;s.prop.splice(i,1);const A=G.players[a].name,B=G.players[b].name;if(ok&&!truce(s,a,b)){s.tru.push({a,b,r:s.rd+2});voz('tregua');}const m=ok?`🤝 ${A} y ${B} firman una tregua de 2 rondas`:`🙅 ${B} rechaza la tregua de ${A}`;toast(esc(m));log(m);changed();}
 /* tras una conquista */
 function xWon(G,pi,foe,f,t){const s=G.s;if(!s.x)return '';let m='';s.ct++;s.cr.push(mapOf(s).reg[t]);s.buf.nav=0;xLost(G,foe,t);if(s.fac){if(s.fac[pi]===4)s.n[t]++;if(foe>=0&&s.fac[foe]===7&&s.n[f]>1)s.n[f]--;}if(s.dio&&s.dio[pi]===3)s.n[t]++;
   if(s.cap&&foe>=0&&s.cap[foe]===t){m=` 👑 ¡Era la capital de ${G.players[foe].name}!`;if(s.x.cast&&alive(s,foe)){s.own.forEach((o,u)=>{if(o===foe)s.own[u]=-1;});xFix(s);}}return m;}

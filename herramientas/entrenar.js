@@ -1,0 +1,10 @@
+// Ajusta los pesos del bot difícil (HW en src/juego/bots.js) a base de partidas contra el medio.
+// Uso: node herramientas/entrenar.js [0|1 proceso] [minutos]   → deja el mejor resultado en /tmp/fronteras-pesos.json
+const fs=require('fs'),w=require('../tests/motor.js')(),W=process.argv[2]||'0',MIN=+process.argv[3]||25;const F='/tmp/fronteras-pesos.json';
+const K=['terr','mt','hold','inc','reg','brk','brt','par','parm','mis','kt','ktr','elim','ecd','ftop','foe','card','eps','pmin','risk','rinc','ftr'];
+const base=w.eval('JSON.stringify(HW)');const S=[[2,'mundo','mision'],[4,'mundo','mision'],[4,'esp','dom'],[6,'mundo','total'],[6,'mundo','mision'],[5,'mundo','cap'],[8,'esp','mision'],[3,'azar','dom']];
+function medir(P,N){w.eval('Object.assign(HW,'+JSON.stringify(P)+')');let g=0,k=0;for(let i=0;i<N;i++){const [n,mapa,obj]=S[i%S.length],q=(i>>3)%2;const r=w.jugar(n,{mapa,obj,exp:[],rondas:0},n%2&&n>3?(q?[2,3,2,3,2]:[3,2,3,2,3]):n===3?(q?[2,3,2]:[3,2,3]):(q?[2,3]:[3,2]),9000);if(r.w<0)continue;k++;const L=w.eval('JSON.stringify(G.players.map(p=>p.ai))'),A=JSON.parse(L),h=A.filter(x=>x===3).length/A.length;g+=A[r.w]===3?.5/h:0;}return g/k;}
+const lee=()=>{try{return JSON.parse(fs.readFileSync(F));}catch(e){return null;}};
+if(!lee()&&W==='0'){const P=Object.assign(JSON.parse(base));fs.writeFileSync(F,JSON.stringify({v:medir(P,480),n:480,P}));}
+const t0=Date.now();while(!lee()){require('child_process').execSync('sleep 2');}
+while(Date.now()-t0<MIN*6e4){const B=lee(),P={...B.P};for(let j=0;j<4;j++){const k=K[Math.floor(Math.random()*K.length)];P[k]=+(P[k]===0?Math.random()*.1:P[k]*Math.exp((Math.random()-.5)*1.4)).toFixed(3);}let v=medir(P,240);if(v<B.v-.01)continue;v=(v*240+medir(P,480)*480)/720;const C=lee();if(v>C.v+.004){fs.writeFileSync(F,JSON.stringify({v,n:720,P}));console.log(v.toFixed(3),JSON.stringify(P));}else if(C.v>.6&&Math.random()<.3){const vv=medir(C.P,240);const D=lee();if(JSON.stringify(D.P)===JSON.stringify(C.P)){D.v=(D.v*D.n+vv*240)/(D.n+240);D.n+=240;fs.writeFileSync(F,JSON.stringify(D));}}}

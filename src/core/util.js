@@ -13,4 +13,4 @@ function rnd(n){return Math.floor(Math.random()*n);}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
 function fmtT(sec){sec=Math.max(0,Math.floor(sec));const m=Math.floor(sec/60),r=sec%60;return m>=60?`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}:${String(r).padStart(2,'0')}`:`${m}:${String(r).padStart(2,'0')}`;}
 let TOAST_T=null;
-function toast(msg,ms){const t=document.getElementById('toast');if(!t)return;t.innerHTML=msg;t.classList.add('on');clearTimeout(TOAST_T);TOAST_T=setTimeout(()=>t.classList.remove('on'),ms||2600);}
+function toast(msg,ms){if(typeof UI!=='undefined'&&UI.mute)return;const t=document.getElementById('toast');if(!t)return;t.innerHTML=msg;t.classList.add('on');clearTimeout(TOAST_T);TOAST_T=setTimeout(()=>t.classList.remove('on'),ms||2600);}

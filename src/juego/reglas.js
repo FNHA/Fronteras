@@ -59,7 +59,7 @@ function misDone(s,p){const m=misNow(s,p);if(!m)return false;const [a,b]=misProg
 const capGoal=s=>s.P<=3?s.P:Math.ceil(s.P*.6),capsOf=(s,p)=>s.cap.filter(t=>mates(s,s.own[t],p)).length;
 const domGoal=s=>Math.ceil(playN(s)*(s.P===2?.7:.6));
 function whoWins(G){const s=G.s,p=G.current,A=G.players.map((_,i)=>i).filter(i=>alive(s,i));if(A.length===1)return A[0];const tm=q=>s.own.reduce((a,o)=>a+(o>=0&&mates(s,o,q)?1:0),0);if(s.team&&A.every(i=>mates(s,i,A[0])))return A.includes(p)?p:A[0];if(s.sub==='ini'||s.ini.some(x=>x>0))return -1;
-  const my=tm(p);if(my===playN(s))return p;if((s.goal==='mision'||s.goal==='ases')&&misDone(s,p))return p;if(s.goal==='cap'&&capsOf(s,p)>=capGoal(s))return p;if(s.lg&&s.lg.filter(z=>z.by===p).length>=3)return p;if(s.goal==='dom'&&my>=domGoal(s))return p;
+  const my=tm(p);if(my===playN(s))return p;if((s.goal==='mision'||s.goal==='ases')&&misDone(s,p))return p;if(s.goal==='cap'&&s.capwin===p&&capsOf(s,p)>=capGoal(s))return p;if(s.lg&&s.lg.filter(z=>z.by===p).length>=3)return p;if(s.goal==='dom'&&my>=domGoal(s))return p;
   if(s.fin||(s.lim&&s.ended&&A.every(i=>s.tc[i]>=s.lim)))return A.slice().sort((a,b)=>rankOf(s,b)-rankOf(s,a))[0];return -1;}
 const rankOf=(s,i)=>alive(s,i)?1e6+terrs(s,i).length*1000+troops(s,i):s.out.indexOf(i);
 /* despliegue inicial: como mucho 6 tropas por territorio, para que nadie arrase en el primer turno */
@@ -81,14 +81,14 @@ function canDo(s,pi,id){const a=String(id).split(':'),n=a.slice(1).map(Number),m
   }return false;}
 /* ---------- bots ---------- */
 function tScore(s,pi,u,lvl){const M=mapOf(s),r=M.reg[u],R=M.regs[r],own=R.t.filter(t=>s.own[t]===pi).length,o=s.own[u];let v=Math.pow(own/R.t.length,2)*R.bonus*1.6;if(own===R.t.length-1)v+=R.bonus*2.5;
-  if(o>=0){if(regOwner(s,r)===o)v+=R.bonus*(lvl>2?2.4:1.2);if(s.cap&&s.cap[o]===u)v+=s.goal==='cap'||s.x.cast?6:2;const k=terrs(s,o).length;if(lvl>1&&k<=3)v+=(4-k)*1.4+(s.cards[o].length)*.9;}
+  if(o>=0){if(regOwner(s,r)===o)v+=R.bonus*(lvl>2?2.4:1.2);if(s.cap&&s.cap[o]===u)v+=s.goal==='cap'||s.x.cast?6:2;if(s.goal==='cap'&&s.crown>=0&&s.crown!==pi&&s.cap.includes(u)&&s.own[u]===s.crown)v+=12;const k=terrs(s,o).length;if(lvl>1&&k<=3)v+=(4-k)*1.4+(s.cards[o].length)*.9;}
   if(s.cit&&s.cit[u])v+=.8;if(lvl>1&&(s.goal==='mision'||s.goal==='ases')){const m=misNow(s,pi);if(m.k==='reg'&&m.r.includes(r))v+=lvl>2?5:3;if(m.k==='kill'&&m.p===o)v+=lvl>2?4:2.5;}
   v-=enemyNb({...s,own:s.own.map((x,i)=>i===u?pi:x)},u).length*.25;return v;}
-function botPlay(G,pi,lvl){const xb=xBot(G,pi,lvl);if(xb)return xb;const s=G.s,M=mapOf(s),T=terrs(s,pi),thr=t=>enemyNb(s,t).reduce((a,u)=>a+(s.own[u]>=0?Math.max(0,s.n[u]-1):0),0);
+function botPlay(G,pi,lvl){const xb=xBot(G,pi,lvl);if(xb)return xb;if(lvl>2){const h=botHard(G,pi);if(h&&canDo(G.s,pi,h))return h;}const s=G.s,M=mapOf(s),T=terrs(s,pi),thr=t=>enemyNb(s,t).reduce((a,u)=>a+(s.own[u]>=0?Math.max(0,s.n[u]-1):0),0);
   if(s.sub==='ref'||s.sub==='ini'){
     if(s.sub==='ref'&&canDo(s,pi,'cards')&&(lvl>1||s.cards[pi].length>=5))return 'cards';
     if(s.res>0){let B=T.filter(t=>enemyNb(s,t).length&&room(s,t)>0);if(!B.length)B=T.filter(t=>room(s,t)>0);const rm=t=>Math.min(s.res,room(s,t));
-      if(lvl===1){const t=B[rnd(B.length)];return `put:${t}:${Math.min(rm(t),1+rnd(3))}`;}
+      if(lvl===1){const t=B[rnd(B.length)];return `put:${t}:${Math.min(rm(t),Math.max(1+rnd(3),Math.ceil(s.res/3)))}`;}
       let b=B[0],bv=-1e9;B.forEach(t=>{enemyNb(s,t).forEach(u=>{const v=tScore(s,pi,u,lvl)+odds(s.n[t]+s.res,s.n[u],ctx(s,t,u))*5+Math.min(6,s.n[t]*.25)-s.n[u]*.12;if(v>bv){bv=v;b=t;}});});
       // el difícil guarda parte para tapar la frontera de una región completa
       if(lvl>2&&s.res>=5&&!s.undo.length){let d=-1,dv=2;B.forEach(t=>{if(regOwner(s,M.reg[t])===pi){const k=thr(t)-s.n[t];if(k>dv){dv=k;d=t;}}});if(d>=0&&d!==b)return `put:${d}:${Math.min(Math.ceil(s.res*.4),dv)}`;}
@@ -96,8 +96,8 @@ function botPlay(G,pi,lvl){const xb=xBot(G,pi,lvl);if(xb)return xb;const s=G.s,M
     return s.sub==='ini'?'fin':'go';}
   if(s.sub==='occ'){const {from,to,min,max}=s.occ,ef=enemyNb(s,from).length,et=enemyNb(s,to).length;if(!ef)return 'occ:'+max;if(!et)return 'occ:'+min;
     if(lvl===1)return 'occ:'+(min+rnd(max-min+1));const need=regOwner(s,M.reg[from])===pi?Math.min(max-min,Math.ceil(thr(from)*.6)):0;return 'occ:'+Math.max(min,max-need);}
-  if(s.sub==='atk'){let b=null,bv=-1e9;const lim=lvl===1?.6:lvl===2?.64:.6;
-    if(!(lvl===1&&UI.acts>3+rnd(4)))T.forEach(f=>{if(s.n[f]<2)return;atkNb(s,f).forEach(u=>{const p=oddsAt(s,f,u);let v=tScore(s,pi,u,lvl),L=lim-(s.won?0:.08)-(lvl>1?Math.min(.12,Math.max(0,v)*.015):0);if(s.n[f]>25)L-=.1;if(p<L)return;
+  if(s.sub==='atk'){let b=null,bv=-1e9;const lim=(lvl===1?.6:.64)-Math.max(0,Math.min(.3,(Math.max(...s.tc)-12)*.025));
+    if(!(lvl===1&&(s.at||0)>2+rnd(4)+Math.max(0,Math.max(...s.tc)-8)/2))T.forEach(f=>{if(s.n[f]<2)return;atkNb(s,f).forEach(u=>{const p=oddsAt(s,f,u);let v=tScore(s,pi,u,lvl),L=lim-(s.won?0:.08)-(lvl>1?Math.min(.12,Math.max(0,v)*.015):0);if(s.n[f]>25)L-=.1;if(p<L)return;
         if(lvl>1&&s.won&&v<.6&&s.n[f]<9&&p<.85)return;v+=p*5+(lvl===1?Math.random()*6:Math.random()*.4)+(s.own[u]<0?-.4:0);if(v>bv){bv=v;b=[f,u];}});});
     if(b){if(s.mi&&s.n[b[1]]>3&&canDo(s,pi,'mi')&&Math.random()<.5)return 'mi';return `atk:${b[0]}:${b[1]}:2`;}return 'mov';}
   if(s.sub==='fort'){let b=null,bv=0;T.forEach(f=>{if(s.n[f]<2)return;const inner=!enemyNb(s,f).length;if(!inner&&lvl<3)return;const k=inner?s.n[f]-1:Math.max(0,s.n[f]-1-thr(f));if(k<1)return;

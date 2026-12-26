@@ -9,7 +9,7 @@ import os, re, json, hashlib, shutil, base64
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, 'src')
-ORDER = ['core/qr.js', 'core/util.js', 'core/net.js', 'core/fx.js', 'juego/mundo_v1.js', 'juego/mundo.js', 'juego/espana.js', 'juego/mapa.js', 'juego/reglas.js', 'juego/expansiones.js', 'juego/vista.js', 'juego/extras.js', 'juego/juego.js', 'core/core.js', 'core/web.js']
+ORDER = ['core/qr.js', 'core/util.js', 'core/net.js', 'core/fx.js', 'juego/mundo_v1.js', 'juego/mundo.js', 'juego/espana.js', 'juego/mapa.js', 'juego/reglas.js', 'juego/bots.js', 'juego/expansiones.js', 'juego/vista.js', 'juego/extras.js', 'juego/escena.js', 'juego/notas.js', 'juego/juego.js', 'core/mesa.js', 'core/core.js', 'core/web.js']
 
 def main():
     js = '\n'.join(open(os.path.join(SRC, f), encoding='utf-8').read() for f in ORDER)
