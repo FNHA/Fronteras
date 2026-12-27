@@ -24,9 +24,11 @@ function preBattle(G,b,go){const s=G.s,hum=i=>!isAI(i)&&phoneOf(i),tn=G.turnN;UI
   const B=UI.bat={k:++BATK,a:b.pi,d:b.foe,f:b.f,t:b.t,def,wd:def,who,bets:{},ms:who.length?9000:5500,go:false,t0:Date.now()};
   B.fire=()=>{if(B.go)return;B.go=true;clearTimeout(B.tm);if(G.tT0)G.tT0+=Date.now()-B.t0;preShow();go();pushState(true);};
   B.chk=()=>{preShow();pushState(true);if(!B.def&&B.who.every(i=>i in B.bets))setTimeout(B.fire,250);};
-  B.tm=setTimeout(()=>{if(B.def){UI.dm[b.foe]=1;B.def=false;}B.fire();},B.ms);sfx('roll');preShow();}
+  B.end=()=>{if(B.def){UI.dm[b.foe]=1;B.def=false;}B.fire();};B.tm=setTimeout(B.end,B.ms);sfx('roll');preShow();}
 function preShow(){const B=UI.bat,e=document.getElementById('bat');if(!B||!e)return;let q=e.querySelector('.bpre');if(!q){q=document.createElement('div');q.className='bpre';e.appendChild(q);}const L=[];
-  if(B.def)L.push(`🛡️ <b>${esc(G.players[B.d].name)}</b>, ¡tira desde tu móvil!`);if(B.who.length)L.push(`🎰 ${B.go?'Apuestas cerradas':'Apuestas secretas'}: ${Object.keys(B.bets).length} de ${B.who.length}`);q.innerHTML=L.map(l=>`<div>${l}</div>`).join('')+(B.go?'':`<i style="animation-duration:${B.ms}ms;animation-delay:-${Date.now()-B.t0}ms"></i>`);q.style.display=L.length?'':'none';}
+  if(B.def)L.push(`🛡️ <b>${esc(G.players[B.d].name)}</b>, ¡tira desde tu móvil!`);if(B.who.length)L.push(`🎰 ${B.go?'Apuestas cerradas':'Apuestas secretas'}: ${Object.keys(B.bets).length} de ${B.who.length}`);q.innerHTML=L.map(l=>`<div>${l}</div>`).join('')+(B.go?'':`<i style="animation-duration:${B.ms}ms;animation-delay:-${(G.paused||Date.now())-B.t0}ms${G.paused?';animation-play-state:paused':''}"></i>`);q.style.display=L.length?'':'none';}
+/* en pausa no corre la espera de los dados del defensor ni la de las apuestas */
+function batPause(on,d){const B=UI.bat;if(!B||B.go)return;clearTimeout(B.tm);if(!on){B.t0+=d;B.tm=setTimeout(B.end,Math.max(600,B.ms-(Date.now()-B.t0)));}preShow();}
 function batCmd(seat,d){const B=UI.bat;if(!B||B.go)return;if(d.a==='def'&&B.def&&seat===B.d){B.def=false;sfx('land');B.chk();}else if(d.a==='bet'&&B.who.includes(seat)&&!(seat in B.bets)){B.bets[seat]=!!d.y;sfx('land');B.chk();}}
 /* resultado de las apuestas: cada 3 aciertos, una carta (o un suceso extra para quien ya cayó) */
 function betEnd(G,won){const B=UI.bat;UI.bat=null;if(!B)return;clearTimeout(B.tm);const s=G.s,K=Object.keys(B.bets).map(Number);if(!K.length)return;s.be=s.be||new Array(s.P).fill(0);s.bh=s.bh||new Array(s.P).fill(0);const nm=i=>G.players[i].name,ok=K.filter(i=>B.bets[i]===won),out=[];

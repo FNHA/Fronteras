@@ -25,7 +25,7 @@ function offHTML(){
 /* actualización automática: si se publica una versión nueva, se recarga sola en un momento tranquilo y sigue la partida */
 (function(){
   const B=window.__BUILD;if(!B||!/^https?:/.test(location.protocol))return;
-  try{if(sessionStorage.getItem(GAME.id+'-autocont')==='1'){sessionStorage.removeItem(GAME.id+'-autocont');if(!/^#j=/.test(location.hash))setTimeout(()=>{const s=hasSave();if(s){G=s;UI.modal=null;UI.busy=false;changed();toast('✅ Juego actualizado: la partida sigue');}},400);}}catch(e){}
+  try{if(sessionStorage.getItem(GAME.id+'-autocont')==='1'){sessionStorage.removeItem(GAME.id+'-autocont');if(!/^#j=/.test(location.hash))setTimeout(()=>{const s=hasSave();if(s){thaw(s);G=s;UI.modal=null;UI.busy=false;changed();toast('✅ Juego actualizado: la partida sigue');}},400);}}catch(e){}
   let want=null,tries=0;
   const calm=()=>{
     if(PAD.on){const S=PAD.state;return !(S&&S.phase==='play'&&S.cur===PAD.seat);}

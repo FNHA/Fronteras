@@ -15,7 +15,12 @@ function setHost(k){UI.host=k;try{localStorage.setItem(HOSTK(),k||'');}catch(e){
 function hostPid(){if(!ROOM)return null;if(UI.host===undefined)try{UI.host=localStorage.getItem(HOSTK())||null;}catch(e){UI.host=null;}if(UI.host&&!away(UI.host,45000))return UI.host;const P=ROOM.phones().filter(p=>seatOk(p.peer)>=0);if(!P.length)return null;setHost(P[0].peer);return UI.host;}
 const hostSeat=()=>{const h=hostPid();return h&&phoneUp(h)?seatOk(h):-1;};
 /* ---------- pausa ---------- */
-function pauseSet(on){if(!G||G.phase==='over'||!!G.paused===!!on)return;if(on){G.paused=Date.now();if(typeof voz==='function')voz('pausa');}else{const d=Date.now()-G.paused;if(G.tT0)G.tT0+=d;if(G.ro&&G.ro.doneAt)G.ro.doneAt+=d;UI.actAt=Date.now();G.paused=0;}changed();}
+/* la puede pedir y quitar cualquiera, desde la tele o desde su móvil. Para todos los relojes: turno, sorteo y espera de dados y apuestas (GAME.onPause) */
+const shiftT=(g,d)=>{if(!(d>0))return;if(g.tT0)g.tT0+=d;if(g.ro&&g.ro.doneAt)g.ro.doneAt+=d;};
+function pauseSet(on,by){if(!G||G.phase==='over'||!!G.paused===!!on)return;if(on){G.paused=Date.now();G.pby=by>=0&&G.players[by]?by:-1;if(typeof voz==='function')voz('pausa');if(GAME.onPause)GAME.onPause(true,0);}else{const d=Date.now()-G.paused;shiftT(G,d);UI.actAt=Date.now();G.paused=0;if(GAME.onPause)GAME.onPause(false,d);}changed();pushState(true);}
+const pauseBy=()=>G&&G.paused&&G.pby>=0&&G.players[G.pby]?G.players[G.pby].name:'';
+/* al recuperar una partida guardada no cuenta el tiempo que ha estado cerrada */
+function thaw(g){if(!g.paused&&g.svAt)shiftT(g,Date.now()-g.svAt);}
 /* ---------- relevo: un bot juega por quien se levanta o pierde la conexión, y puede volver cuando quiera ---------- */
 function subOn(i){const p=G&&G.players[i];if(!p||p.ai>0||G.phase==='over')return;p.ai=2;p.sub=1;UI.actAt=Date.now()+600;log(`🤖 Un bot juega por ${p.name} hasta que vuelva`);toast(`🤖 Un bot juega por <b>${esc(p.name)}</b> hasta que vuelva`);changed();}
 function subOff(i){const p=G&&G.players[i];if(!p||!p.sub)return;p.ai=0;delete p.sub;if(G.current===i&&G.phase==='play'){G.tKey=null;}log(`🙋 ${p.name} vuelve a jugar`);toast(`🙋 <b>${esc(p.name)}</b> vuelve a jugar`);changed();}
@@ -40,7 +45,7 @@ function hostCmd(c){const k=c.k;if(!HOSTA.includes(k))return;const m=UI.menu,lob
   else if(k==='ritmo'){G.opts.ritmo=((+G.opts.ritmo||0)+1)%5;changed();}
   else if(k==='again'){if(G.phase==='over')again();}
   else if(k==='menu')toMenu();}
-function goOn(){const s=hasSave();if(!s)return;G=s;UI.modal=null;UI.busy=false;if(G.paused)pauseSet(false);if(G.phase==='play'&&!G.tKey)startTurn();changed();}
+function goOn(){const s=hasSave();if(!s)return;thaw(s);G=s;UI.modal=null;UI.busy=false;if(G.paused)pauseSet(false);if(G.phase==='play'&&!G.tKey)startTurn();changed();}
 function again(){const m=UI.menu,ov=G.ov;m.n=G.players.length;G.players.forEach((p,i)=>{m.names[i]=p.name;m.ai[i]=p.sub?0:p.ai;});UI.modal=null;newGame(ov&&ov.opts&&!ov.opts.camp?ov:null);render();}
 function toMenu(){if(G&&G.phase!=='over')save();UI.modal='menu';G=null;render();lobbyAll();}
 const cleanName=n=>String(n||'').replace(/[<>&"'`]/g,'').replace(/\s+/g,' ').trim().slice(0,14);
@@ -48,6 +53,7 @@ const cleanName=n=>String(n||'').replace(/[<>&"'`]/g,'').replace(/\s+/g,' ').tri
 function mesaCmd(pid,seat,d){if(d.a==='host'){if(pid===hostPid())hostCmd(d);return true;}
   if(d.a==='crown'){if(pid===hostPid()){const o=seatMap()[+d.i];if(o&&phoneUp(o)&&o!==pid){setHost(o);toast(`👑 Ahora manda <b>${esc((G?G.players[+d.i]:{name:UI.menu.names[+d.i]}).name)}</b>`);G?pushState(true):lobbyAll();}}return true;}
   if(d.a==='name'){const n=cleanName(d.n);if(seat<0||!n)return true;if(!G){readMenuSafe();if(seat<UI.menu.n){UI.menu.names[seat]=n;menuSave();if(UI.modal==='menu')render();lobbyAll();}}else if(G.players[seat]){G.players[seat].name=n;changed();}return true;}
+  if(d.a==='pause'){if(G&&seat>=0)pauseSet(!!d.on,seat);return true;}
   if(d.a==='rest'){if(G&&seat>=0)G.players[seat].sub?subOff(seat):subOn(seat);return true;}
   return false;}
 /* ---------- móvil ---------- */
@@ -55,5 +61,8 @@ const hb=(k,l,c,x)=>`<button class="btn ${c||''}" data-act="phost" data-k="${k}"
 function hostLobby(L){const H=L.host;if(!H)return '';return `<div class="pbox phst"><h3>👑 Diriges la partida</h3><div class="stp"><button class="btn" data-act="phost" data-k="n" data-d="-1">−</button><b>${L.names.length} jugadores</b><button class="btn" data-act="phost" data-k="n" data-d="1">+</button></div>${hb('start','▶ Empezar la partida','pri big')}${H.sv?hb('continue','↩ Continuar la guardada'):''}${H.sum?`<p class="sub">${H.sum}</p>`:''}${H.modes?`<div class="pmodes">${H.modes.map(m=>`<button class="${m[0]===H.mode?'on':''}" data-act="phost" data-k="mode" data-v="${m[0]}"><b>${m[1]} ${m[2]}</b><small>${m[3]}</small></button>`).join('')}</div>`:''}${H.exp?hb('express',H.exp,'gold'):''}</div>`;}
 function hostGame(S){const H=S.host;if(!H)return '';const o=S.phase==='over';return `<details class="pbox phst"${PAD.hostOpen||o?' open':''}><summary data-act="phopen">👑 Dirigir la partida</summary>${o?hb('again','🔁 Revancha','pri big')+hb('menu','☰ Volver al menú'):`${H.lost>=0?`<p>📴 El móvil de <b>${esc(S.names[H.lost])}</b> no responde.</p>${hb('sub','🤖 Que siga un bot por ahora','pri',` data-i="${H.lost}"`)}`:''}${H.out?hb('turbo','⏩ Solo quedan bots: acabar rápido','pri big'):''}<div class="two">${hb('pause',S.paused?'▶ Seguir':'⏸️ Pausa')}${hb('ritmo','🤖 Bots: '+H.ritmo)}</div>${H.subs.map(([i,on])=>hb('sub',on?`🙋 Devolver el sitio a ${esc(S.names[i])}`:`🤖 Bot por ${esc(S.names[i])}`,'sm',` data-i="${i}"`)).join('')}${H.pass.length?`<p class="sub">Pasar el mando a:</p>${H.pass.map(i=>`<button class="btn sm" data-act="pcrown" data-i="${i}">👑 ${esc(S.names[i])}</button>`).join('')}`:''}${PAD.sure?hb('menu','¿Seguro? Toca otra vez para salir al menú','red sm'):'<button class="btn sm" data-act="psure">☰ Salir al menú (se guarda)</button>'}`}</details>`;}
 /* lo que la tele cuenta al móvil sobre la mesa */
-function mesaSnap(pid){const seat=seatOk(pid),h=pid===hostPid(),o={taken:takenSeats(),you:seat,crown:hostSeat(),paused:!!G.paused,sub:seat>=0&&!!(G.players[seat]||{}).sub};
+function mesaSnap(pid){const seat=seatOk(pid),h=pid===hostPid(),o={taken:takenSeats(),you:seat,crown:hostSeat(),paused:!!G.paused,pby:pauseBy(),sub:seat>=0&&!!(G.players[seat]||{}).sub};
   if(h)o.host={lost:lostNow(),out:humansOut(),ritmo:['normal','rápidos','muy rápidos','al instante','resumidos'][+opt('ritmo')||0],subs:G.players.map((p,i)=>[i,!!p.sub]).filter(([i,on])=>i!==seat&&(on||(!G.players[i].ai&&!(GAME.dead&&GAME.dead(G,i))))),pass:o.taken.filter(i=>i!==seat)};return o;}
+
+/* tecla P en la tele: pausa y seguir */
+addEventListener('keydown',e=>{if(PAD.on||!G||UI.modal||e.repeat||e.ctrlKey||e.metaKey||e.altKey||!/^p$/i.test(e.key)||/^(INPUT|SELECT|TEXTAREA)$/.test((e.target||{}).tagName||''))return;pauseSet(!G.paused);});

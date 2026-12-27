@@ -44,7 +44,7 @@ function newGame(ov){const m0=UI.menu;ov=ov||{};const m={n:ov.names?ov.names.len
 function mesaSide(){let h='';const l=lostNow();if(l>=0)h+=`<div class="lost">📴 El móvil de <b>${esc(G.players[l].name)}</b> no responde<button class="btn" data-act="sub" data-i="${l}">🤖 Que siga un bot</button></div>`;if(humansOut())h+='<button class="btn gold big" data-act="turbo">⏩ Solo quedan bots: acabar rápido</button>';if(G.phase==='play'&&G.players[G.current].sub)h+=`<button class="btn sm" data-act="subback" data-i="${G.current}">🙋 ${esc(G.players[G.current].name)} ha vuelto</button>`;return h;}
 function startTurn(){G.tKey=null;if(GAME.onTurnStart)GAME.onTurnStart(G,G.current);UI.acts=0;UI.actAt=Date.now();if(!isAI(G.current))sfx('turn');}
 function endTurn(){if(checkOver())return;const o=ORD();let k=o.indexOf(G.current);do{k=(k+1)%o.length;}while(GAME.dead&&GAME.dead(G,o[k])&&o[k]!==G.current);G.current=o[k];G.turnN++;startTurn();if(checkOver())return;changed();}
-function checkOver(){const w=GAME.winner(G);if(w>=0){UI.mute=false;G.phase='over';G.winner=w;if(GAME.onOver)GAME.onOver(G);log(`🏆 ¡${G.players[w].name} gana la partida!`);sfx('win');if(GAME.victory&&!window.__fast&&!G.turbo){const me=G;UI.modal=null;GAME.victory(G);setTimeout(()=>{if(G===me&&G.phase==='over'&&UI.modal==null){UI.modal='over';render();}},5200);}else UI.modal='over';changed();return true;}return false;}
+function checkOver(){const w=GAME.winner(G);if(w>=0){UI.mute=false;G.paused=0;G.phase='over';G.winner=w;if(GAME.onOver)GAME.onOver(G);log(`🏆 ¡${G.players[w].name} gana la partida!`);sfx('win');if(GAME.victory&&!window.__fast&&!G.turbo){const me=G;UI.modal=null;GAME.victory(G);setTimeout(()=>{if(G===me&&G.phase==='over'&&UI.modal==null){UI.modal='over';render();}},5200);}else UI.modal='over';changed();return true;}return false;}
 function doAct(pi,id){
   if(!G||G.phase!=='play'||G.current!==pi||UI.busy||G.paused)return;
   if(GAME.can){if(!GAME.can(G,pi,id))return;}else{const acts=GAME.actions(G,pi)||[];if(!acts.some(a=>a.id===id&&!a.off))return;}
@@ -56,7 +56,7 @@ function doAct(pi,id){
   if(!fin&&!UI.mute){render();pushState();}
 }
 function changed(){if(UI.mute)return;save();render();pushState();}
-function save(){if(!G)return;try{if(G.phase==='over')localStorage.removeItem(KEY());else localStorage.setItem(KEY(),JSON.stringify(G));}catch(e){}}
+function save(){if(!G)return;G.svAt=Date.now();try{if(G.phase==='over')localStorage.removeItem(KEY());else localStorage.setItem(KEY(),JSON.stringify(G));}catch(e){}}
 
 /* ---------- bots y tiempo ---------- */
 setInterval(()=>{
@@ -120,7 +120,7 @@ function render(){
   if(UI.modal==='menu'||!G){const sc=(M.querySelector('.menu')||{}).scrollTop||0;M.innerHTML=GAME.modals&&GAME.modals[UI.modal]?GAME.modals[UI.modal]():UI.modal==='rules'?rulesHTML():menuHTML();M.className='on';$('#stage').style.visibility='hidden';if(typeof menuBg==='function')menuBg(true);if(sc){const e=M.querySelector('.menu');if(e)e.scrollTop=sc;}return;}
   $('#stage').style.visibility='';if(typeof menuBg==='function')menuBg(false);
   const p=cur(),ph=G.phase==='order'?(G.ro&&G.ro.order?(roPicker()>=0?'🎨 elige color':'🎉 Orden decidido'):'🎲 Sorteo del turno'):G.phase==='over'?'🏆 Fin de la partida':(isAI(G.current)?'🤖 pensando…':'su turno');
-  $('#hdr').innerHTML=`<div class="htitle">${esc(GAME.title)}</div><div id="turn"><i class="dot" style="--pc:${p.color}"></i><b>${esc(p.name)}</b><span>${ph}</span><span id="ttime" class="ttime"></span></div><div class="hbtns">${G.phase==='over'?'':`<button class="ib" data-act="pause" title="Pausa">${G.paused?'▶':'⏸️'}</button>`}<button class="ib" data-act="rules" title="Reglas">❓</button><button class="ib" data-act="snd" title="Sonido">${SND.on?'🔊':'🔇'}</button><button class="ib${MUS.on&&SND.on?'':' offi'}" data-act="mus" title="Música">🎵</button>${GAME.voice?`<button class="ib${GAME.voice()&&SND.on?'':' offi'}" data-act="gx" data-x="voz" title="Narrador">🗣️</button>`:''}${STANDALONE?'<button class="ib" data-act="qr" title="Unir móviles">📱</button>':''}<button class="ib" data-act="full" title="Pantalla completa">⛶</button><button class="ib" data-act="menu" title="Menú">☰</button></div>`;
+  $('#hdr').innerHTML=`<div class="htitle">${esc(GAME.title)}</div><div id="turn"><i class="dot" style="--pc:${p.color}"></i><b>${esc(p.name)}</b><span>${ph}</span><span id="ttime" class="ttime"></span></div><div class="hbtns">${G.phase==='over'?'':`<button class="ib${G.tlim||G.paused?' pbig':''}" data-act="pause" title="Pausa (tecla P)">${G.paused?'▶':'⏸️'}${G.tlim||G.paused?`<span> ${G.paused?'Seguir':'Pausa'}</span>`:''}</button>`}<button class="ib" data-act="rules" title="Reglas">❓</button><button class="ib" data-act="snd" title="Sonido">${SND.on?'🔊':'🔇'}</button><button class="ib${MUS.on&&SND.on?'':' offi'}" data-act="mus" title="Música">🎵</button>${GAME.voice?`<button class="ib${GAME.voice()&&SND.on?'':' offi'}" data-act="gx" data-x="voz" title="Narrador">🗣️</button>`:''}${STANDALONE?'<button class="ib" data-act="qr" title="Unir móviles">📱</button>':''}<button class="ib" data-act="full" title="Pantalla completa">⛶</button><button class="ib" data-act="menu" title="Menú">☰</button></div>`;
   $('#left').innerHTML=GAME.tvLeft?GAME.tvLeft(G):ORD().map(i=>{const q=G.players[i];const sc=GAME.score?GAME.score(G,i):'';const hid=GAME.hiddenBadge?GAME.hiddenBadge(G,i):'';
     return `<div class="pcard${i===G.current?' cur':''}${GAME.dead&&GAME.dead(G,i)?' out':''}" style="--pc:${q.color}"><i class="dot"></i><div class="pn">${esc(q.name)}${q.ai?' <small>🤖</small>':''}${phoneOf(i)?' <small>📱</small>':''}</div><div class="ps">${sc}</div>${hid?`<div class="ph">${hid}</div>`:''}</div>`;}).join('');
   if(GAME.tvRender)GAME.tvRender(G);else $('#boardc').innerHTML=GAME.tvHTML(G);
@@ -130,7 +130,7 @@ function render(){
   else if(G.phase==='play'){const pi=G.current;if(isAI(pi))r=`<div class="rwait">🤖 ${esc(p.name)} está pensando…</div>`;
     else if(UI.busy)r='<div class="rwait">⏳ …</div>';
     else r=`<h3>Turno de ${esc(p.name)}</h3>${phoneOf(pi)?'<p class="sub">Puede jugar desde su móvil o aquí.</p>':''}<div class="acts">${(GAME.actions(G,pi)||[]).map(a=>`<button class="btn${a.pri?' pri':''}${a.off?' off':''}" data-act="ga" data-id="${a.id}"${a.off?' disabled':''}>${a.label}</button>${a.off&&a.why?`<small class="why">${a.why}</small>`:''}`).join('')}</div>`;}
-  $('#right').innerHTML=`<div class="rin">${G.paused?`<div class="paub">⏸️ <b>Partida en pausa</b><button class="btn pri big" data-act="pause">▶ Seguir</button></div>`:mesaSide()+r}</div>`;if(typeof fitSide==='function')fitSide();document.getElementById('board').classList.toggle('paused',!!G.paused);
+  $('#right').innerHTML=`<div class="rin">${G.paused?`<div class="paub">⏸️ <b>Partida en pausa</b>${pauseBy()?`<p class="sub">La ha pedido ${esc(pauseBy())}</p>`:''}<p class="sub">El tiempo está parado. Puede seguir cualquiera, aquí o desde el móvil.</p><button class="btn pri big" data-act="pause">▶ Seguir</button></div>`:mesaSide()+r}</div>`;if(typeof fitSide==='function')fitSide();document.getElementById('board').classList.toggle('paused',!!G.paused);
   $('#log').innerHTML=(G.log||[]).slice(-3).map(l=>`<div>${esc(l)}</div>`).join('');
   if(UI.modal==='rules'){M.innerHTML=rulesHTML();M.className='on';}else if(UI.modal==='over'){M.innerHTML=overHTML();M.className='on';}else if(UI.modal==='qr'){M.innerHTML=`<div class="panel"><h2>📱 Uníos con el móvil</h2><div class="qrbox big">${qrOf(joinURL())}</div><p id="qrst">${qrStatus()}</p><div class="row"><button class="btn" data-act="close">Cerrar</button></div></div>`;M.className='on';}else{M.innerHTML='';M.className='';}
 }
@@ -230,6 +230,7 @@ function padAct(a,t){
     case 'psure':PAD.sure=true;padRender();setTimeout(()=>{if(PAD.sure){PAD.sure=false;padRender();}},4000);break;
     case 'pcrown':padSend({a:'crown',i:+t.dataset.i});break;
     case 'prest':padSend({a:'rest'});break;
+    case 'ppause':padSend({a:'pause',on:!!t.dataset.on});break;
     case 'pretry':ROOM.retry();padRender();break;
   }}
 function padRender(){if(!PAD.on)return;const S=PAD.state,L=PAD.lobby;let h='';
@@ -241,8 +242,8 @@ function padRender(){if(!PAD.on)return;const S=PAD.state,L=PAD.lobby;let h='';
     const me=PAD.seat,mine=S.cur===me,col=S.colors[me]||'#888';
     if(me<0||me>=S.names.length){h=`<div class="pbox"><h2>¿Quién eres?</h2><div class="pseats">${S.names.map((n,i)=>{const oc=(S.taken||[]).includes(i);return `<button class="btn seat" data-act="pseat" data-i="${i}" style="--pc:${S.colors[i]}"${oc?' disabled':''}><i class="dot"></i>${esc(n)}${oc?' (ocupado)':S.ai[i]?' 🤖':''}</button>`;}).join('')}</div></div>`;}
     else{
-      h+=`<div class="phead" style="--pc:${col}"><i class="dot"></i><b>${esc(S.names[me])}${S.crown===me?' 👑':''}</b><button class="ib" data-act="pchange" title="Cambiar de jugador">🔁</button></div>`;
-      if(S.paused)h+='<div class="pbox pau">⏸️ <b>Partida en pausa</b></div>';
+      h+=`<div class="phead" style="--pc:${col}"><i class="dot"></i><b>${esc(S.names[me])}${S.crown===me?' 👑':''}</b>${S.phase==='over'||S.paused?'':'<button class="ib ppau" data-act="ppause" data-on="1">⏸️ Pausa</button>'}<button class="ib" data-act="pchange" title="Cambiar de jugador">🔁</button></div>`;
+      if(S.paused)h+=`<div class="pbox pau">⏸️ <b>Partida en pausa</b>${S.pby?`<p class="sub">La ha pedido ${esc(S.pby)}. El tiempo está parado.</p>`:'<p class="sub">El tiempo está parado.</p>'}<button class="btn pri big" data-act="ppause">▶ Seguir</button></div>`;
       if(S.sub)h+='<div class="pbox pau">🤖 <b>Un bot está jugando por ti</b><button class="btn pri big" data-act="prest">🙋 Volver a jugar yo</button></div>';
       const ph=S.phase==='order'?'🎲 Sorteo del turno':S.phase==='over'?'🏆 Fin de la partida':'';
       h+=`<div class="pturn${mine&&S.phase==='play'?' mine':''}">${S.phase==='over'?`🏆 Gana ${esc(S.names[S.winner])}`:S.phase==='order'?ph:mine?'¡Es tu turno!':'Turno de '+esc(S.names[S.cur])}${S.tel!=null?'<small id="pttime" class="pttime"></small>':''}</div>`;
