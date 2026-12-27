@@ -38,6 +38,16 @@ const isSea=(s,a,b)=>{const M=mapOf(s);return M.sk.has(Math.min(a,b)*1000+Math.m
 const mates=(s,a,b)=>a===b||(!!s.team&&a>=0&&b>=0&&s.team[a]===s.team[b]);
 const truce=(s,a,b)=>a>=0&&b>=0&&(mates(s,a,b)||(s.tru||[]).some(z=>(z.a===a&&z.b===b)||(z.a===b&&z.b===a)));
 function atkNb(s,t){const o=s.own[t];let L=nbs(s,t).filter(u=>s.own[u]!==o&&!truce(s,o,s.own[u]));if(s.buf&&s.buf.nav&&mapOf(s).coast[t]){const C=mapOf(s).coast;s.own.forEach((q,u)=>{if(C[u]&&q!==o&&q!==-2&&!truce(s,o,q)&&!L.includes(u))L.push(u);});}if(s.x&&s.x.cast&&s.rd<=2&&s.cap)L=L.filter(u=>!(s.cap.includes(u)&&s.own[u]>=0));return L;}
+/* Por qué no se puede atacar t (desde f, si ya hay origen elegido): siempre el motivo de verdad */
+const casLock=(s,t)=>!!(s.x&&s.x.cast&&s.rd<=2&&s.cap&&s.cap.includes(t)&&s.own[t]>=0);
+function porQueNo(s,pi,f,t,nom){const M=mapOf(s),A=t=>`<b>${esc(M.names[t])}</b>`,o=s.own[t];if(o===-2)return `❄️ ${A(t)} está bajo la ventisca: no se puede entrar ni atacar`;
+  if(truce(s,pi,o))return s.team&&mates(s,o,pi)?`${A(t)} es de tu equipo`:'🤝 Tenéis una tregua: no puedes atacarle todavía';
+  if(casLock(s,t))return `🏯 ${A(t)} es el castillo de ${esc(nom(o))}: no se puede atacar hasta la ronda 3 (vais por la ${s.rd})`;
+  const mar=(a,b)=>s.storm&&M.nb[a].includes(b)&&M.sk.has(Math.min(a,b)*1000+Math.max(a,b)),mios=M.nb[t].filter(u=>s.own[u]===pi);
+  if(f>=0&&f!==t){if(mar(f,t))return `⛈️ Hay tormenta en el mar: esta ronda no se cruza de ${A(f)} a ${A(t)}`;if(!nbs(s,f).includes(t))return `${A(f)} y ${A(t)} no se tocan`+(mios.length?`. A su lado tienes ${mios.map(A).join(', ')}`:'');}
+  if(!mios.length&&!terrs(s,pi).some(u=>nbs(s,u).includes(t)))return `No tienes ningún territorio al lado de ${A(t)}`;
+  if(mios.length&&mios.every(u=>mar(u,t)))return `⛈️ Hay tormenta en el mar: esta ronda no se llega a ${A(t)}`;
+  return `${mios.map(A).join(' y ')||'Tu territorio de al lado'} ${mios.length>1?'tienen':'tiene'} 1 tropa: hacen falta 2 o más para atacar ${A(t)}`;}
 /* ---------- modificadores de una batalla ---------- */
 function ctx(s,f,t){const a=s.own[f],d=s.own[t],b=s.buf||{};let am=0,dm=0,dd=2,tw=0,rr=0;const L=[];if(!s.x)return {am,dm,dd,tw,rr,L};const add=(q,v,i)=>{q==='a'?am+=v:dm+=v;L.push([q,(v>0?'+':'')+v+' '+i]);};
   if(s.gen){if(s.gen[a]===f)add('a',1,'🎖️');if(d>=0&&s.gen[d]===t)add('d',1,'🎖️');}if(b.am)add('a',1,'⚔️');if(b.sg)add('a',1,'🏹');if(s.fac){if(s.fac[a]===2&&isSea(s,f,t))add('a',1,'🏴‍☠️');if(d>=0&&s.fac[d]===1&&s.n[t]>=4)add('d',1,'⛰️');}
@@ -107,7 +117,7 @@ function xReply(a,b,ok){const s=G&&G.s;if(!s||!s.prop)return;const i=s.prop.find
 function xWon(G,pi,foe,f,t){const s=G.s;if(!s.x)return '';let m='';s.ct++;s.cr.push(mapOf(s).reg[t]);s.buf.nav=0;xLost(G,foe,t);if(s.fac){if(s.fac[pi]===4)s.n[t]++;if(foe>=0&&s.fac[foe]===7&&s.n[f]>1)s.n[f]--;}if(s.dio&&s.dio[pi]===3)s.n[t]++;
   if(s.cap&&foe>=0&&s.cap[foe]===t){m=` 👑 ¡Era la capital de ${G.players[foe].name}!`;if(s.x.cast&&alive(s,foe)){s.own.forEach((o,u)=>{if(o===foe)s.own[u]=-1;});xFix(s);}}return m;}
 /* ---------- marcas junto a las fichas ---------- */
-function marksOf(s){if(!s.x)return null;const M=mapOf(s),K=s.own.map(()=>'');if(M.pad&&!M.pad0)M.pad.forEach(t=>K[t]+='🚀');if(s.cap)s.cap.forEach((t,p)=>K[t]+='👑');if(s.gen)s.gen.forEach((t,p)=>{if(t>=0&&s.own[t]===p)K[t]+='🎖️';});if(s.fo)s.fo.forEach((v,t)=>{if(v)K[t]+=v>0?'🏰':'⚠️';});if(s.cit)s.cit.forEach((v,t)=>{if(v)K[t]+='🏙️';});if(s.por)s.por.forEach(t=>K[t]+='🌀');if(s.car)K[s.car.t]+='🐫';s.own.forEach((o,t)=>{if(o===-2)K[t]='❄️';});return K;}
+function marksOf(s){if(!s.x)return null;const M=mapOf(s),K=s.own.map(()=>'');if(M.pad&&!M.pad0)M.pad.forEach(t=>K[t]+='🚀');if(s.cap)s.cap.forEach((t,p)=>K[t]+='👑'+(casLock(s,t)?'🔒':''));if(s.gen)s.gen.forEach((t,p)=>{if(t>=0&&s.own[t]===p)K[t]+='🎖️';});if(s.fo)s.fo.forEach((v,t)=>{if(v)K[t]+=v>0?'🏰':'⚠️';});if(s.cit)s.cit.forEach((v,t)=>{if(v)K[t]+='🏙️';});if(s.por)s.por.forEach(t=>K[t]+='🌀');if(s.car)K[s.car.t]+='🐫';s.own.forEach((o,t)=>{if(o===-2)K[t]='❄️';});return K;}
 /* ---------- niebla ---------- */
 function seen(s,p){const v=new Set();if(p<0)return v;s.own.forEach((o,t)=>{if(o>=0&&mates(s,o,p)){v.add(t);nbs(s,t).forEach(u=>v.add(u));}});return v;}
 const maskN=(s,p)=>{if(!xon(s,'nieb')||p==='all')return s.n;const v=seen(s,p);return s.n.map((n,t)=>v.has(t)?n:-1);};
