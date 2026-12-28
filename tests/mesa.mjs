@@ -1,4 +1,4 @@
-// La mesa: 3 móviles + 1 intruso contra un broker local. Nombres, anfitrión, asiento disputado, pausa, notas secretas, relevo por un bot, vuelta y revancha.
+// La mesa: 3 móviles + 1 intruso contra un broker local. Nombres, anfitrión, asiento disputado, pausa, relevo por un bot, vuelta y revancha.
 // Uso: node mesa.mjs     (en directo: URL=https://fnha.github.io/Fronteras/ node mesa.mjs)
 import {chromium} from 'playwright';import {spawn} from 'child_process';import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
 const here=path.dirname(fileURLToPath(import.meta.url)),LIVE=!!process.env.URL,URL=process.env.URL||'http://127.0.0.1:8091/';let mal=0;const E=[];const ok=(t,b,x)=>{console.log(b?'✔':'✘',t,x===undefined?'':JSON.stringify(x));if(!b)mal++;};
@@ -26,13 +26,7 @@ try{
   await A.click('.phst summary');await A.click('[data-act=phost][data-k="pause"]');ok('pausa desde el móvil',await until(()=>tv.evaluate(()=>!!G.paused&&!!document.querySelector('.paub'))));ok('los demás móviles lo ven',await until(async()=>/en pausa/i.test(await B.innerText('#pad'))));
   const bl=await tv.evaluate(()=>{const s=G.s,r=s.res;doAct(G.current,'put:'+terrs(s,G.current)[0]+':1');return s.res===r;});ok('en pausa no se puede jugar',bl);await tv.screenshot({path:here+'/t_pausa.png'});
   await A.click('[data-act=phost][data-k="pause"]');ok('y seguir',await until(()=>tv.evaluate(()=>!G.paused)));
-  // notas secretas
-  await A.click('.nts summary');await A.click('[data-x=nota][data-to="1"]');await A.click('[data-x=nota][data-k="ata"]');await A.click('[data-x=nota][data-v="2"]');ok('nota secreta: le llega a Ana',await until(async()=>/Vamos los dos a por Luis/.test(await B.innerText('#pnot'))));
-  await sl(700);ok('nadie más la ve',!/Vamos los dos/.test(await C.innerText('#pad'))&&!/Vamos los dos/.test(await tv.innerText('body')));ok('la tele solo dice que ha pasado una nota',await tv.evaluate(()=>/nota secreta a Ana/.test(document.body.innerText)));
-  await B.screenshot({path:here+'/p_nota.png',fullPage:true});
-  await B.click('[data-x=nota][data-to="0"]');await B.click('[data-x=nota][data-k="ok"]');ok('respuesta',await until(()=>tv.evaluate(()=>G.s.nts.length===2&&!!G.s.pal['1-0'])));
-  ok('romper la palabra cuenta para el traidor',await tv.evaluate(()=>{const t0=hiOf(G.s).tr[1];notaBreak(G.s,1,0);return hiOf(G.s).tr[1]===t0+1&&G.s.rota.length===1;}));
-  ok('tope de notas por ronda',await tv.evaluate(()=>{let k=0;for(let i=0;i<9;i++)if(notaSend(G,2,{b:0,k:'gra'}))k++;return k===4;}));
+  ok('ya no hay notas secretas',!/notas? secreta/i.test(await A.innerText('#pad')+await B.innerText('#pad')));
   // relevo voluntario y vuelta
   await C.click('[data-act=prest]');ok('«me levanto»: un bot juega por Luis',await until(()=>tv.evaluate(()=>G.players[2].ai===2&&G.players[2].sub===1)));ok('Luis puede volver',await until(async()=>!!await C.$('.pau [data-act=prest]')));await C.click('.pau [data-act=prest]');ok('y vuelve',await until(()=>tv.evaluate(()=>G.players[2].ai===0&&!G.players[2].sub)));
   // móvil perdido en su turno
@@ -46,7 +40,7 @@ try{
   // la tele se recarga: cada uno conserva su asiento y el mando
   await tv.reload();await sl(2500);ok('tras recargar la tele, el mando sigue en su sitio',await until(async()=>!!await C.$('.phst [data-k="continue"]'),20000));await C.click('.phst [data-k="continue"]');ok('«Continuar» desde el móvil',await until(()=>tv.evaluate(()=>!!G&&G.phase==='play')));ok('mismos asientos',await until(()=>tv.evaluate(()=>takenSeats().sort().join()==='0,1,2')));
   // final y revancha
-  await tv.evaluate(()=>{G.s.lim=1;G.s.tc=G.s.tc.map(()=>1);G.s.ended=true;checkOver();});ok('escena de victoria y panel final',await until(()=>tv.evaluate(()=>!!document.querySelector('.ovr')),12000));await sl(1500);await tv.screenshot({path:here+'/t_final.png'});ok('las notas salen a la luz al final',await tv.evaluate(()=>/al descubierto/.test(document.querySelector('.ovr').innerText)));
+  await tv.evaluate(()=>{G.s.lim=1;G.s.tc=G.s.tc.map(()=>1);G.s.ended=true;checkOver();});ok('escena de victoria y panel final',await until(()=>tv.evaluate(()=>!!document.querySelector('.ovr')),12000));await sl(1500);await tv.screenshot({path:here+'/t_final.png'});
   await until(()=>C.$('[data-act=phost][data-k="again"]'));await C.click('[data-act=phost][data-k="again"]');ok('revancha desde el móvil',await until(()=>tv.evaluate(()=>!!G&&G.phase==='order')));
   await tv.click('[data-act=menu]');ok('al salir al menú, los móviles vuelven a la sala',await until(async()=>/Conectado a la tele/.test(await A.innerText('#pad'))));
 }catch(e){mal++;console.log('✘ '+e.message.slice(0,600));}

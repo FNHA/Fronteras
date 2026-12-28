@@ -8,7 +8,6 @@ Hecho sobre la plantilla `FNHA/plantilla-juegos`. Web: https://fnha.github.io/Fr
 - **Experiencia** (`src/juego/extras.js`): dados del defensor y apuestas secretas desde el móvil, preparar el turno, sucesos del eliminado, cámara de batalla, resumen final con gráfica y premios, liga de amigos, campaña de 5 capítulos, partida exprés, explicaciones y tutorial.
 - **La mesa** (`src/core/mesa.js`): el primer móvil que entra dirige 👑 (jugadores, modo, empezar, pausa, ritmo, relevo por un bot, revancha) y puede pasar el mando; nombres desde el móvil; cada asiento es de quien se sentó; si alguien se levanta o pierde la conexión, un bot juega por él hasta que vuelva.
 - **Escena** (`src/juego/escena.js`): conquistas, tropas en marcha, barcos, nubes, humo, cambio de turno, bots que hablan, victoria con fuegos artificiales y repetición de la partida; modos de un toque; turno resumido de los bots y final rápido. `?diag` enseña los fotogramas por segundo.
-- **Notas secretas** (`src/juego/notas.js`): de móvil a móvil; se leen todas al final.
 - **Bots** (`src/juego/bots.js`): el difícil planea cadenas de conquistas con probabilidades exactas. Sus pesos salen de `herramientas/entrenar.js`.
 - **Narrador:** corresponsal de guerra con sonido de radio (`herramientas/voz.py`, voz Piper davefx, CC0). Frases en `src/juego/frases.json`.
 - **Sonido:** `herramientas/sonidos.py` compone la música en tres capas y los efectos en `recursos/`, con muestras CC0. `build.py` los copia a `docs/a/` y los incrusta en `dist/`.
@@ -32,7 +31,7 @@ python3 build.py
 cd tests && npm install
 node sim.js        # reglas delicadas y partidas completas con bots
 node bots.js       # ninguna partida eterna, niveles de los bots y regla de las capitales
-node mesa.mjs      # 3 móviles: anfitrión, nombres, asientos, pausa, notas, relevo y revancha (URL=... en directo)
+node mesa.mjs      # 3 móviles: anfitrión, nombres, asientos, pausa, relevo y revancha (URL=... en directo)
 node ritmo.mjs     # turno resumido, final rápido, panel lateral, victoria y repetición
 node moviles.mjs   # tele + 2 móviles con servidor local (URL=... para probar en directo)
 node sinred.mjs    # copia sin conexión
