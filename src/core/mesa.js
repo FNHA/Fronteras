@@ -20,7 +20,7 @@ const shiftT=(g,d)=>{if(!(d>0))return;if(g.tT0)g.tT0+=d;if(g.ro&&g.ro.doneAt)g.r
 function pauseSet(on,by){if(!G||G.phase==='over'||!!G.paused===!!on)return;if(on){G.paused=Date.now();G.pby=by>=0&&G.players[by]?by:-1;if(typeof voz==='function')voz('pausa');if(GAME.onPause)GAME.onPause(true,0);}else{const d=Date.now()-G.paused;shiftT(G,d);UI.actAt=Date.now();G.paused=0;if(GAME.onPause)GAME.onPause(false,d);}changed();pushState(true);}
 const pauseBy=()=>G&&G.paused&&G.pby>=0&&G.players[G.pby]?G.players[G.pby].name:'';
 /* al recuperar una partida guardada no cuenta el tiempo que ha estado cerrada */
-function thaw(g){if(!g.paused&&g.svAt)shiftT(g,Date.now()-g.svAt);}
+function thaw(g){(g.players||[]).forEach(p=>{p.color=OLDC[p.color]||p.color;});if(!g.paused&&g.svAt)shiftT(g,Date.now()-g.svAt);}
 /* ---------- relevo: un bot juega por quien se levanta o pierde la conexión, y puede volver cuando quiera ---------- */
 function subOn(i){const p=G&&G.players[i];if(!p||p.ai>0||G.phase==='over')return;p.ai=2;p.sub=1;UI.actAt=Date.now()+600;log(`🤖 Un bot juega por ${p.name} hasta que vuelva`);toast(`🤖 Un bot juega por <b>${esc(p.name)}</b> hasta que vuelva`);changed();}
 function subOff(i){const p=G&&G.players[i];if(!p||!p.sub)return;p.ai=0;delete p.sub;if(G.current===i&&G.phase==='play'){G.tKey=null;}log(`🙋 ${p.name} vuelve a jugar`);toast(`🙋 <b>${esc(p.name)}</b> vuelve a jugar`);changed();}

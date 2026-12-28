@@ -14,6 +14,7 @@ jobs:
       - run: cd tests && URL=https://fnha.github.io/${{ github.event.repository.name }}/ node sonido.mjs
       - run: cd tests && URL=https://fnha.github.io/${{ github.event.repository.name }}/ node mesa.mjs
       - run: cd tests && URL=https://fnha.github.io/${{ github.event.repository.name }}/ node pausa.mjs
+      - run: cd tests && URL=https://fnha.github.io/${{ github.event.repository.name }}/ node colores.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: capturas, path: tests/*.png}

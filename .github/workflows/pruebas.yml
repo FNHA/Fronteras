@@ -16,6 +16,7 @@ jobs:
       - run: cd tests && node bots.js 24
       - run: cd tests && node mesa.mjs
       - run: cd tests && node pausa.mjs
+      - run: cd tests && node colores.mjs
       - run: cd tests && node ritmo.mjs
       - run: cd tests && node moviles.mjs
       - run: cd tests && node extras.mjs

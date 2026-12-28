@@ -19,7 +19,7 @@ function paintRelief(cv,M,q){const W=Math.round(MW*q),H=Math.round(MH*q);let c;t
       if(a>0){const h=ht[i],hx=(x<W-1?ht[i+1]:h)-(x?ht[i-1]:h),hy2=(y<H-1?ht[i+W]:h)-(y?ht[i-W]:h);const sh=Math.max(.5,Math.min(1.5,1-(hx+hy2)*2.4*q)),t=Math.min(1,h*1.15);let r=204+t*30,g=196+t*26,b=160+t*66;r*=sh;g*=sh;b*=sh;R=R*(1-a)+r*a;G=G*(1-a)+g*a;B=B*(1-a)+b*a;}
       o[k]=R;o[k+1]=G;o[k+2]=B;o[k+3]=255;}
   c.putImageData(im,0,0);}
-const cOf=(s,p,col)=>p>=0?col[p]:p===-2?'#dfeaf5':s.x&&s.x.zom?'#54405e':NEU;
+const cOf=(s,p,col)=>p>=0?col[p]:p===-2?'#dfeaf5':s.x&&s.x.zom?'#4a5240':NEU;
 function mapView(host,o){const V={host,o,id:null,last:{},z:0,x:0,y:0};
   V.build=M=>{V.M=M;host.innerHTML=`<div class="mv"><canvas></canvas><svg preserveAspectRatio="none" viewBox="0 0 ${MW} ${MH}" xmlns="${SVGNS}"><defs></defs>
     ${M.back?`<path class="bk" d="${M.back}" fill-rule="evenodd"/>`:''}${M.box?`<rect class="bx0" x="${M.box[0]}" y="${M.box[1]}" width="${M.box[2]-M.box[0]}" height="${M.box[3]-M.box[1]}" rx="6"/>`:''}<g class="terr">${M.d.map((d,i)=>`<path d="${d}" data-t="${i}" fill-rule="evenodd"/>`).join('')}</g><path class="l-prov" d="${M.prov||''}"/><path class="l-cty" d="${M.inner||''}"/><path class="l-coast" d="${M.lines.coast}"/><path class="l-in" d="${M.lines.in}"/><path class="l-reg" d="${M.lines.reg}"/><path class="l-sea" d="${M.seaD}"/><g class="dts">${(M.cn||[]).filter(c=>c[5]===1).map(c=>`<circle cx="${c[1]}" cy="${c[2]}" r=".9" data-t="${c[4]}"/>`).join('')}</g><g class="ros">${M.regs.map(r=>`<g style="display:none"><path class="l-rb" d="${r.out}"/><path class="l-ro" d="${r.out}"/></g>`).join('')}</g><g class="hl"></g>

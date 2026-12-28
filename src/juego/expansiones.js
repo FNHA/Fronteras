@@ -133,7 +133,7 @@ function xBot(G,pi,lvl){const s=G.s;if(!s.x||!xNoAtk(s))return null;const go=id=
   if(s.oro){if(s.mi&&s.oro[pi]>=9&&(a=go('buy:3')))return a;if(s.oro[pi]>=6){const B=terrs(s,pi).filter(t=>enemyNb(s,t).length).sort((x,y)=>s.n[y]-s.n[x]);if(B.length&&lvl>1&&(a=go('buy:1:'+(s.cap&&s.own[s.cap[pi]]===pi&&s.fo[s.cap[pi]]<1?s.cap[pi]:B[0]))))return a;}if(s.sub==='ref'&&s.oro[pi]>=2&&(lvl===1||s.oro[pi]<5)&&(a=go('buy:0')))return a;}
   if(xon(s,'ali')&&lvl>1&&s.sub==='ref'&&riv.length>1&&Math.random()<.12&&(a=go('pact:'+riv[0])))return a;return null;}
 /* ---------- mandos ---------- */
-const pName=(V,i)=>`<b style="color:${V.colors[i]}">${esc(V.names[i])}</b>`;
+const pName=(V,i)=>`<b style="color:${txc(V.colors[i])}">${esc(V.names[i])}</b>`;
 function xHTML(V){const s=V.s,pi=V.pi;if(!s.x||V.busy||!(s.sub==='ref'||s.sub==='atk'))return '';const T=SEL.tool,riv=V.names.map((_,i)=>i).filter(i=>i!==pi&&alive(s,i)),B=(id,l,c)=>canDo({...s,tac:s.tac||(V.me.tac?Object.assign([],{[pi]:V.me.tac}):null)},pi,id)?gb(id,l,c||'xb'):'';let h='';
   if(T){h+=`<div class="xtool">${T.q==='p'?`<p>${T.l}: ¿contra quién?</p>${riv.filter(i=>!(T.nt&&truce(s,pi,i))).map(i=>`<button class="btn xb" data-act="gx" data-x="send" data-id="${T.id}:${i}">${pName(V,i)}</button>`).join('')}`:`<p>${T.l}: toca ${T.own?'un territorio tuyo':'un territorio enemigo'} en el mapa.</p>`}<button class="btn sm" data-act="gx" data-x="tool">✖ Cancelar</button></div>`;return `<div class="xbox">${h}</div>`;}
   const tool=(id,l,q,o)=>`<button class="btn xb" data-act="gx" data-x="tool" data-id="${id}" data-l="${esc(l)}" data-q="${q}" data-o="${o||''}">${l}</button>`;
