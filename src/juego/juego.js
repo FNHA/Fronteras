@@ -122,7 +122,7 @@ const GAME={
   menuBtns(m){return `<button class="btn gold" data-act="gx" data-x="expres" title="Misión secreta, ${exRounds(m.n)} rondas, 60 segundos por turno, con pausa cuando queráis">⚡ Exprés, unos 30 min</button><button class="btn" data-act="sndtest">🔊 Probar sonido</button>`;},
   modals:{exp:expMenuHTML,camp:campHTML,liga:ligaHTML,xp:xpHTML},
   onOver(G){G.t1=Date.now();hiRound(G.s);xLegacy(G);ligaAdd(G);campEnd(G);},
-  overHTML:overX,tension,
+  overHTML:overX,tension,ideas:['Más mapas','Más expansiones','Partidas más cortas','Bots más listos','Reglas más claras'],
   victory(G){const w=G.players[G.winner],W=G.s.team?G.players.filter((_,i)=>mates(G.s,i,G.winner)):[w];TVV&&TVV.zoom(0);battleHide(true);fxAdd({k:'fw',c:w.color,T:7500,t:-1});voz('final');const b=document.getElementById('board');if(!b)return;const e=document.createElement('div');e.className='vict';e.style.setProperty('--pc',w.color);e.innerHTML=`<small>🏆 Victoria</small><b>${W.map(p=>esc(p.name)).join(' y ')}</b>${G.s.mis&&misDone(G.s,G.winner)?`<span>🎯 ${esc(misText(G.s,misNow(G.s,G.winner),G.players.map(p=>p.name)))}</span>`:''}`;b.appendChild(e);setTimeout(()=>e.remove(),6200);},
   voice:()=>VOZ.on,express:expressGo,expressLabel:()=>`⚡ Exprés: ${exRounds(UI.menu.n)} rondas, unos 30 min`,menuTop:modeHTML,modes:()=>MODES.map(q=>q.slice(0,4)),modeNow,setMode,
   modeSum(){const o=UI.menu.opts,L=GAME.options.filter(q=>['mapa','obj'].includes(q.id)||(q.id==='rondas'&&+o.rondas)).map(q=>(q.vals.find(v=>String(v[0])===String(o[q.id]))||['',''])[1]);return L.concat((o.exp||[]).length?['🧩 '+o.exp.map(k=>EXPS[XI[k]][1]).join('')]:[]).join(' · ');},

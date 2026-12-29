@@ -45,3 +45,6 @@ Publicar: **Settings → Pages**, rama `main`, carpeta `/docs`.
 ## Cambios respecto a la plantilla (útiles para llevarlos a ella)
 `GAME.can` (validar jugadas con parámetros), `GAME.dead` (saltar eliminados), `GAME.botDelay`, `GAME.tvRender`/`tvSide` y
 `GAME.padMount`/`padUpdate` (el tablero y el mapa del móvil no se redibujan enteros), `GAME.onCmd`, botón de pantalla completa y modo vertical.
+
+## Ideas de los jugadores
+Al salir de la pantalla final, la tele pregunta si alguien tiene una idea para mejorar el juego; se puede saltar. Los móviles la mandan escrita. Se guardan en el navegador de la tele, con las de los demás juegos, y se leen en la página de inicio (botón 💡). El archivo `ideas.js` es el mismo en todos.

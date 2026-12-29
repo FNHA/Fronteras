@@ -12,6 +12,7 @@ jobs:
       - run: python3 build.py
       - run: cd tests && npm install && npx playwright install --with-deps chromium
       - run: cd tests && node motivos.js
+      - run: cd tests && node ideas.mjs
       - run: cd tests && node sim.js
       - run: cd tests && node bots.js 24
       - run: cd tests && node mesa.mjs

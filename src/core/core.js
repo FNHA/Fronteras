@@ -196,6 +196,7 @@ function hostInit(){if(!STANDALONE)return;const r=netRoom();
     else if(data.a==='pick'&&G.phase==='order')roPick(seat,+data.c);
     else if(data.a==='go'&&G.phase==='order')roDone();
     else if(data.a==='emo')showEmo(seat,data.e);
+    else if(data.a==='idea'&&G.phase==='over')IDEAS.recibe(JUEGO(),data.t,G.players[seat].name,G.id);
     else if(GAME.onCmd&&G.phase!=='order')GAME.onCmd(seat,data);});
 }
 function readMenuSafe(){try{if(document.getElementById('nm0'))readMenu();}catch(e){}}
@@ -263,5 +264,9 @@ function padRender(){if(!PAD.on)return;const S=PAD.state,L=PAD.lobby;let h='';
   $('#pad').innerHTML=h;}
 
 /* ---------- arranque ---------- */
-function boot(){menuInit();window.__PADSTATE=()=>PAD.state;if(padInit())return;hostInit();render();
+/* ideas de los jugadores al acabar: ver src/core/ideas.js */
+const JUEGO=()=>'Fronteras';
+function ideasInit(){if(PAD.on)IDEAS.movil({juego:JUEGO(),fin:()=>PAD.state&&PAD.state.phase==='over'&&PAD.seat>=0&&(PAD.state.id||1),envia:t=>padSend({a:'idea',t}),rapidas:GAME.ideas});
+  else IDEAS.tele({juego:JUEGO(),fin:()=>G&&G.phase==='over'&&G.id,salir:'[data-act="again"],[data-act="menu"]',vuelve:b=>`[data-act="${b.dataset.act}"]`,moviles:()=>NET.phones,rapidas:GAME.ideas});}
+function boot(){menuInit();window.__PADSTATE=()=>PAD.state;if(padInit()){ideasInit();return;}hostInit();render();ideasInit();
   window.__G=()=>G;window.__UI=UI;window.__RA=()=>{render();pushState(true);};window.__JOIN=()=>joinURL();window.__GAME=GAME;}
